@@ -154,7 +154,9 @@ Requires JDK 17 and the Android SDK.
 ./gradlew assembleRelease     # app/build/outputs/apk/release/yt-auto-<version>-release.apk
 ```
 
-To test without a car, use the [Desktop Head Unit (DHU)](https://developer.android.com/training/cars/testing/dhu).
+To test without a car or a phone, run `scripts/car-emulator.sh --install`. It opens YT Auto on an Android emulator
+projected to the [Desktop Head Unit (DHU)](https://developer.android.com/training/cars/testing/dhu). The one-time
+setup is in [docs/emulator.md](docs/emulator.md).
 
 ## How it works
 
