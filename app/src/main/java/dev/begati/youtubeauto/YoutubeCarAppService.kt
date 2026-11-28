@@ -931,8 +931,18 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var navText: android.widget.TextView? = null
     private var shownTurn: String? = null
     private val navChanged = { showNav() }
-    // The phone switch changes while the car screen is up: apply it at once. Held here, prefs keep it weakly.
-    private val navPref = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "navOverlay") showNav() }
+    // Options changed on the phone while the car screen is up: apply them at once. Held here, prefs keep it weakly.
+    // Only the keys nothing in the car writes back: quality and speed are also saved by the page itself.
+    private val navPref = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        when (key) {
+            "navOverlay" -> showNav()
+            "textZoom" -> webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
+            "audioWhileMoving" -> {
+                listenSpeed()
+                updateCover()
+            }
+        }
+    }
     private val hideSkip = Runnable {
         skipView?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { skipView?.visibility = View.GONE }
     }
