@@ -4,6 +4,7 @@
 #
 #   scripts/car-emulator.sh            # boot + server + DHU (DHU commands read from $FIFO)
 #   scripts/car-emulator.sh --install  # same, then build and install the debug APK first
+#   DHU_CONFIG=m4-stretch scripts/car-emulator.sh  # DHU with scripts/dhu/m4-stretch.ini (other screens)
 #
 # Drive the DHU from another shell: echo "tap 44 440" > $FIFO ; echo "screenshot /tmp/car.png" > $FIFO
 set -euo pipefail
@@ -53,4 +54,4 @@ adb forward tcp:5277 tcp:5277 >/dev/null
 rm -f "$FIFO"; mkfifo "$FIFO"
 sleep infinity >"$FIFO" &   # keeps the fifo open so the DHU never reads EOF
 echo "DHU running; send commands to $FIFO"
-exec "$SDK/extras/google/auto/desktop-head-unit" <"$FIFO"
+exec "$SDK/extras/google/auto/desktop-head-unit" ${DHU_CONFIG:+-c "$(dirname "$0")/dhu/$DHU_CONFIG.ini"} <"$FIFO"
