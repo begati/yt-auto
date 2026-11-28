@@ -139,6 +139,19 @@ corrige aqui cada defeito encontrado.
 
 ---
 
+### P1: Issue #10, página com zoom enorme no carro
+
+**User Story**: Como motorista com o Android System WebView de fábrica (celular recém-formatado), quero a página do carro no mesmo tamanho que com o WebView atualizado.
+
+**Why P1**: Pedido do usuário em 2026-11-28 ("adicione essa issue também nos testes ... é bom conferir o que pode estar causando isso"); issue #10 fechada após o reporter atualizar o WebView.
+
+**Acceptance Criteria**:
+
+1. WHILE o celular usa o WebView de fábrica da imagem do emulador (113) THEN a página do carro SHALL ter o mesmo `devicePixelRatio` e a mesma largura CSS que com o WebView atualizado (158) na mesma configuração do DHU (ISSUE10-01)
+2. IF a causa estiver no WebView antigo e o app puder compensar com uma mudança local THEN o app SHALL compensar e a correção SHALL ganhar sua própria task; senão o relatório SHALL registrar a causa e a versão mínima do WebView (ISSUE10-02)
+
+---
+
 ## Edge Cases
 
 - IF o DHU recusa uma configuração (ex.: dpi 100 fora do aceito) THEN o relatório SHALL registrar a recusa com a mensagem do DHU e a configuração SHALL sair da matriz
@@ -191,8 +204,10 @@ corrige aqui cada defeito encontrado.
 | FIX-01 | P1: Defeitos corrigidos | Tasks | Pending |
 | FIX-02 | P1: Defeitos corrigidos | Tasks | Pending |
 | FIX-03 | P1: Defeitos corrigidos | Tasks | Pending |
+| ISSUE10-01 | P1: Issue #10 | Tasks | Pending |
+| ISSUE10-02 | P1: Issue #10 | Tasks | Pending |
 
-**Coverage:** 40 total, 0 mapped to tasks, 40 unmapped (tasks pendentes)
+**Coverage:** 42 total, 0 mapped to tasks, 40 unmapped (tasks pendentes)
 
 ## Sources
 
@@ -200,6 +215,7 @@ corrige aqui cada defeito encontrado.
 - Respostas do usuário às perguntas de matriz, defeitos e dependências externas (2026-11-28)
 - `README.pt-BR.md` "Recursos" e "Na tela do carro" - lista de funções
 - `PRODUCT.md` - central de 7" como piso, alvo de toque de 76 dp
+- https://github.com/begati/yt-auto/issues/10 - "Zoom muito alto" depois de formatar o celular; resolvido atualizando o Android System WebView
 - DHU 2.0: chaves `resolution`, `dpi`, `marginheight`, `pixelaspectratio` (strings do binário)
 
 ---
