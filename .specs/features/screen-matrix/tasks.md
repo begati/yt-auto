@@ -60,7 +60,7 @@ T4 → T5 → T6 → T7
 ### Phase 4: Fixes (appended as found)
 
 ```
-T8
+T8 → T9
 ```
 
 Each failure found in T2-T7 becomes a task T8, T9, ... here, written before it is fixed (FIX-01, approved in the spec). Each is one fix in one place, with a JVM test when the rule is pure logic (FIX-02), redoes the failing configuration and M1/P1, and commits alone. A fix that changes product behaviour beyond the defect is asked first.
@@ -80,7 +80,7 @@ Each failure found in T2-T7 becomes a task T8, T9, ... here, written before it i
 **Done when**:
 
 - [x] `DHU_CONFIG=m4-stretch scripts/car-emulator.sh` opens the DHU stretched; screenshot `walk/fix03-dhu-config.png`
-- [x] A config the DHU refuses is noted in `**Walked:**` with its message and left out of the matrix T2 (2026-11-28, M1 800x480@160, app area 800x400, debug build, signed in, pt-BR; driven by the DHU fifo, page state read over CDP on the car WebView, the one with screenY 0): FUNC-01 pass, home fills the area (`car-base-func01.png`). FUNC-02 pass, a tap shows back/home/search + Ir para/settings off a video and back/home/pause/search + previous/next/settings on one, hidden again after ~10 s (`car-base-func02.png`). FUNC-03 pass: pause -> `paused=true`, icon turns to play (`car-base-func03.png`); back from results -> previous page; home -> `https://m.youtube.com/`. FUNC-04 pass: "lofi" typed on the car keyboard opens `results?search_query=lofi` (`car-base-func04-results.png`), and the next search lists "lofi" as recent (`car-base-func04-recent.png`). FUNC-05 pass: Ir para lists Início/Inscrições/Histórico/Playlists (`car-base-func05-menu.png`, `car-base-func05-playlists-menu.png`) and opens `/`, `/feed/subscriptions`, `/feed/history`, `/feed/playlists`. FUNC-06 pass: a tap on a feed video plays it full screen at 15 s, no ad wait (`car-base-func06.png`). FUNC-07 pass: double tap right 41.7 -> 53.6 s with the half-moon "10 s" (`car-base-func07.png`), left 58.9 -> 51.0 s (`car-base-func07-back.png`). FUNC-08 manual: the DHU has no drag command (`swipe`/`drag` absent from its command set) and ydotool has no daemon or /dev/uinput access; the drag math is covered by the existing JVM tests (`dragTargetMs`, `dragSeeks`, `dragLabel`). FUNC-09 pass once YouTube's bar is visible: tap at x=400 of the 30..770 bar -> 475 s of 950 s (`car-base-func09.png`); a first try failed only because my tap had hidden the controls. FUNC-10 pass: next -> another video, previous -> back to 4qg0KnQU5Q4 at 5 s (`car-base-func10.png`). FUNC-11 pass for the car's settings: quality 480p -> player `large`; aspect fit/stretch/fill -> `object-fit` contain/fill/cover (`car-base-func11-fit.png`, `-stretch.png`, `-fill.png`); the car list holds Ir para, quality, speed, aspect, captions, on-screen navigation, gestures, more on phone (`car-base-func11-settings.png`); the other options live on the phone (T3). FUNC-12 pass (`car-base-func12.png`). FUNC-13 pass: autoplay off, seek to the end -> "Voltando para Início" card with the 5 s bar, then `/` (`car-base-func13.png`). FUNC-14 fail, cause outside the app: Maps 26.47.00 (AA 18.2.664614) navigating from the car posts its `category=navigation` notification (title empty, text "em direção a R. Plínio Figueiredo") while Maps, the phone app or the split view is in front, and cancels it within 3 s of YT Auto going full screen, while still navigating (`car-base-func14-maps-navigating.png`, `car-base-func14-no-card.png`); NavListener is bound and "Navegação na tela" is on, so there is nothing to read. Waze not installed on the emulator. FUNC-15 fail -> T8: "Só áudio com o carro em movimento" turned on from the phone (the only place it lives) while the car runs registers no GPS listener (no `10190/dev.begati.youtubeauto` registration in `dumpsys location`), so 20.6 m/s fixes (`adb emu geo fix <lon> <lat> 760 8 40`) leave the video up (`car-base-func15-bug-no-cover.png`); after a car setting change calls `listenSpeed()` the cover shows title + art + "Só áudio enquanto dirige..." and the audio keeps playing (`paused=false`) (`car-base-func15.png`). FUNC-16 pass: Wi-Fi and data off -> "Sem conexão. Tentando de novo..." (`car-base-func16-offline.png`), back on -> the page reloads by itself (`car-base-func16-back.png`). FUNC-17 pass: DHU `keycode media_play_pause` toggles `paused`, `media_next` opens the next video, `media_previous` returns. FUNC-18 pass: the dashboard media card shows title, channel and art (`car-base-func18.png`).
+- [x] A config the DHU refuses is noted in `**Walked:**` with its message and left out of the matrix T2 (2026-11-28, M1 800x480@160, app area 800x400, debug build, signed in, pt-BR; driven by the DHU fifo, page state read over CDP on the car WebView, the one with screenY 0): FUNC-01 pass, home fills the area (`car-base-func01.png`). FUNC-02 pass, a tap shows back/home/search + Ir para/settings off a video and back/home/pause/search + previous/next/settings on one, hidden again after ~10 s (`car-base-func02.png`). FUNC-03 pass: pause -> `paused=true`, icon turns to play (`car-base-func03.png`); back from results -> previous page; home -> `https://m.youtube.com/`. FUNC-04 pass: "lofi" typed on the car keyboard opens `results?search_query=lofi` (`car-base-func04-results.png`), and the next search lists "lofi" as recent (`car-base-func04-recent.png`). FUNC-05 pass: Ir para lists Início/Inscrições/Histórico/Playlists (`car-base-func05-menu.png`, `car-base-func05-playlists-menu.png`) and opens `/`, `/feed/subscriptions`, `/feed/history`, `/feed/playlists`. FUNC-06 pass: a tap on a feed video plays it full screen at 15 s, no ad wait (`car-base-func06.png`). FUNC-07 pass: double tap right 41.7 -> 53.6 s with the half-moon "10 s" (`car-base-func07.png`), left 58.9 -> 51.0 s (`car-base-func07-back.png`). FUNC-08 manual: the DHU has no drag command (`swipe`/`drag` absent from its command set) and ydotool has no daemon or /dev/uinput access; the drag math is covered by the existing JVM tests (`dragTargetMs`, `dragSeeks`, `dragLabel`). FUNC-09 pass once YouTube's bar is visible: tap at x=400 of the 30..770 bar -> 475 s of 950 s (`car-base-func09.png`); a first try failed only because my tap had hidden the controls. FUNC-10 pass: next -> another video, previous -> back to 4qg0KnQU5Q4 at 5 s (`car-base-func10.png`). FUNC-11 pass for the car's settings: quality 480p -> player `large`; aspect fit/stretch/fill -> `object-fit` contain/fill/cover (`car-base-func11-fit.png`, `-stretch.png`, `-fill.png`); the car list holds Ir para, quality, speed, aspect, captions, on-screen navigation, gestures, more on phone (`car-base-func11-settings.png`); the other options live on the phone (T3). FUNC-12 pass (`car-base-func12.png`). FUNC-13 pass: autoplay off, seek to the end -> "Voltando para Início" card with the 5 s bar, then `/` (`car-base-func13.png`). FUNC-14 fail, cause outside the app: Maps 26.47.00 (AA 18.2.664614) navigating from the car posts its `category=navigation` notification (title empty, text "em direção a R. Plínio Figueiredo") while Maps, the phone app or the split view is in front, and cancels it within 3 s of YT Auto going full screen, while still navigating (`car-base-func14-maps-navigating.png`, `car-base-func14-no-card.png`); NavListener is bound and "Navegação na tela" is on, so there is nothing to read. Waze not installed on the emulator. FUNC-15 fail -> T8: "Só áudio com o carro em movimento" turned on from the phone (the only place it lives) while the car runs registers no GPS listener (no `10190/dev.begati.youtubeauto` registration in `dumpsys location`), so 20.6 m/s fixes (`adb emu geo fix <lon> <lat> 760 8 40`) leave the video up (`car-base-func15-bug-no-cover.png`); after a car setting change calls `listenSpeed()` the cover shows title + art + "Só áudio enquanto dirige..." and the audio keeps playing (`paused=false`) (`car-base-func15.png`). FUNC-16 pass: Wi-Fi and data off -> "Sem conexão. Tentando de novo..." (`car-base-func16-offline.png`), back on -> the page reloads by itself (`car-base-func16-back.png`). FUNC-17 pass: DHU `keycode media_play_pause` toggles `paused`, `media_next` opens the next video, `media_previous` returns. FUNC-18 pass: the dashboard media card shows title, channel and art (`car-base-func18.png`). T3 (P1 1080x2400@420, same session): PHN-01 pass, a tap on a phone feed video plays PvSVkQmvz-A in the car and the phone bar shows it (`phone-base-phn01.png`, `phone-base-phn01-car.png`). PHN-02 pass: bar pause -> car `paused=true`, play -> false, +10 s 22 -> 34, -10 s 34 -> 25, a tap mid-bar -> 325 s of 653, next -> 9hTg914I4k4 (`phone-base-phn02.png`). PHN-03 pass: `am start -a SEND` of `https://youtu.be/4qg0KnQU5Q4` to ShareActivity -> toast "Tocando no carro" and the car opens that video (`phone-base-phn03.png`, `phone-base-phn03-car.png`). PHN-04 pass for sharing: the phone shows quality 480p and on-screen navigation on, both set in the car (`phone-base-phn04.png`, `phone-base-phn04-bottom.png`); fail -> T8: text size 150% picked on the phone leaves the car page at 130% until a car setting changes (`phone-base-phn04-car-zoom-stale.png` vs `phone-base-phn04-car-zoom-after-car-change.png`), the same cause as FUNC-15; text size set back to 130%. Found for PHONE-03 already on P1 -> T9: the title "Só áudio com o carro em moviment..." is cut to one line (`phone-base-phn04.png`). PHN-05 manual: the account is signed in; signing out to see the banner would lose the session and signing back in needs the user's password. PHN-06 pass: the install banner "Reinstale pelo KingInstaller" with "Baixar KingInstaller" and X (`phone-base-phn06.png`). PHN-07 pass: Wi-Fi and data off, navigating -> "Sem conexão. Tentando de novo..." with spinner; back on -> History loads (`phone-base-phn07-offline.png`, `phone-base-phn07-back.png`).
 - [x] Gate check passes: `./gradlew assembleDebug testDebugUnitTest`
 
 **Tests**: none
@@ -118,8 +118,8 @@ Each failure found in T2-T7 becomes a task T8, T9, ... here, written before it i
 
 **Done when**:
 
-- [ ] Each PHN criterion is pass, fail (Phase 4 task) or manual with reason
-- [ ] Gate check passes: `./gradlew assembleDebug testDebugUnitTest`
+- [x] Each PHN criterion is pass, fail (Phase 4 task) or manual with reason
+- [x] Gate check passes: `./gradlew assembleDebug testDebugUnitTest`
 
 **Tests**: none
 **Gate**: build
@@ -205,23 +205,43 @@ Each failure found in T2-T7 becomes a task T8, T9, ... here, written before it i
 
 ---
 
-### T8: The audio-only flag turned on from the phone starts the GPS listener in the running car screen
+### T8: Settings changed on the phone apply to the running car screen at once
 
-**What**: the car screen listens to the settings and calls `listenSpeed()` + `updateCover()` when `audioWhileMoving` changes, as it already does for `navOverlay`
+**What**: the car screen's settings listener (today `navPref`, only `navOverlay`) runs what the car's own settings callback runs (text zoom, playback, `listenSpeed()`, cover, nav card) for any key, so the phone-only options (`audioWhileMoving`, `textZoom`) apply at once
 **Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeCarAppService.kt`
 **Depends on**: None (runs after Phase 3)
 **Reuses**: `navPref` listener pattern
-**Requirement**: FIX-01 (FUNC-15)
+**Requirement**: FIX-01 (FUNC-15, PHN-04)
 
 **Done when**:
 
 - [ ] With the car screen running, turning the flag on in the phone settings registers the app on the gps provider (`dumpsys location`) and 20 m/s fixes show the cover; screenshot `walk/fix-t8.png`
 - [ ] Turning it off removes the registration and the cover
+- [ ] Text size 150% picked on the phone enlarges the car page at once; screenshot `walk/fix-t8-zoom.png`
 - [ ] Gate check passes: `./gradlew assembleDebug testDebugUnitTest`
 
 **Tests**: none
 **Gate**: build
-**Commit**: `fix(car): apply the audio-only switch from the phone at once`
+**Commit**: `fix(car): apply settings changed on the phone at once`
+
+---
+
+### T9: Phone settings titles wrap instead of being cut
+
+**What**: `isSingleLineTitle = false` on the phone's list and switch preferences, so "Só áudio com o carro em movimento" shows whole
+**Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeCarAppService.kt` (`SettingsActivity.Prefs`)
+**Depends on**: T8
+**Reuses**: `android.preference.Preference.setSingleLineTitle` (API 26; minSdk 29)
+**Requirement**: FIX-01 (PHONE-03)
+
+**Done when**:
+
+- [ ] P1 settings show "Só áudio com o carro em movimento" whole, on two lines; screenshot `walk/fix-t9.png`
+- [ ] Gate check passes: `./gradlew assembleDebug testDebugUnitTest`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `fix(phone): wrap long settings titles`
 
 ---
 
@@ -365,5 +385,5 @@ Phase 1 → Phase 2 → Phase 3 → Phase 4
 Phase 1:  T1
 Phase 2:  T2 ------→ T3
 Phase 3:  T4 ------→ T5 ------→ T6 ------→ T7
-Phase 4:  T8+ (one per defect found)
+Phase 4:  T8 ------→ T9 (+ one per defect found)
 ```
