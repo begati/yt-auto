@@ -2214,15 +2214,16 @@ private fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout(
         addView(android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            setPadding((24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt())
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), (8 * dp).toInt())
             addView(android.widget.ImageView(ctx).apply {
                 setImageResource(R.drawable.ic_wifi_off)
                 imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
                 setPadding(0, 0, 0, (16 * dp).toInt())
-            }, android.widget.LinearLayout.LayoutParams((72 * dp).toInt(), (88 * dp).toInt()))
+            }, if (car) android.widget.LinearLayout.LayoutParams((72 * dp).toInt(), (88 * dp).toInt())
+            else android.widget.LinearLayout.LayoutParams((56 * dp).toInt(), (72 * dp).toInt())) // phone: fits in landscape
             // Car: no spinner. At the car's low density it draws as a stray dash and competes with the icon; the title
             // already says it is retrying.
-            if (!car) addView(android.widget.ProgressBar(ctx, null, android.R.attr.progressBarStyleLarge).apply {
+            if (!car) addView(android.widget.ProgressBar(ctx).apply { // 48 dp: the column fits a phone in landscape
                 isIndeterminate = true
                 indeterminateTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
             })
