@@ -937,10 +937,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         when (key) {
             "navOverlay" -> showNav()
             "textZoom" -> webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
-            "audioWhileMoving" -> {
+            "audioWhileMoving", "locationGrantedAt" -> {
                 listenSpeed()
                 updateCover()
             }
+            // Same values the page saves when the driver changes them in the player: no change, no event, no loop.
+            "captions", "quality", "speed" -> applyPlayback()
         }
     }
     private val hideSkip = Runnable {
@@ -2399,6 +2401,12 @@ internal fun addRecentSearch(recent: List<String>, q: String): List<String> {
 }
 
 // GPS speed for the car's audio-only cover (see YoutubeScreen.listenSpeed); only the phone can show the prompt.
+// A grant (from requestLocation) tells a running car screen to start the GPS it could not start before.
+private fun Activity.locationAnswered() {
+    if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        prefs(this).edit().putLong("locationGrantedAt", System.currentTimeMillis()).apply()
+}
+
 private fun Activity.requestLocation() {
     if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
         requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), 1)
@@ -2681,6 +2689,9 @@ private const val SIGN_IN_URL = "https://accounts.google.com/ServiceLogin?servic
  */
 // ponytail: UA trick can break if Google tightens WebView detection; fallback is a cookie export from a real browser
 class LoginActivity : Activity() {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) =
+        locationAnswered()
+
     private var client: OfflineRetry? = null
     private var web: WebView? = null
     private var bar: RemoteBar? = null
@@ -2961,6 +2972,9 @@ class ShareActivity : Activity() {
  */
 @Suppress("DEPRECATION")
 class SettingsActivity : Activity() {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) =
+        locationAnswered()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setTitle(R.string.settings)
