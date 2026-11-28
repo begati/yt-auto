@@ -13,6 +13,7 @@ The icon is right in the walked locale (pt-BR, LTR). Two gaps: the 12dp space is
 | C1 | walk `walk/c1-c3-main.png` (launcher open, main bar) | yes - the capture shows the colored adaptive icon at 84px (32dp at 420dpi), about 31px (12dp) of space, then "YT Auto". Without the change the bar shows only the title, so the capture would differ. The code is unconditional in `LoginActivity.onCreate`, so the notification entry (`PendingIntent` to `LoginActivity`) and a recreate on rotation run the same path. Only LTR was walked (see finding 1) |
 | C2 | walk `walk/c2-settings.png` (gear, Configurações bar) | yes - the bar shows only the back arrow and "Configurações". `SettingsActivity` sets only `setDisplayHomeAsUpEnabled(true)`, and `DeviceDefault` leaves `showHome` off, so an icon appearing there would show in the capture |
 | C3 | walk `walk/c1-c3-main.png` (KingInstaller banner visible) | partly - it holds for the install banner, which shows under the bar with the icon still present. The edge case also names the sign-in banner, and that one is not walked (see finding 2). Both banners are content views under the action bar, and the icon code does not depend on them, so the risk is low |
+| C4 | walk `walk/c4-rtl-ar.png` (app locale `ar`) | yes (round 2, judged by the orchestrator, not the Verifier) - added for finding 1. The bar reads gear, "YT Auto", a gap, then the icon at the right edge. Before the fix the gap sat on the icon's outer side and the icon touched the title, so the capture would differ |
 
 ## Findings
 
