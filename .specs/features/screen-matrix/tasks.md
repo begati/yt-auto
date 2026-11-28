@@ -419,7 +419,7 @@ Proof: walk - causa registrada no `**Walked:**` de T10, com a task de correção
 ## Handoff
 
 **Settled mid-build:** 2026-11-28, user: "adicione essa issue também nos testes, eu fechei, mas é bom conferir o que pode estar causando isso https://github.com/begati/yt-auto/issues/10" (issue #10 "Zoom muito alto": after a phone reset the car page is hugely zoomed even at 100% text size; the reporter fixed it by updating Android System WebView) -> spec ISSUE10-01, task T10.
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD b966b56 (diff ece1866..b966b56); no screens sub-agent (no capture)
 **Walked:** T1 (2026-11-28): `DHU_CONFIG=m4-stretch scripts/car-emulator.sh --install` loads the file (DHU log: "Loaded configuration from 'scripts/dhu/m4-stretch.ini'"); Android Auto then gives the app a 1120x480 surface at 160 dpi (`dumpsys display`, display "youtube") and squeezes it into the 800x480 frame, so the framebuffer screenshot is narrow and the 1.5x panel shows it round (`walk/fix03-dhu-config.png`). No config refused yet; m3-dpi100 is tried in T4. YouTube is signed in on the emulator (personal chips on the home page). Baseline: 126 JVM tests.
 
 ---
