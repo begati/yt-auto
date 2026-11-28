@@ -21,6 +21,8 @@ if ! adb devices | grep -q "^$SERIAL\s*device"; then
   adb wait-for-device
 fi
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+# Fake GPS fix (Maps on the car screen needs one); the emulator forgets it on every boot. Default: Av. Paulista, SP.
+adb emu geo fix "${LON:--46.6564}" "${LAT:--23.5614}" >/dev/null
 
 if [ "${1:-}" = --install ]; then
   ./gradlew -q assembleDebug

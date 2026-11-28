@@ -90,7 +90,30 @@ done
 Notification access has to be turned on by hand; `cmd notification allow_listener` is not enough. On the emulator, go
 to **Settings › Notifications › Device & app notifications › Android Auto** and turn on **Allow notification access**.
 
-### 5. Android Auto developer mode
+### 5. Language and location
+
+Set the system language to Brazilian Portuguese. The emulator's `-change-locale` flag does not work on Play images,
+so do it on the emulator:
+
+1. Open **Settings › System › Languages**.
+2. Tap **Add a language › Português › Brasil**.
+3. Drag **Português (Brasil)** to the top and tap **Change**.
+
+The setting persists (`adb shell getprop persist.sys.locale` prints `pt-BR`).
+
+For location, turn it on and let Maps use it:
+
+```bash
+adb -s emulator-5554 shell settings put secure location_mode 3
+for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do
+  adb -s emulator-5554 shell pm grant com.google.android.apps.maps android.permission.$p
+done
+```
+
+The emulator forgets the GPS fix on every boot, so `scripts/car-emulator.sh` sets it again each run. The default is
+Av. Paulista, São Paulo; to use another place, run `LAT=-22.95 LON=-43.21 scripts/car-emulator.sh`.
+
+### 6. Android Auto developer mode
 
 On the emulator, open Android Auto's settings:
 
@@ -101,7 +124,7 @@ adb -s emulator-5554 shell am start -n com.google.android.projection.gearhead/.c
 Scroll to the bottom, tap **Version** 10 times, and confirm the dialog. The **⋮** menu now has **Start head unit
 server**. `scripts/car-emulator.sh` taps it for you on every boot.
 
-### 6. First connection
+### 7. First connection
 
 1. Run `scripts/car-emulator.sh --install`.
 2. On the emulator, accept **Welcome to Android Auto › Continue**.
@@ -118,7 +141,5 @@ YT Auto is in the car's app grid.
   The script starts it again, because adb cannot (the service is not exported).
 - **Reinstalling:** after reinstalling the YT Auto APK while the DHU is connected, Android Auto can keep stale
   resources (wrong icons). Reconnect the DHU by running the script again.
-- **Maps:** it complains about location until you set one in the emulator's **Extended controls › Location**. YT Auto
-  does not need it.
 - **Real car:** a plain `adb install` is fine for the DHU, but a real car hides the app. Install through KingInstaller
   for car tests (see the README).
