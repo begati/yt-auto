@@ -16,6 +16,11 @@ FIFO=${FIFO:-/tmp/dhu.fifo}
 AA=com.google.android.projection.gearhead
 export ANDROID_SERIAL=$SERIAL
 
+if [ -n "${DHU_CONFIG:-}" ] && [ ! -f "$(dirname "$0")/dhu/$DHU_CONFIG.ini" ]; then
+  echo "No DHU config $DHU_CONFIG; pick one of: $(ls "$(dirname "$0")/dhu" | sed 's/\.ini$//' | tr '\n' ' ')" >&2
+  exit 1
+fi
+
 if ! adb devices | grep -q "^$SERIAL\s*device"; then
   echo "Booting $AVD..."
   nohup "$SDK/emulator/emulator" -avd "$AVD" -no-snapshot-save -no-boot-anim >/tmp/emulator.log 2>&1 &
