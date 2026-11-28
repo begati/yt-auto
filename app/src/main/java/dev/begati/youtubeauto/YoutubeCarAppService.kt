@@ -2206,10 +2206,13 @@ private fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout(
     setBackgroundColor(android.graphics.Color.BLACK)
     visibility = View.GONE
     isClickable = true // taps don't reach the error page underneath
-    addView(
-        android.widget.LinearLayout(ctx).apply {
+    // Scrolls when the window is shorter than the content (a phone in landscape under a banner); centered otherwise.
+    addView(android.widget.ScrollView(ctx).apply {
+        isFillViewport = true
+        addView(android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            setPadding((24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt())
             addView(android.widget.ImageView(ctx).apply {
                 setImageResource(R.drawable.ic_wifi_off)
                 imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
@@ -2235,9 +2238,8 @@ private fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout(
                 gravity = android.view.Gravity.CENTER
                 setPadding(0, (8 * dp).toInt(), 0, 0)
             }, android.widget.LinearLayout.LayoutParams(-2, -2))
-        },
-        FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER),
-    )
+        }, FrameLayout.LayoutParams(-1, -2))
+    }, FrameLayout.LayoutParams(-1, -1))
 }
 
 /** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page. */
