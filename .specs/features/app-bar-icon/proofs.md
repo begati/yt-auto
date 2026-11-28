@@ -1,6 +1,6 @@
 # app-bar-icon proofs
 
-**HEAD**: 93751a4
+**HEAD**: 215beec
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 5 pass, 0 fail
