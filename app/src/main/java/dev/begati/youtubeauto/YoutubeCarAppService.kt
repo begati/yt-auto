@@ -3023,6 +3023,7 @@ class SettingsActivity : Activity() {
                             setSummary(SWITCH_SUMMARIES.getValue(key))
                         }
                         p.icon = ctx.getDrawable(SETTING_ICONS.getValue(key))!!.mutate().apply { setTintList(tint) }
+                        p.isSingleLineTitle = false // long titles wrap on narrow screens and large fonts instead of "..."
                         addPreference(p)
                     }
                 }
