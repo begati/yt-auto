@@ -150,6 +150,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: YoutubeCarAppService.kt:195 PAGE_JS ended report (verification finding) (webview)
 - last seen: 2026-11-24T23:40:05Z
 
+### L-024 - The app ships values-ar with supportsRtl: any phone-UI spacing must use start/end (layout direction), and the spec needs an RTL criterion walked with set-app-locales ar.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `phone-ui` · harmful: 0
+- features: app-bar-icon
+- evidence: ICON-04 / C4 (phone-ui)
+- last seen: 2026-11-28T20:23:48Z
+
+### L-025 - LoginActivity shows one banner at a time (install replaces sign-in); an edge case naming both banners must walk each, dismissing the install banner to reach the sign-in one.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `phone-ui` · harmful: 0
+- features: app-bar-icon
+- evidence: C3 (phone-ui)
+- last seen: 2026-11-28T20:23:49Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

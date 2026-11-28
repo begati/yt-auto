@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 24,
+  "next_id": 26,
   "lessons": [
     {
       "id": "L-001",
@@ -420,6 +420,42 @@
       ],
       "created": "2026-11-24T23:40:05Z",
       "last_seen": "2026-11-24T23:40:05Z"
+    },
+    {
+      "id": "L-024",
+      "key": "ac_gap::the app ships values ar with supportsrtl any phone ui spacing must use start end layout direction and the spec needs an rtl criterion walked with set app locales ar",
+      "text": "The app ships values-ar with supportsRtl: any phone-UI spacing must use start/end (layout direction), and the spec needs an RTL criterion walked with set-app-locales ar.",
+      "signal": "ac_gap",
+      "scope": "phone-ui",
+      "status": "candidate",
+      "features": [
+        "app-bar-icon"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ICON-04 / C4 (phone-ui)"
+      ],
+      "created": "2026-11-28T20:23:48Z",
+      "last_seen": "2026-11-28T20:23:48Z"
+    },
+    {
+      "id": "L-025",
+      "key": "ac_gap::loginactivity shows one banner at a time install replaces sign in an edge case naming both banners must walk each dismissing the install banner to reach the sign in one",
+      "text": "LoginActivity shows one banner at a time (install replaces sign-in); an edge case naming both banners must walk each, dismissing the install banner to reach the sign-in one.",
+      "signal": "ac_gap",
+      "scope": "phone-ui",
+      "status": "candidate",
+      "features": [
+        "app-bar-icon"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C3 (phone-ui)"
+      ],
+      "created": "2026-11-28T20:23:49Z",
+      "last_seen": "2026-11-28T20:23:49Z"
     }
   ]
 }
