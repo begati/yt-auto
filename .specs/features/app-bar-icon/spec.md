@@ -59,6 +59,7 @@ O usuário escolheu o ícone colorido, só na tela principal.
 ## Edge Cases
 
 - WHEN o banner de instalação (KingInstaller) ou o de login aparece abaixo da barra THEN o app SHALL manter o ícone na barra, sem mudar o banner
+- WHILE o idioma do app é da direita para a esquerda (árabe) the app SHALL mostrar o ícone à direita do título, com os 12dp de espaço entre os dois
 
 ---
 
@@ -69,8 +70,9 @@ O usuário escolheu o ícone colorido, só na tela principal.
 | ICON-01 | P1: Ícone na barra | Execute | Verified |
 | ICON-02 | P1: Ícone na barra | Execute | Verified |
 | ICON-03 | P1: Ícone na barra (edge case) | Execute | Verified |
+| ICON-04 | P1: Ícone na barra (edge case, RTL) | Execute | Verified |
 
-**Coverage:** 3 total, 3 mapped, 0 unmapped
+**Coverage:** 4 total, 4 mapped, 0 unmapped
 
 ---
 
@@ -97,13 +99,16 @@ Proof: walk - emulador `youtube_auto_test`: abrir o app pelo launcher, screensho
 **C2** - A barra de Configurações não mostra o ícone (ICON-02, AC 2)
 Proof: walk - emulador: tocar na engrenagem, screenshot da barra só com a seta de voltar e "Configurações" (`walk/c2-settings.png`)
 
-**C3** - Com o banner do KingInstaller visível, o ícone continua na barra (ICON-03, edge case)
-Proof: walk - emulador com o debug instalado por `adb install` (o banner aparece): screenshot da barra com o ícone acima do banner (`walk/c1-c3-main.png`)
+**C3** - Com o banner do KingInstaller ou o de login visível, o ícone continua na barra (ICON-03, edge case)
+Proof: walk - emulador com o debug instalado por `adb install` (o banner do KingInstaller aparece): screenshot da barra com o ícone acima dele (`walk/c1-c3-main.png`); depois do X nesse banner, sem login, o de login aparece: screenshot com o ícone acima dele (`walk/c3-signin.png`)
+
+**C4** - Em árabe o ícone fica à direita do título, com 12dp entre os dois (ICON-04, edge case)
+Proof: walk - emulador com `cmd locale set-app-locales dev.begati.youtubeauto --locales ar`: screenshot da barra (`walk/c4-rtl-ar.png`)
 
 ---
 
 ## Handoff
 
 **Settled mid-build:** size 32dp with 12dp before the title. The bar's own icon size filled its height and outweighed the title in the walk; the chosen option described ~32dp (spec Assumptions row and AC 1 updated).
-**Dispatched:** none yet
-**Walked:** 2026-11-28, orchestrator, AVD `youtube_auto_test` (1080x2400, pt-BR), debug build installed with `adb install -r`, so the KingInstaller banner shows. C1/C3: opened from the launcher; the bar shows the red steering-wheel icon (32dp), 12dp of space, then "YT Auto", with the gear on the right and the KingInstaller banner below it (`walk/c1-c3-main.png`). C2: the gear opens Configurações; the bar shows only the back arrow and "Configurações" (`walk/c2-settings.png`). Back from Configurações, the main bar still shows the icon.
+**Dispatched:** Verifier at HEAD 63cf3e5 (diff 918dd1c..63cf3e5); no screens sub-agent (no capture)
+**Walked:** 2026-11-28, orchestrator, AVD `youtube_auto_test` (1080x2400, pt-BR), debug build installed with `adb install -r`, so the KingInstaller banner shows. C1/C3: opened from the launcher; the bar shows the red steering-wheel icon (32dp), 12dp of space, then "YT Auto", with the gear on the right and the KingInstaller banner below it (`walk/c1-c3-main.png`). C2: the gear opens Configurações; the bar shows only the back arrow and "Configurações" (`walk/c2-settings.png`). Back from Configurações, the main bar still shows the icon. Round 2 (after the Verifier): the gap moved to a `LayerDrawable` end inset. C1 retaken (`walk/c1-c3-main.png`, same look). C3: X on the KingInstaller banner, signed out, so the sign-in banner "Entre para ver suas inscrições no carro" shows under the bar with the icon (`walk/c3-signin.png`). C4: app locale set to `ar`; the bar shows the gear on the left, then "YT Auto", 12dp, and the icon at the right edge (`walk/c4-rtl-ar.png`); app locale reset to the system default afterwards.

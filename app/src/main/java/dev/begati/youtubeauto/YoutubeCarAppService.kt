@@ -2681,13 +2681,14 @@ class LoginActivity : Activity() {
         super.onCreate(savedInstanceState)
         // Spec app-bar-icon: the launcher icon beside "YT Auto", the only cue that this is not the YouTube site.
         // Drawn at 32dp: at the bar's own size the adaptive icon fills its height and outweighs the title. The bar puts no
-        // space between the icon and the title, so the bitmap carries 12dp of it on the right.
+        // space between the icon and the title, so the icon carries 12dp of it on its end side (the left one in RTL).
         actionBar?.apply {
             val dp = resources.displayMetrics.density
             val px = (32 * dp).toInt()
-            val bmp = android.graphics.Bitmap.createBitmap(px + (12 * dp).toInt(), px, android.graphics.Bitmap.Config.ARGB_8888)
+            val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
             getDrawable(R.mipmap.ic_launcher)!!.apply { setBounds(0, 0, px, px) }.draw(android.graphics.Canvas(bmp))
-            setIcon(android.graphics.drawable.BitmapDrawable(resources, bmp))
+            setIcon(android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.BitmapDrawable(resources, bmp)))
+                .apply { setLayerInsetEnd(0, (12 * dp).toInt()) })
             setDisplayShowHomeEnabled(true)
         }
         val offline = offlineView(this)
