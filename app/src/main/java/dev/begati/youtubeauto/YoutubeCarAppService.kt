@@ -74,7 +74,9 @@ private const val PLAYER_CONTAINER = "#player-container-id"
 private const val SKIP_AD_BUTTONS = ".ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern"
 private const val PLAYLIST_PANEL = "ytm-playlist-engagement-panel"
 // Promoted items in the feed and search, and the companion ad under the player (hidden under html.yta-noads).
+// On the home grid an ad sits in a ytm-rich-item-renderer cell of its own: hide the cell, or it stays an empty tile.
 private const val FEED_ADS = "html.yta-noads ad-slot-renderer,html.yta-noads ytm-promoted-sparkles-web-renderer," +
+    "html.yta-noads ytm-rich-item-renderer:has(ad-slot-renderer,ytm-promoted-sparkles-web-renderer)," +
     "html.yta-noads ytm-companion-ad-renderer"
 // YouTube's own navigation (top bar, bottom tab bar): the car's action strip replaces it. ytm-app keeps 48 px of
 // padding for the top bar and the feed's chip bar is fixed under it, so both move up.
