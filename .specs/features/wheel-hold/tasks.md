@@ -131,12 +131,18 @@ Proof: run unit | WH-E1 an up without a down does nothing PASSED
 **C14** - Play e pausa seguem o caminho de hoje (edge case)
 Proof: run unit | WH-E2 other keys are left to the session PASSED
 
+**C15** - Um DOWN repetido ou com long press sem DOWN simples antes também começa o segurar (WH-06, AC 6; achado do Verifier)
+Proof: run unit | WH-06 a repeat or long-press down with no plain down before starts the hold PASSED
+
+**C16** - Um DOWN novo depois da trava de 3 s, sem UP, ainda troca de vídeo na hora (WH-08, AC 8; achado do Verifier)
+Proof: run unit | WH-08 a second down after the 3 s stop still skips at once PASSED
+
 ---
 
 ## Handoff
 
-**Settled mid-build:** none
-**Dispatched:** none
+**Settled mid-build:** user: "no final, se tudo ocorrer certo nos testes, pode lançar a versão nova no github, responder a issue também"
+**Dispatched:** Verifier at 97347c2 (no screens sub-agent: no capture) - returned
 **Walked:** 2026-11-28, emulador `youtube_auto_test` + DHU `m1-base`, posição lida em `dumpsys media_session` (sessão yt-auto).
 - Vídeo "RTX 5070 Ti vs RX 9070 XT" aberto no DHU (toque 200,170 no Início).
 - `input keyevent --longpress KEYCODE_MEDIA_NEXT` (DOWN, DOWN repetido com long press, UP): 11 s para 22 s, depois 34 s; mesmo vídeo. `--longpress KEYCODE_MEDIA_PREVIOUS`: 34 s para 26 s; mesmo vídeo.

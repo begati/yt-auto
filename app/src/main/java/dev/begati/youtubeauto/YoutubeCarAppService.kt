@@ -2498,8 +2498,12 @@ internal class WheelKeys(private val schedule: (Long) -> Unit, private val cance
                 release()
                 if (tap) act(skip(code))
             }
+            // A repeat is a hold, also when it is the first event the unit sends for this press.
             repeated -> if (code == pressed) {
                 if (holding) quiet = 0 else { cancel(); hold() }
+            } else if (pressed == null && !downOnly) {
+                pressed = code
+                hold()
             }
             downOnly || pressed != null -> {
                 downOnly = true
@@ -2517,7 +2521,8 @@ internal class WheelKeys(private val schedule: (Long) -> Unit, private val cance
         if (pressed == null) return
         if (!holding) return hold()
         quiet += HOLD_MS
-        if (quiet >= HOLD_STALE_MS) return release()
+        // Stops seeking but keeps the key pressed: its up is still due, and a down before it marks a down-only unit.
+        if (quiet >= HOLD_STALE_MS) return
         seek()
     }
 

@@ -98,6 +98,23 @@ class WheelHoldTest {
     }
 
     @Test
+    fun `WH-06 a repeat or long-press down with no plain down before starts the hold`() {
+        down(KEYCODE_MEDIA_NEXT, long = true)
+        assertEquals(listOf(FORWARD), acts)
+        up(KEYCODE_MEDIA_NEXT)
+        after(10_000)
+        assertEquals(listOf(FORWARD), acts)
+
+        acts.clear()
+        down(KEYCODE_MEDIA_PREVIOUS, repeat = 3)
+        after(1000)
+        assertEquals(listOf(BACK, BACK, BACK), acts)
+        up(KEYCODE_MEDIA_PREVIOUS)
+        after(10_000)
+        assertEquals(listOf(BACK, BACK, BACK), acts)
+    }
+
+    @Test
     fun `WH-07 a hold with no sign of life stops after 3 s`() {
         down(KEYCODE_MEDIA_NEXT)
         after(60_000)
@@ -119,6 +136,16 @@ class WheelHoldTest {
         assertEquals(listOf(NEXT), acts)
         after(10_000)
         assertEquals(listOf(NEXT), acts)
+    }
+
+    @Test
+    fun `WH-08 a second down after the 3 s stop still skips at once`() {
+        down(KEYCODE_MEDIA_NEXT)
+        after(5000)
+        assertEquals(List(6) { FORWARD }, acts)
+        down(KEYCODE_MEDIA_NEXT)
+        after(10_000)
+        assertEquals(List(6) { FORWARD } + NEXT, acts)
     }
 
     @Test
