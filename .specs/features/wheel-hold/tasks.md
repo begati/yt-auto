@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: inline. Máquina de estados pura `WheelKeys` (sem Android: recebe DOWN/UP, código, `repeatCount`, long press; agenda um tick por função injetada; devolve as ações `NEXT`, `PREVIOUS`, `FORWARD`, `BACK`). A tela do carro liga `onMediaButtonEvent` a ela, o tick a um `Handler` e as ações aos scripts que já existem (`JS_NEXT`, `previousJs`, `jsSeekBy`). Nenhuma action nova no `PlaybackState`.
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-11-28 - user: "sim"
 **Build**: `./gradlew assembleDebug`
 **Run unit**: `./gradlew testDebugUnitTest --rerun --tests dev.begati.youtubeauto.WheelHoldTest`
@@ -77,8 +77,8 @@ T1 → T2
 
 **Done when**:
 
-- [ ] Gate check passes: `./gradlew assembleDebug && ./gradlew testDebugUnitTest --rerun`
-- [ ] Walk no emulador e no DHU anotado em `## Handoff`
+- [x] Gate check passes: `./gradlew assembleDebug && ./gradlew testDebugUnitTest --rerun`
+- [x] Walk no emulador e no DHU anotado em `## Handoff`
 
 **Tests**: none
 **Gate**: build
@@ -123,7 +123,7 @@ Proof: run unit | WH-10 the fast-forward key seeks forward once per press PASSED
 Proof: run unit | WH-11 the rewind key seeks back once per press PASSED
 
 **C12** - O card de mídia do Android Auto mostra os mesmos botões de antes (WH-12, AC 12)
-Proof: walk - DHU: card de mídia com anterior, -10 s, play/pausa, +10 s, próximo, como antes da mudança
+Proof: walk - DHU: card do painel mostra play/pausa, anterior e próximo como antes; o diff não toca em `playbackState()` (o card completo de mídia o DHU não abre)
 
 **C13** - UP sem DOWN é ignorado (edge case)
 Proof: run unit | WH-E1 an up without a down does nothing PASSED
@@ -137,4 +137,10 @@ Proof: run unit | WH-E2 other keys are left to the session PASSED
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** 2026-11-28, emulador `youtube_auto_test` + DHU `m1-base`, posição lida em `dumpsys media_session` (sessão yt-auto).
+- Vídeo "RTX 5070 Ti vs RX 9070 XT" aberto no DHU (toque 200,170 no Início).
+- `input keyevent --longpress KEYCODE_MEDIA_NEXT` (DOWN, DOWN repetido com long press, UP): 11 s para 22 s, depois 34 s; mesmo vídeo. `--longpress KEYCODE_MEDIA_PREVIOUS`: 34 s para 26 s; mesmo vídeo.
+- `input keyevent KEYCODE_MEDIA_FAST_FORWARD`: 30 s para 42 s; `--longpress KEYCODE_MEDIA_FAST_FORWARD`: 42 s para 53 s (um passo só); `KEYCODE_MEDIA_REWIND`: 53 s para 45 s.
+- DHU `keycode media_next` (DOWN e UP juntos, como a roda Renault): trocou para "Hillsong Worship Station". Toque curto do emulador `KEYCODE_MEDIA_PREVIOUS` nessa live sem anterior: ficou no mesmo vídeo (reinício, sem efeito visível numa live).
+- `KEYCODE_MEDIA_PAUSE`: PLAYING para PAUSED (caminho de hoje).
+- Card do painel do DHU (toque 44,440): play, anterior, próximo, como antes.

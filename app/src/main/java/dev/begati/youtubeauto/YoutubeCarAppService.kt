@@ -970,9 +970,27 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
+    // Steering-wheel next/previous: tap changes video, hold seeks (spec wheel-hold).
+    private val wheelTick = Runnable { wheel.tick() }
+    private val wheel: WheelKeys = WheelKeys({ ui.postDelayed(wheelTick, it) }, { ui.removeCallbacks(wheelTick) }) {
+        when (it) {
+            Wheel.NEXT -> js(JS_NEXT)
+            Wheel.PREVIOUS -> js(previousJs(hasPrevious))
+            Wheel.FORWARD -> js(jsSeekBy(10))
+            Wheel.BACK -> js(jsSeekBy(-10))
+        }
+    }
+
     // Steering-wheel / car media-card controls land here while this screen is alive.
     private val session = mediaSession(ctx).apply {
         setCallback(object : MediaSession.Callback() {
+            override fun onMediaButtonEvent(i: Intent): Boolean {
+                @Suppress("DEPRECATION") // the typed overload is API 33+
+                val k = i.getParcelableExtra<android.view.KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return super.onMediaButtonEvent(i)
+                val down = k.action == android.view.KeyEvent.ACTION_DOWN
+                val long = k.flags and android.view.KeyEvent.FLAG_LONG_PRESS != 0
+                return wheel.key(down, k.keyCode, k.repeatCount, long) || super.onMediaButtonEvent(i)
+            }
             override fun onPlay() { js(JS_PLAY) }
             override fun onPause() { js(JS_PAUSE) }
             override fun onSkipToNext() { js(JS_NEXT) }
@@ -1464,6 +1482,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         coverArt = null
         coverTitle = null
         ui.removeCallbacks(hideSkip)
+        ui.removeCallbacks(wheelTick)
         ui.removeCallbacks(endDrag)
         dragSeeking = null
         dragView = null
