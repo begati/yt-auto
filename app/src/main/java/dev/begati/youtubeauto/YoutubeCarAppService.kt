@@ -99,7 +99,10 @@ private const val FEED_TOUCH = ".ytLockupMetadataViewModelMenuButton,.shortsLock
     ".YtmCompactMediaItemMenu,ytm-feed-filter-chip-bar-renderer .more-drawer," +
     "ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer:has(.ytChipShapeOnlyIconPadding)" +
     "{display:none!important}ytm-feed-filter-chip-bar-renderer .chip-container" +
-    "{height:44px!important;min-height:44px!important;padding:0 18px!important}"
+    "{height:44px!important;min-height:44px!important;padding:0 18px!important}" +
+    // Since 2026-11 a chip is chip-shape > .ytChipShapeChip (32 px) in a renderer with 8 px above and below.
+    "ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer{padding-top:2px!important;padding-bottom:2px!important}" +
+    "ytm-feed-filter-chip-bar-renderer .ytChipShapeChip{height:44px!important;min-height:44px!important;padding:0 18px!important}"
 private const val SIGN_IN_LINKS = "a[href*=\"accounts.google.com\"],ytm-button-renderer:has(>a[href*=\"accounts.google.com\"])"
 
 // Sets the saved quality on the current video; stamps the time so the resulting change event isn't saved as a pick.
