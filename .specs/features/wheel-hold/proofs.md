@@ -1,9 +1,9 @@
 # wheel-hold proofs
 
-**HEAD**: 97347c2
+**HEAD**: 7477879
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 15 pass, 0 fail
+**Result**: 17 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -21,6 +21,8 @@
 | C12 | `walk - DHU: card do painel mostra play/pausa, anterior e próximo como antes; o diff não toca em playbackState(` | pass (Walked) |
 | C13 | `run unit / WH-E1 an up without a down does nothing PASSED` | pass |
 | C14 | `run unit / WH-E2 other keys are left to the session PASSED` | pass |
+| C15 | `run unit / WH-06 a repeat or long-press down with no plain down before starts the hold PASSED` | pass |
+| C16 | `run unit / WH-08 a second down after the 3 s stop still skips at once PASSED` | pass |
 | Build | `./gradlew assembleDebug` | pass |
 
 ## Output
