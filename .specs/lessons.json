@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 31,
+  "next_id": 33,
   "lessons": [
     {
       "id": "L-001",
@@ -546,6 +546,42 @@
       ],
       "created": "2026-11-29T00:32:57Z",
       "last_seen": "2026-11-29T00:32:57Z"
+    },
+    {
+      "id": "L-031",
+      "key": "weak_test::for a state machine guard test the trigger after every other state change timeout reset not only straight after the state it guards",
+      "text": "For a state machine guard, test the trigger after every other state change (timeout, reset), not only straight after the state it guards.",
+      "signal": "weak_test",
+      "scope": "state-machine",
+      "status": "candidate",
+      "features": [
+        "wheel-hold"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C8/WH-08 (state-machine)"
+      ],
+      "created": "2026-11-29T01:04:25Z",
+      "last_seen": "2026-11-29T01:04:25Z"
+    },
+    {
+      "id": "L-032",
+      "key": "weak_test::an event that can arrive first must be tested as the first event not only after the event that usually precedes it",
+      "text": "An event that can arrive first must be tested as the first event, not only after the event that usually precedes it.",
+      "signal": "weak_test",
+      "scope": "state-machine",
+      "status": "candidate",
+      "features": [
+        "wheel-hold"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C6/WH-06 (state-machine)"
+      ],
+      "created": "2026-11-29T01:04:25Z",
+      "last_seen": "2026-11-29T01:04:25Z"
     }
   ]
 }

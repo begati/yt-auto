@@ -192,6 +192,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: C37 (phone)
 - last seen: 2026-11-29T00:32:57Z
 
+### L-031 - For a state machine guard, test the trigger after every other state change (timeout, reset), not only straight after the state it guards.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `state-machine` · harmful: 0
+- features: wheel-hold
+- evidence: C8/WH-08 (state-machine)
+- last seen: 2026-11-29T01:04:25Z
+
+### L-032 - An event that can arrive first must be tested as the first event, not only after the event that usually precedes it.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `state-machine` · harmful: 0
+- features: wheel-hold
+- evidence: C6/WH-06 (state-machine)
+- last seen: 2026-11-29T01:04:25Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
