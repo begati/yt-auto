@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 26,
+  "next_id": 31,
   "lessons": [
     {
       "id": "L-001",
@@ -456,6 +456,96 @@
       ],
       "created": "2026-11-28T20:23:49Z",
       "last_seen": "2026-11-28T20:23:49Z"
+    },
+    {
+      "id": "L-026",
+      "key": "ac_gap::the dhu has no drag command drive a drag with adb shell input d display of com google android projection gearhead ktb swipe never mark it manual",
+      "text": "The DHU has no drag command; drive a drag with 'adb shell input -d <display of com.google.android.projection.gearhead/ktb> swipe', never mark it manual.",
+      "signal": "ac_gap",
+      "scope": "dhu",
+      "status": "candidate",
+      "features": [
+        "screen-matrix"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C8 (dhu)"
+      ],
+      "created": "2026-11-29T00:32:57Z",
+      "last_seen": "2026-11-29T00:32:57Z"
+    },
+    {
+      "id": "L-027",
+      "key": "ac_gap::a matrix walk captures every overlay and screen the criterion lists in every config not a representative subset",
+      "text": "A matrix walk captures every overlay and screen the criterion lists in every config, not a representative subset.",
+      "signal": "ac_gap",
+      "scope": "walk",
+      "status": "candidate",
+      "features": [
+        "screen-matrix"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C28 (walk)"
+      ],
+      "created": "2026-11-29T00:32:57Z",
+      "last_seen": "2026-11-29T00:32:57Z"
+    },
+    {
+      "id": "L-028",
+      "key": "weak_test::write walk proof lines from the files actually saved after the walk never from a naming plan",
+      "text": "Write walk proof lines from the files actually saved, after the walk, never from a naming plan.",
+      "signal": "weak_test",
+      "scope": "walk",
+      "status": "candidate",
+      "features": [
+        "screen-matrix"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C4 (walk)"
+      ],
+      "created": "2026-11-29T00:32:57Z",
+      "last_seen": "2026-11-29T00:32:57Z"
+    },
+    {
+      "id": "L-029",
+      "key": "spec_deviation::a phone setting the car screen reads must also be applied live when the phone writes it including the permission it needs",
+      "text": "A phone setting the car screen reads must also be applied live when the phone writes it, including the permission it needs.",
+      "signal": "spec_deviation",
+      "scope": "car",
+      "status": "candidate",
+      "features": [
+        "screen-matrix"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C15 (car)"
+      ],
+      "created": "2026-11-29T00:32:57Z",
+      "last_seen": "2026-11-29T00:32:57Z"
+    },
+    {
+      "id": "L-030",
+      "key": "gate_fail::a layout fix for a short window is re walked in the window that failed and on the base phone before its commit",
+      "text": "A layout fix for a short window is re-walked in the window that failed and on the base phone before its commit.",
+      "signal": "gate_fail",
+      "scope": "phone",
+      "status": "candidate",
+      "features": [
+        "screen-matrix"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C37 (phone)"
+      ],
+      "created": "2026-11-29T00:32:57Z",
+      "last_seen": "2026-11-29T00:32:57Z"
     }
   ]
 }

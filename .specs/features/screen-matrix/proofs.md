@@ -1,6 +1,6 @@
 # screen-matrix proofs
 
-**HEAD**: 22316da
+**HEAD**: 83ccf7d
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 43 pass, 0 fail

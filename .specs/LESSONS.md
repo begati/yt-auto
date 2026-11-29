@@ -162,6 +162,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: C3 (phone-ui)
 - last seen: 2026-11-28T20:23:49Z
 
+### L-026 - The DHU has no drag command; drive a drag with 'adb shell input -d <display of com.google.android.projection.gearhead/ktb> swipe', never mark it manual.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `dhu` · harmful: 0
+- features: screen-matrix
+- evidence: C8 (dhu)
+- last seen: 2026-11-29T00:32:57Z
+
+### L-027 - A matrix walk captures every overlay and screen the criterion lists in every config, not a representative subset.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `walk` · harmful: 0
+- features: screen-matrix
+- evidence: C28 (walk)
+- last seen: 2026-11-29T00:32:57Z
+
+### L-028 - Write walk proof lines from the files actually saved, after the walk, never from a naming plan.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `walk` · harmful: 0
+- features: screen-matrix
+- evidence: C4 (walk)
+- last seen: 2026-11-29T00:32:57Z
+
+### L-029 - A phone setting the car screen reads must also be applied live when the phone writes it, including the permission it needs.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `car` · harmful: 0
+- features: screen-matrix
+- evidence: C15 (car)
+- last seen: 2026-11-29T00:32:57Z
+
+### L-030 - A layout fix for a short window is re-walked in the window that failed and on the base phone before its commit.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `phone` · harmful: 0
+- features: screen-matrix
+- evidence: C37 (phone)
+- last seen: 2026-11-29T00:32:57Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
