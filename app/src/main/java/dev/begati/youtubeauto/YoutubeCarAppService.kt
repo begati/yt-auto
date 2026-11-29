@@ -91,9 +91,11 @@ private const val TITLE_FIT = ".ytLockupMetadataViewModelTitle,.ytLockupMetadata
     "{max-height:none!important;height:auto!important}"
 // Feed: each item's ⋮ (40 px, beside the title; history rows too) catches arm's-length taps meant for the video, and
 // its sheet is fiddly in a car, as is the chip bar's Explore drawer (compass); the filter chips (32 px) grow to 44 px
-// within their 48 px bar.
+// within their 48 px bar. The compass was `.more-drawer`; since 2026-11 it is an icon-only chip, matched by that shape
+// (not its label, which is translated).
 private const val FEED_TOUCH = ".ytLockupMetadataViewModelMenuButton,.shortsLockupViewModelHostInlineMetadataMenu,ytm-menu-renderer," +
-    ".YtmCompactMediaItemMenu,ytm-feed-filter-chip-bar-renderer .more-drawer" +
+    ".YtmCompactMediaItemMenu,ytm-feed-filter-chip-bar-renderer .more-drawer," +
+    "ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer:has(.ytChipShapeOnlyIconPadding)" +
     "{display:none!important}ytm-feed-filter-chip-bar-renderer .chip-container" +
     "{height:44px!important;min-height:44px!important;padding:0 18px!important}"
 private const val SIGN_IN_LINKS = "a[href*=\"accounts.google.com\"],ytm-button-renderer:has(>a[href*=\"accounts.google.com\"])"
