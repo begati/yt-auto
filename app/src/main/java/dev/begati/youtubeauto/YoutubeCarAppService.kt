@@ -184,7 +184,14 @@ private const val PAGE_JS =
         "html.yta-watch ${PLAYER_CONTAINER} #player,html.yta-watch ${PLAYER_CONTAINER} .html5-video-container" +
         "{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important}" +
         "html.yta-watch ${PLAYER_CONTAINER} .html5-video-player,html.yta-watch ${PLAYER_CONTAINER} video" +
-        "{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:var(--yta-fit,contain)!important}';" +
+        "{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:var(--yta-fit,contain)!important}" +
+        // Values match YouTube's own control text (time row 12 px, chapter 14 px, weight 500, before the car's text zoom).
+        ".yta-title{display:none}" +
+        "html.yta-watch .yta-title:not([hidden]){display:block;position:absolute;left:0;right:10px;bottom:100%;" +
+        "pointer-events:none;font-family:Roboto,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}" +
+        ".yta-title>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}" +
+        ".yta-title>div:first-child{font-size:14px;font-weight:500;line-height:1.3}" +
+        ".yta-title>div:last-child{font-size:12px;font-weight:400;line-height:1.3;opacity:.8}';" +
         "document.head.appendChild(s);" +
         "let umId='',umN=0,pl=null;setInterval(()=>{" +
         // Shorts pages on m.youtube.com block playback behind an "Assistir no app YouTube" dialog; the watch page of
@@ -215,6 +222,13 @@ private const val PAGE_JS =
         // Ads: unskippable ones have no button, and YouTube may ignore a scripted click, so the ad is also run to
         // its end (the player then moves on to the video by itself).
         "const ad=!!p&&p.classList.contains('ad-showing');" +
+        // Title and channel above YouTube's time row (spec video-title): inside its bottom controls, so they show and hide
+        // with the progress bar. Only the URL's own video counts, so an ad shows nothing. Re-added when YouTube redraws.
+        "const cb=document.querySelector('.player-controls-bottom');if(cb){let tb=cb.querySelector('.yta-title');" +
+        "if(!tb){tb=document.createElement('div');tb.className='yta-title';" +
+        "for(let i=0;i<2;i++){const l=document.createElement('div');l.dir='auto';tb.appendChild(l)}cb.appendChild(tb)}" +
+        "const td=!ad&&p&&p.getVideoData&&p.getVideoData(),tk=!!td&&td.video_id===id&&!!td.title;" +
+        "tb.hidden=!tk;if(tk){tb.children[0].textContent=td.title;tb.children[1].textContent=td.author||''}}" +
         "if(ad&&yta.flag('skipAds')){" +
         "if(v&&v.duration>0&&isFinite(v.duration)&&v.currentTime<v.duration-0.1)v.currentTime=v.duration;" +
         "document.querySelector('${SKIP_AD_BUTTONS}')?.click()}" +
