@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: inline. Cada componente vira uma classe `internal` no próprio arquivo, que cria e guarda as suas views (no contexto da tela virtual do carro) e expõe só o que a tela chama. A `YoutubeScreen` cria cada um no `onSurfaceAvailable`, adiciona `view` ao frame na mesma ordem de hoje (a ordem define o que fica por cima) e troca o acesso aos campos por chamadas. Corpo dos métodos copiado sem mudar valores (dp, cores, tempos, textos).
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-11-30 - user: "sim"
 **Build**: `./gradlew assembleDebug`
 **Run unit**: `./gradlew testDebugUnitTest --rerun`
@@ -240,3 +240,4 @@ Proof: walk - DHU 800x480: "Só áudio" ligado, velocidade simulada no emulador 
 ## Handoff
 
 **Dispatched:** none
+**Walked:** 2026-11-30, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build at 8c3f385 (all 8 tasks), with a Maps route started on the phone (`google.navigation:` intent). C4: the gesture hint showed its three rows at the bottom on the first video after resetting `gestureHints` to 0 (screenshot w_hint), with the turn card "Iniciando trajeto..." top left; a double tap right (`tap` twice in one DHU write) showed the right half-moon with fast-forward and "10 s", a double tap left the left one with rewind (w_dt); `adb shell input -d 5 swipe 300 200 600 205 1800` on the car display showed the drag panel "7:31 / 31:52", "+6:59" and the track (w_drag); a seek to `duration - 2` with autoplay off showed "Voltando para Início" / "Toque para ir agora" with the bar emptying, and the page went to Início ~5 s later (w_end); on "f0KK_4AaqLQ" (SponsorBlock sponsor 49.04-69 s) a seek to 45 s played to 50.2 and jumped to 69.4 with the toast "Patrocínio pulado" (w_sb). C5: location granted, "Só áudio" on, four `adb emu geo fix` fixes at 20 knots covered the video with the art, "I Played GTA VI at 60 FPS" and "Só áudio enquanto dirige..." (w_cov1); four fixes at 0 knots brought the video back (w_cov2). Build and the 144 JVM tests green after every task.

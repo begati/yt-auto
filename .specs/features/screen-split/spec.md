@@ -66,11 +66,11 @@ gestos num início, card de curva com rota, um trecho do SponsorBlock pulado; ca
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SCRN-01 | P1 (AC 1) | Execute | Pending |
-| SCRN-02 | P1 (AC 2) | Execute | Pending |
-| SCRN-03 | P1 (AC 3) | Execute | Pending |
-| SCRN-04 | P1 (AC 4) | Execute | Pending |
-| SCRN-05 | P1 (AC 5) | Execute | Pending |
+| SCRN-01 | P1 (AC 1) | Execute | Verified |
+| SCRN-02 | P1 (AC 2) | Execute | Verified |
+| SCRN-03 | P1 (AC 3) | Execute | Verified |
+| SCRN-04 | P1 (AC 4) | Execute | Verified |
+| SCRN-05 | P1 (AC 5) | Execute | Verified |
 
 **Coverage:** 5 total, 5 mapped, 0 unmapped
 
