@@ -132,20 +132,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             "captions", "quality", "speed" -> applyPlayback()
         }
     }
-    private var moving = false
-    private var lastFix: android.location.Location? = null
-    private val speedListener = android.location.LocationListener { l ->
-        // Fixes without a speed get one from the distance to the previous fix.
-        val prev = lastFix
-        lastFix = l
-        val dt = prev?.let { (l.elapsedRealtimeNanos - it.elapsedRealtimeNanos) / 1e9f } ?: 0f
-        val mps = if (l.hasSpeed()) l.speed else if (dt > 0) l.distanceTo(prev!!) / dt else return@LocationListener
-        val m = movingAfter(moving, mps)
-        if (m != moving) {
-            moving = m
-            updateCover()
-        }
-    }
+    // Phone GPS: whether the car is moving, for the audio-only cover (see SpeedWatch).
+    private val speed = SpeedWatch(ctx) { updateCover() }
 
     // Steering-wheel next/previous: tap changes video, hold seeks (spec wheel-hold).
     private val wheelTick = Runnable { wheel.tick() }
@@ -214,23 +202,17 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // ponytail: GPS runs while the car screen lives; fine in a car on a charger, add a lower-power source if battery shows up
     private fun listenSpeed() {
         if (!flag(carContext, "audioWhileMoving")) return stopSpeed()
-        if (carContext.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
-        runCatching {
-            carContext.getSystemService(android.location.LocationManager::class.java).requestLocationUpdates(
-                android.location.LocationManager.GPS_PROVIDER, 1000L, 0f, speedListener, android.os.Looper.getMainLooper(),
-            )
-        }
+        speed.start()
     }
 
     private fun stopSpeed() {
-        runCatching { carContext.getSystemService(android.location.LocationManager::class.java).removeUpdates(speedListener) }
-        moving = false
+        speed.stop()
         updateCover()
     }
 
     // Shows the cover while moving with the flag on; the video keeps playing under it.
     private fun updateCover() {
-        val on = moving && flag(carContext, "audioWhileMoving")
+        val on = speed.moving && flag(carContext, "audioWhileMoving")
         cover?.update(on, meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(), meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
         placeEnd() // the cover came or went during a countdown
     }
@@ -776,10 +758,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 }
-
-// Moving above 2 m/s (7 km/h), stopped again below 0.5 m/s: the gap keeps a crawl in traffic from flickering.
-// ponytail: thresholds picked, not measured; retune if the cover lags at a stop or blinks in stop-and-go
-internal fun movingAfter(was: Boolean, mps: Float) = if (was) mps >= 0.5f else mps > 2f
 
 // Corners, background and progress bar of the car's panels (drag, end countdown, turn card): one look. The background
 // keeps white text above 12:1 even over a white video frame.
