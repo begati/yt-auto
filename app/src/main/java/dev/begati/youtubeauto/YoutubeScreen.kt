@@ -123,14 +123,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         drag?.hide()
     }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
-    // Next turn of Waze / Maps (see NavListener), top start corner over everything; shownTurn is the maneuver text on screen.
-    private var navView: View? = null
-    private var navCard: View? = null
-    private var navIcon: android.widget.ImageView? = null
-    private var navBadge: android.widget.ImageView? = null
-    private var navDistance: android.widget.TextView? = null
-    private var navText: android.widget.TextView? = null
-    private var shownTurn: String? = null
+    // Next turn of Waze / Maps (see NavListener and NavCard), top start corner over everything.
+    private var nav: NavCard? = null
     private val navChanged = { showNav() }
     // Options changed on the phone while the car screen is up: apply them at once. Held here, prefs keep it weakly.
     // Only the keys nothing in the car writes back: quality and speed are also saved by the page itself.
@@ -651,7 +645,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             frame.addView(gestureHint(context).also { hintView = it })
             frame.addView(offline)
             frame.addView(audioCover(context).also { cover = it })
-            frame.addView(navOverlay(context).also { navView = it }) // over the audio cover too: driving is when it matters
+            frame.addView(NavCard(context).also { nav = it }.view) // over the audio cover too: driving is when it matters
             frame.addView(endIndicator(context).also { endView = it }) // over the audio cover too: same dead end under it
             onNavChanged = navChanged
             prefs(carContext).registerOnSharedPreferenceChangeListener(navPref)
@@ -696,13 +690,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         endFill = null
         if (onNavChanged === navChanged) onNavChanged = null
         prefs(carContext).unregisterOnSharedPreferenceChangeListener(navPref)
-        navView = null
-        navCard = null
-        navIcon = null
-        navBadge = null
-        navDistance = null
-        navText = null
-        shownTurn = null
+        nav = null
         skip = null
         exitFullscreen = null
         presentation = null
@@ -803,100 +791,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         )
     }
 
-    // Next-turn card, same family as the drag panel: maneuver icon, distance big, maneuver text below. Never takes touches.
-    private fun navOverlay(ctx: Context) = FrameLayout(ctx).apply {
-        visibility = View.GONE
-        addView(android.widget.LinearLayout(ctx).also { navCard = it }.apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPaddingRelative(dp(14), dp(12), dp(20), dp(14))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(PANEL_CORNER_DP).toFloat()
-                setColor(PANEL_SCRIM)
-            }
-            elevation = dp(4).toFloat()
-            addView(FrameLayout(ctx).apply {
-                addView(android.widget.ImageView(ctx).also { navIcon = it }, FrameLayout.LayoutParams(dp(72), dp(72)))
-                // Source badge: 26 dp app icon in a 2 dp ring of the card's color, so it reads apart from the arrow.
-                addView(android.widget.ImageView(ctx).also { navBadge = it }.apply {
-                    visibility = View.GONE
-                    setPadding(dp(2), dp(2), dp(2), dp(2))
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(0xFF000000.toInt())
-                    }
-                }, FrameLayout.LayoutParams(dp(30), dp(30), android.view.Gravity.BOTTOM or android.view.Gravity.END))
-                // Inside the icon's box: the card clips anything past it (a negative margin cut the badge).
-            }, android.widget.LinearLayout.LayoutParams(dp(72), dp(72)).apply {
-                marginEnd = dp(14)
-            })
-            addView(android.widget.LinearLayout(ctx).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                addView(android.widget.TextView(ctx).also { navDistance = it }.apply {
-                    setTextColor(android.graphics.Color.WHITE)
-                    textSize = 32f
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    fontFeatureSettings = "tnum" // the distance counts down without the card twitching
-                    includeFontPadding = false
-                    maxLines = 1
-                })
-                addView(android.widget.TextView(ctx).also { navText = it }.apply {
-                    setTextColor(0xDEFFFFFF.toInt())
-                    textSize = 20f
-                    maxLines = 2
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    maxWidth = dp(290) // two lines of 20 sp at the width 18 sp had
-                    setPadding(0, dp(2), 0, 0)
-                })
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-        // Start corner: top right in right-to-left languages, where reading begins.
-        }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.START).apply {
-            marginStart = dp(12)
-            topMargin = dp(12)
-        })
-    }
-
-    // Shows, updates or hides the card from navFeed. Only a new maneuver animates; the distance ticking down does not.
+    // Shows, updates or hides the turn card (NavCard) from navFeed, with the badge of the app that sends the route.
     private fun showNav() {
-        val view = navView ?: return
+        val card = nav ?: return
         val turn = navToShow(prefs(carContext), navFeed)
-        if (turn == null) {
-            if (view.visibility == View.VISIBLE) view.animate().alpha(0f).setDuration(150).withEndAction { view.visibility = View.GONE }.start()
-            shownTurn = null
-            return
-        }
-        navDistance?.text = turn.distance
-        navDistance?.visibility = if (turn.distance.isEmpty()) View.GONE else View.VISIBLE
-        navText?.text = turn.maneuver
-        navText?.visibility = if (turn.maneuver.isEmpty()) View.GONE else View.VISIBLE
-        val icon = turn.icon
-        // Maps' arrow is a one-color glyph tinted black (seen on the phone): white, like the app's own icons.
-        navIcon?.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
-        if (icon != null) navIcon?.setImageIcon(icon) else navIcon?.setImageResource(maneuverIcon(maneuverOf(turn.maneuver)))
         // Who sends the route: the app's own launcher icon, small, on the maneuver icon's corner.
-        val badge = runCatching { carContext.packageManager.getApplicationIcon(turn.app) }.getOrNull()
-        navBadge?.setImageDrawable(badge)
-        navBadge?.visibility = if (badge == null) View.GONE else View.VISIBLE
-        val ease = android.view.animation.DecelerateInterpolator(2f)
-        if (view.visibility == View.VISIBLE) {
-            view.animate().cancel() // a hide still fading out (a quick remove + post) would end GONE
-            view.alpha = 1f
-        }
-        if (view.visibility != View.VISIBLE) {
-            view.animate().cancel()
-            view.alpha = 0f
-            view.visibility = View.VISIBLE
-            navCard?.translationY = -navCard!!.resources.displayMetrics.density * 8
-            view.animate().alpha(1f).setDuration(200).setInterpolator(ease).start()
-            navCard?.animate()?.translationY(0f)?.setDuration(240)?.setInterpolator(ease)?.start()
-        } else if (turn.maneuver != shownTurn) navCard?.run {
-            scaleX = 0.96f
-            scaleY = 0.96f
-            pivotX = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) width.toFloat() else 0f // grows from its corner
-            pivotY = 0f
-            animate().scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(ease).start()
-        }
-        shownTurn = turn.maneuver
+        card.show(turn, turn?.let { runCatching { carContext.packageManager.getApplicationIcon(it.app) }.getOrNull() })
     }
 
     // Centered panel at the end of a video (spec video-end): "Voltando para Início" and a bar emptying in 5 s; same
