@@ -36,11 +36,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.net.URL
-import org.json.JSONObject
 import kotlin.concurrent.thread
-
-// Car's Tocar/Pausar: only with a video to control - a video page (playing or paused) or one playing elsewhere (miniplayer).
-internal fun playToggleShown(url: String, playing: Boolean) = playing || videoIdFromUrl(url) != null
 
 /**
  * Renders a WebView onto the car's navigation Surface through a VirtualDisplay + Presentation.
@@ -657,20 +653,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-    // Player and progress bar in surface px, the main video's duration and time; read from the page when a gesture lands.
-    private class Geometry(val player: List<Float>?, val bar: List<Float>?, val durationMs: Long, val positionMs: Long)
-
+    // The page's player, bar and time (see Geometry), read when a gesture lands.
     private fun geometry(then: (Geometry) -> Unit) {
         val wv = webView ?: return
         val (w, h) = displaySize ?: return
         val (l, t) = webViewBounds(w, h, area)
-        val d = wv.resources.displayMetrics.density
-        wv.evaluateJavascript(JS_GEOMETRY) { json ->
-            // Unreadable page: no player, no bar, no duration, so the gesture falls back to what it did before.
-            val o = runCatching { JSONObject(json) }.getOrNull() ?: JSONObject()
-            fun rect(k: String) = o.optJSONArray(k)?.let { a -> List(4) { (a.getDouble(it) * d).toFloat() + if (it % 2 == 0) l else t } }
-            then(Geometry(rect("p"), rect("b"), (o.optDouble("d", 0.0) * 1000).toLong(), (o.optDouble("t", 0.0) * 1000).toLong()))
-        }
+        wv.evaluateJavascript(JS_GEOMETRY) { then(parseGeometry(it, wv.resources.displayMetrics.density, l, t)) }
     }
 
     private val onWatch get() = videoIdFromUrl(pageUrl) != null
@@ -755,46 +743,3 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 }
-
-// Corners, background and progress bar of the car's panels (drag, end countdown, turn card): one look. The background
-// keeps white text above 12:1 even over a white video frame.
-internal const val PANEL_CORNER_DP = 16
-// dp in px of this view's display (the car's virtual display for car overlays).
-internal fun View.dp(n: Int) = (n * resources.displayMetrics.density).toInt()
-internal const val PANEL_BAR_DP = 6
-internal const val PANEL_SCRIM = 0xCC000000.toInt()
-
-/**
- * The car's side strip (spec prev-next): on a video, previous, next (only when YouTube has one), aspect and settings;
- * elsewhere settings only, as the aspect changes nothing off a video (spec critique-fixes). The host allows four.
- */
-// The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
-internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
-
-internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
-    if (!onWatch) listOf("goto", "settings") else listOfNotNull("previous", "next".takeIf { hasNext }, "settings")
-
-/**
- * Script for previous, from the car's side strip and from the steering wheel / media card alike: the previous video
- * in YouTube's queue when there is one, else the start of the current video.
- */
-internal fun previousJs(hasPrevious: Boolean) = if (hasPrevious) JS_PREVIOUS else JS_RESTART
-
-/**
- * Whether a video that [ended] (for [endedForMs]) should start the countdown back to the start page (spec video-end):
- * with autoplay off ([autonav] false) nothing comes next, so at once; on or unknown, only if YouTube opened nothing in
- * 10 s.
- */
-internal fun endCountdownDue(ended: Boolean, autonav: Boolean?, endedForMs: Long) =
-    ended && (autonav == false || endedForMs >= 10_000)
-
-/**
- * Whether the car starts the next video itself as a video [ended] on page [url] (spec next-video): only outside a
- * playlist (YouTube already moves a playlist on at once), with autoplay ([autonav]) known to be on (YouTube would wait
- * about 10 s), once per end ([sent] is whether it already did), and only when the player's own video ([playerVideo])
- * is the URL's: during an ad the player holds the ad, whose end is not the video's.
- */
-internal fun earlyNextDue(ended: Boolean, autonav: Boolean?, url: String, sent: Boolean, playerVideo: String) =
-    ended && autonav == true && !sent && !Regex("[?&]list=").containsMatchIn(url) && playerVideo == videoIdFromUrl(url)
-
-internal const val GESTURE_HINT_SESSIONS = 3

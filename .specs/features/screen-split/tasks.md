@@ -37,7 +37,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ### Phase 1: Componentes da tela do carro
 
 ```
-T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8
+T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9
 ```
 
 Sequencial: todas mexem na `YoutubeScreen`.
@@ -214,6 +214,27 @@ Sequencial: todas mexem na `YoutubeScreen`.
 
 ---
 
+### T9: Regras puras e constantes fora do arquivo da tela
+
+**What**: Mover `playToggleShown`, `mapStrip`, `stripsPinned`, `previousJs`, `endCountdownDue`, `earlyNextDue` e `GESTURE_HINT_SESSIONS` para `ScreenRules.kt`, `PANEL_*` e `View.dp` para `Panels.kt`, e `Geometry` com a leitura do JSON (`parseGeometry`) para `Gestures.kt`. Achado no build: depois do T8 a `YoutubeScreen.kt` tinha 800 linhas (a classe 707), acima das 750 do AC 2.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt` (novo; `Panels.kt` e `Gestures.kt` recebem o resto)
+**Depends on**: T8
+**Reuses**: o código atual, copiado
+**Requirement**: SCRN-02
+
+**Done when**:
+
+- [x] `YoutubeScreen.kt` com no máximo 750 linhas
+- [x] Gate check passes: `./gradlew assembleDebug && ./gradlew testDebugUnitTest --rerun`
+- [x] Test count: 144 testes JVM, nenhum muda
+
+**Tests**: none
+**Gate**: build
+
+**Commit**: `refactor: move the car screen's pure rules out of its file`
+
+---
+
 ## Checks
 
 **Run unit**: `./gradlew testDebugUnitTest --rerun`
@@ -239,5 +260,6 @@ Proof: walk - DHU 800x480: "Só áudio" ligado, velocidade simulada no emulador 
 
 ## Handoff
 
+**Settled mid-build:** agent, not the user: T9 added after T8 left `YoutubeScreen.kt` at 800 lines, over AC 2; told to the user in the report.
 **Dispatched:** none
 **Walked:** 2026-11-30, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build at 8c3f385 (all 8 tasks), with a Maps route started on the phone (`google.navigation:` intent). C4: the gesture hint showed its three rows at the bottom on the first video after resetting `gestureHints` to 0 (screenshot w_hint), with the turn card "Iniciando trajeto..." top left; a double tap right (`tap` twice in one DHU write) showed the right half-moon with fast-forward and "10 s", a double tap left the left one with rewind (w_dt); `adb shell input -d 5 swipe 300 200 600 205 1800` on the car display showed the drag panel "7:31 / 31:52", "+6:59" and the track (w_drag); a seek to `duration - 2` with autoplay off showed "Voltando para Início" / "Toque para ir agora" with the bar emptying, and the page went to Início ~5 s later (w_end); on "f0KK_4AaqLQ" (SponsorBlock sponsor 49.04-69 s) a seek to 45 s played to 50.2 and jumped to 69.4 with the toast "Patrocínio pulado" (w_sb). C5: location granted, "Só áudio" on, four `adb emu geo fix` fixes at 20 knots covered the video with the art, "I Played GTA VI at 60 FPS" and "Só áudio enquanto dirige..." (w_cov1); four fixes at 0 knots brought the video back (w_cov2). Build and the 144 JVM tests green after every task.

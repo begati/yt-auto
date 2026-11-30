@@ -1,5 +1,7 @@
 package dev.begati.youtubeauto
 
+import org.json.JSONObject
+
 // Car video gestures. Points and rects (left, top, right, bottom) are in car surface pixels.
 
 // The host turns a double tap into onScale with factor 2 (a map zoom) and drops both taps: seconds to skip, 0 for none.
@@ -41,4 +43,15 @@ internal fun dragTargetMs(startMs: Long, fingerDx: Float, width: Float, duration
 internal fun dragLabel(targetMs: Long, durationMs: Long, startMs: Long): Pair<String, String> {
     val diff = targetMs / 1000 - startMs / 1000
     return "${clock(targetMs / 1000)} / ${clock(durationMs / 1000)}" to (if (diff < 0) "-" else "+") + clock(kotlin.math.abs(diff))
+}
+
+// Player and progress bar in surface px, the main video's duration and time; read from the page when a gesture lands.
+internal class Geometry(val player: List<Float>?, val bar: List<Float>?, val durationMs: Long, val positionMs: Long)
+
+/** [json] from JS_GEOMETRY (page px) in surface px: times [density], from the WebView's corner [left], [top]. */
+internal fun parseGeometry(json: String?, density: Float, left: Int, top: Int): Geometry {
+    // Unreadable page: no player, no bar, no duration, so the gesture falls back to what it did before.
+    val o = runCatching { JSONObject(json) }.getOrNull() ?: JSONObject()
+    fun rect(k: String) = o.optJSONArray(k)?.let { a -> List(4) { (a.getDouble(it) * density).toFloat() + if (it % 2 == 0) left else top } }
+    return Geometry(rect("p"), rect("b"), (o.optDouble("d", 0.0) * 1000).toLong(), (o.optDouble("t", 0.0) * 1000).toLong())
 }
