@@ -228,6 +228,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md finding 1 (C2) (scripts)
 - last seen: 2026-11-30T17:36:45Z
 
+### L-037 - A structure proof must check content, not existence: grep the class each file must hold and the fields that must be gone, not just test -f.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: screen-split
+- evidence: verification.md finding 1 (C1) (specs)
+- last seen: 2026-11-30T17:55:28Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
