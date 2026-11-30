@@ -75,10 +75,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Whether the car already started the next video for the current end (spec next-video).
     private var nextSent = false
     // Countdown panel back to the start page, and whether it is counting.
-    private var endView: View? = null
-    private var endText: android.widget.TextView? = null
-    private var endPanel: View? = null
-    private var endFill: View? = null
+    private var end: EndPanel? = null
     private var endCounting = false
     private val goHome = Runnable {
         stopEnd()
@@ -313,20 +310,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     // 5 s with the bar emptying, then the chosen start page (goHome); a tap goes at once (onClick).
     private fun startEnd() {
-        val view = endView ?: return
+        val panel = end ?: return
         endCounting = true
-        endText?.text = carContext.getString(R.string.going_home, carContext.getString(homeLabel(prefs(carContext))))
+        panel.setText(carContext.getString(R.string.going_home, carContext.getString(homeLabel(prefs(carContext)))))
         placeEnd()
-        endFill?.run {
-            animate().cancel()
-            // The track's fixed width: the panel may never have been laid out yet (GONE), so width can still be 0.
-            pivotX = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) 240 * resources.displayMetrics.density else 0f
-            scaleX = 1f
-            animate().scaleX(0f).setDuration(5000).setInterpolator(android.view.animation.LinearInterpolator()).start()
-        }
-        view.alpha = 0f
-        view.visibility = View.VISIBLE
-        view.animate().alpha(1f).setDuration(200).start()
+        panel.show()
         ui.removeCallbacks(goHome)
         ui.postDelayed(goHome, 5000)
     }
@@ -336,8 +324,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (!endCounting) return
         endCounting = false
         ui.removeCallbacks(goHome)
-        endFill?.animate()?.cancel()
-        endView?.visibility = View.GONE
+        end?.hide()
         placeEnd() // the cover gets its art back
     }
 
@@ -346,11 +333,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun placeEnd() {
         val overCover = endCounting && cover?.visibility == View.VISIBLE
         coverArt?.visibility = if (overCover) View.GONE else View.VISIBLE
-        val panel = endPanel ?: return
-        panel.layoutParams = FrameLayout.LayoutParams(-2, -2,
-            if (overCover) android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.CENTER).apply {
-            if (overCover) bottomMargin = (8 * panel.resources.displayMetrics.density).toInt()
-        }
+        end?.place(overCover)
     }
 
     // Off a video page with nothing playing (Início, search): no video is left in the car, so the phone bar and the
@@ -646,7 +629,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             frame.addView(offline)
             frame.addView(audioCover(context).also { cover = it })
             frame.addView(NavCard(context).also { nav = it }.view) // over the audio cover too: driving is when it matters
-            frame.addView(endIndicator(context).also { endView = it }) // over the audio cover too: same dead end under it
+            frame.addView(EndPanel(context).also { end = it }.view) // over the audio cover too: same dead end under it
             onNavChanged = navChanged
             prefs(carContext).registerOnSharedPreferenceChangeListener(navPref)
             showNav()
@@ -684,10 +667,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         hintView = null
         ui.removeCallbacks(goHome)
         endCounting = false
-        endView = null
-        endText = null
-        endPanel = null
-        endFill = null
+        end = null
         if (onNavChanged === navChanged) onNavChanged = null
         prefs(carContext).unregisterOnSharedPreferenceChangeListener(navPref)
         nav = null
@@ -799,42 +779,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         card.show(turn, turn?.let { runCatching { carContext.packageManager.getApplicationIcon(it.app) }.getOrNull() })
     }
 
-    // Centered panel at the end of a video (spec video-end): "Voltando para Início" and a bar emptying in 5 s; same
-    // family as the drag panel. Never takes touches: a tap reaches onClick, which goes at once.
-    private fun endIndicator(ctx: Context) = FrameLayout(ctx).apply {
-        visibility = View.GONE
-        addView(android.widget.LinearLayout(ctx).also { endPanel = it }.apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(dp(28), dp(16), dp(28), dp(20))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(PANEL_CORNER_DP).toFloat()
-                setColor(PANEL_SCRIM)
-            }
-            addView(android.widget.TextView(ctx).also { endText = it }.apply {
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = 24f
-                gravity = android.view.Gravity.CENTER
-                maxLines = 2
-                maxWidth = dp(420)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-            // What the tap does (onClick goes at once): otherwise nothing on screen says it.
-            addView(android.widget.TextView(ctx).apply {
-                setText(R.string.going_home_tap)
-                setTextColor(0xB3FFFFFF.toInt())
-                textSize = 20f
-                gravity = android.view.Gravity.CENTER
-                maxLines = 2 // "Коснитесь, чтобы перейти сейчас" is 2.4x the English
-                maxWidth = dp(420)
-                setPadding(0, dp(2), 0, dp(12))
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-            addView(FrameLayout(ctx).apply {
-                setBackgroundColor(0x4DFFFFFF)
-                addView(View(ctx).also { endFill = it }.apply { setBackgroundColor(android.graphics.Color.WHITE) }, FrameLayout.LayoutParams(-1, -1))
-            }, android.widget.LinearLayout.LayoutParams(dp(240), dp(PANEL_BAR_DP)))
-        }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
-    }
 
     // The three video gestures on the first videos (takeGestureHint), at the bottom in the panels' family: icon, what
     // to do, what it does. Never takes touches; goes after 8 s or at the first touch (the driver is trying them).
