@@ -620,17 +620,17 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         displaySize = null
     }
 
-    // Visible area: it shrinks while the action strips show and when a media card sits beside the app.
-    // Going back full screen from the split view, the host sends the full area and then repeats the split one,
-    // correcting it only when the strips next hide (~10 s). So an area with a card is confirmed once by a template
-    // refresh, which makes the host resend the real area; the 2 s window keeps a real card from looping.
-    // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     // The part of the surface the strips never cover: the visible area matches it while they are up (stripsShown).
     override fun onStableAreaChanged(stableArea: android.graphics.Rect) {
         stable = stableArea.run { listOf(left, top, right, bottom) }
         fitToArea()
     }
 
+    // Visible area: it shrinks while the action strips show and when a media card sits beside the app.
+    // Going back full screen from the split view, the host sends the full area and then repeats the split one,
+    // correcting it only when the strips next hide (~10 s). So an area with a card is confirmed once by a template
+    // refresh, which makes the host resend the real area; the 2 s window keeps a real card from looping.
+    // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         area = visibleArea.run { listOf(left, top, right, bottom) }
         val (w, h) = displaySize ?: return
