@@ -147,7 +147,7 @@ Proof: walk - DHU 800x480: play pelo botão do carro depois da pausa do C9; scre
 **C11** - Título curto maior, longo desce até 14 px e só então corta (VTTL-11, AC 11; AC 4)
 Proof: walk - DHU 800x480: DevTools num título curto: `fontSize` 20 px (26 px com o zoom) e sem reticências; num título longo: 14 px (18,2 px) com `scrollWidth > clientWidth`; num médio: o tamanho em que cabe, e 1 px a mais não cabe
 
-**Run strips**: `./gradlew testDebugUnitTest --tests 'dev.begati.youtubeauto.VideoTitleTest'`
+**Run strips**: `./gradlew testDebugUnitTest --rerun --tests dev.begati.youtubeauto.VideoTitleTest`
 
 **C12** - Vídeo parado fixa as barras (VTTL-12, AC 12)
 Proof: run strips | VideoTitleTest > VTTL-12 a stopped video pins the car strips PASSED
