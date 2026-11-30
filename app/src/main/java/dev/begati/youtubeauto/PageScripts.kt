@@ -122,8 +122,10 @@ internal const val PAGE_JS =
         // Values match YouTube's own control text (time row 12 px, chapter 14 px, weight 500, before the car's text zoom).
         ".yta-title{display:none}" +
         "html.yta-watch .yta-title:not([hidden]){display:block;position:absolute;left:0;right:10px;bottom:100%;" +
-        "pointer-events:none;font-family:Roboto,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}" +
-        "html.yta-watch .yta-title.yta-on{visibility:visible}" +
+        "pointer-events:none;font-family:Roboto,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);visibility:hidden}" +
+        // On screen exactly while the car's strips are (spec title-with-strips): the app sets yta-strips, and the block
+        // overrides the visibility YouTube hides its controls with, also when they hide before the strips.
+        "html.yta-watch.yta-strips .yta-title{visibility:visible}" +
         ".yta-title>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}" +
         ".yta-title>div:first-child{font-size:14px;font-weight:500;line-height:1.3}" +
         ".yta-title>div:last-child{font-size:12px;font-weight:400;line-height:1.3;opacity:.8}';" +
@@ -139,7 +141,6 @@ internal const val PAGE_JS =
         // Title and channel fill in late after a load (document.title is "YouTube" at first): report while playing;
         // the app drops repeats.
         "if(on&&location.pathname==='/watch')meta();" +
-        "if(location.pathname!=='/watch')window.__ytaTId='';" + // reopening the same video shows its title again
         "document.documentElement.classList.toggle('yta-watch'," +
         "yta.flag('fullscreen')&&location.pathname==='/watch');" +
         "document.documentElement.style.setProperty('--yta-fit',yta.aspect());" +
@@ -158,8 +159,8 @@ internal const val PAGE_JS =
         // Ads: unskippable ones have no button, and YouTube may ignore a scripted click, so the ad is also run to
         // its end (the player then moves on to the video by itself).
         "const ad=!!p&&p.classList.contains('ad-showing');" +
-        // Title and channel above YouTube's time row (spec video-title): inside its bottom controls, so they show and hide
-        // with the progress bar. Only the URL's own video counts, so an ad shows nothing. Re-added when YouTube redraws.
+        // Title and channel above YouTube's time row (spec video-title), shown with the car's strips (yta-strips).
+        // Only the URL's own video counts, so an ad shows nothing. Re-added when YouTube redraws.
         "const cb=document.querySelector('.player-controls-bottom-left');if(cb){let tb=cb.querySelector('.yta-title');" +
         "if(!tb){tb=document.createElement('div');tb.className='yta-title';" +
         "for(let i=0;i<2;i++){const l=document.createElement('div');l.dir='auto';tb.appendChild(l)}cb.appendChild(tb)}" +
@@ -167,14 +168,7 @@ internal const val PAGE_JS =
         "tb.hidden=!tk;if(tk){tb.children[0].textContent=td.title;tb.children[1].textContent=td.author||'';" +
         // Short titles read bigger: from 20 px down to 14 px, 1 px at a time, until the line fits; then the ellipsis.
         "const t0=tb.children[0],fk=td.title+'|'+cb.clientWidth+'|'+getComputedStyle(cb).fontSize;if(t0.__k!==fk){t0.__k=fk;let fs=20;t0.style.fontSize=fs+'px';" +
-        "while(fs>14&&t0.scrollWidth>t0.clientWidth)t0.style.fontSize=--fs+'px'}}" +
-        // Also without a tap: 5 s from the first play of each video, and the whole pause. YouTube hides its controls
-        // with visibility, which the block overrides (yta-on).
-        // The 5 s count from the first play, through buffering (the saved quality reloads right away); a video that ends
-        // starts over next time, and so does leaving /watch or restarting it (JS_RESTART).
-        "const ts=tk&&p.getPlayerState(),tn=Date.now();if(ts===0)window.__ytaTId='';" +
-        "if(ts===1&&id!==window.__ytaTId){window.__ytaTId=id;window.__ytaTAt=tn}" +
-        "tb.classList.toggle('yta-on',ts===2||(ts===1||ts===3)&&tn-window.__ytaTAt<5000)}" +
+        "while(fs>14&&t0.scrollWidth>t0.clientWidth)t0.style.fontSize=--fs+'px'}}}" +
         "if(ad&&yta.flag('skipAds')){" +
         "if(v&&v.duration>0&&isFinite(v.duration)&&v.currentTime<v.duration-0.1)v.currentTime=v.duration;" +
         "document.querySelector('${SKIP_AD_BUTTONS}')?.click()}" +
@@ -208,7 +202,7 @@ internal const val PHONE_JS =
 internal const val JS_PLAY = "document.querySelector('${MAIN_VIDEO}')?.play()"
 internal const val JS_PAUSE = "document.querySelector('${MAIN_VIDEO}')?.pause()"
 internal const val JS_TOGGLE = "(v=>v&&(v.paused?v.play():v.pause()))(document.querySelector('${MAIN_VIDEO}'))"
-internal const val JS_RESTART = "(v=>v&&(v.currentTime=0,window.__ytaTId=''))(document.querySelector('${MAIN_VIDEO}'))"
+internal const val JS_RESTART = "(v=>v&&(v.currentTime=0))(document.querySelector('${MAIN_VIDEO}'))"
 // Moves the main video [seconds] back (negative) or forward, within the video.
 internal fun jsSeekBy(seconds: Int) =
     "(v=>v&&(v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+($seconds)))))(document.querySelector('${MAIN_VIDEO}'))"

@@ -51,6 +51,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var root: FrameLayout? = null
     // Host's visible area as left, top, right, bottom (see webViewBounds).
     private var area: List<Int>? = null
+    private var stable: List<Int>? = null
     // Uptime of the last template refresh asked to confirm a media card (see onVisibleAreaChanged).
     private var confirmAt = 0L
     // The WebView's client: loading screen and retries while offline (see OfflineRetry).
@@ -222,9 +223,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     /** Reloads the car page (after the phone signs in, so it shows the account). */
-    fun reload() {
-        webView?.reload()
-    }
+    fun reload() { webView?.reload() }
 
     /** Re-applies the saved quality and speed to the current video (after the car settings or the phone change them). */
     fun applyPlayback() {
@@ -232,9 +231,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         js(JS_APPLY_PLAYBACK)
     }
 
-    private fun js(code: String) {
-        webView?.evaluateJavascript(code, null)
-    }
+    private fun js(code: String) { webView?.evaluateJavascript(code, null) }
 
     private fun setPlaying(p: Boolean) {
         // On screen: the surface is drawn, no audio cover over it, and no list (settings, search) pushed on top.
@@ -519,6 +516,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 webViewClient = object : OfflineRetry(carContext, offline) {
                     override fun onLoaded(view: WebView) {
                         view.evaluateJavascript(PAGE_JS, null)
+                        fitToArea() // tells the new page where the strips are
                     }
 
                     // The car has no keyboard for Google's sign-in form: keep the page, point to the phone.
@@ -627,6 +625,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // correcting it only when the strips next hide (~10 s). So an area with a card is confirmed once by a template
     // refresh, which makes the host resend the real area; the 2 s window keeps a real card from looping.
     // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
+    // The part of the surface the strips never cover: the visible area matches it while they are up (stripsShown).
+    override fun onStableAreaChanged(stableArea: android.graphics.Rect) {
+        stable = stableArea.run { listOf(left, top, right, bottom) }
+        fitToArea()
+    }
+
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         area = visibleArea.run { listOf(left, top, right, bottom) }
         val (w, h) = displaySize ?: return
@@ -640,10 +644,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-    // Sizes every child of the frame: the WebView and, while shown, the native fullscreen video.
+    // Sizes every child of the frame (the WebView, the native fullscreen video); tells the page if the strips are up.
     private fun fitToArea() {
         val frame = root ?: return
         val (w, h) = displaySize ?: return
+        js(stripsJs(stripsShown(w, h, area, stable)))
         val (l, t, r, b) = webViewBounds(w, h, area)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
