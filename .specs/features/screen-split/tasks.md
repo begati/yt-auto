@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Status**: Done
 **Approved**: 2026-11-30 - user: "sim"
 **Build**: `./gradlew assembleDebug`
-**Run unit**: `./gradlew testDebugUnitTest --rerun`
+**Run unit**: `git diff --quiet bac3c20 HEAD -- app/src/test && ./gradlew testDebugUnitTest --rerun`
 
 ---
 
@@ -237,11 +237,11 @@ Sequencial: todas mexem na `YoutubeScreen`.
 
 ## Checks
 
-**Run unit**: `./gradlew testDebugUnitTest --rerun`
+**Run unit**: `git diff --quiet bac3c20 HEAD -- app/src/test && ./gradlew testDebugUnitTest --rerun`
 
-**Run js**: `node --test app/src/test/js/page_start.test.mjs`
+**Run js**: `git diff --quiet bac3c20 HEAD -- app/src/test && node --test app/src/test/js/page_start.test.mjs`
 
-**Run sizes**: `for f in SkipBubble DragPanel NavCard EndPanel GestureHint AudioCover SponsorSkip SpeedWatch; do test -f app/src/main/java/dev/begati/youtubeauto/$f.kt || exit 1; done && test $(wc -l < app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt) -le 750 && echo "SCREEN SPLIT OK"`
+**Run sizes**: `for f in SkipBubble DragPanel NavCard EndPanel GestureHint AudioCover SponsorSkip SpeedWatch; do grep -q "internal class $f(" app/src/main/java/dev/begati/youtubeauto/$f.kt || exit 1; done && ! grep -q -e skipView -e dragView -e navView -e endView -e hintView -e coverArt -e sbSegments -e speedListener app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt && test $(wc -l < app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt) -le 750 && echo "SCREEN SPLIT OK"`
 
 **C1** - Componentes nos arquivos do mapa e a tela com no máximo 750 linhas (SCRN-01, SCRN-02; AC 1, 2)
 Proof: run sizes | SCREEN SPLIT OK
