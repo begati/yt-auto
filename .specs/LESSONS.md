@@ -222,6 +222,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md RTL finding (C1) (webview)
 - last seen: 2026-11-30T17:16:57Z
 
+### L-036 - A proof that code was only moved must compare whole declarations in order, not a bag of lines: reordered statements and moved initializers pass a multiset.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `scripts` · harmful: 0
+- features: file-split
+- evidence: verification.md finding 1 (C2) (scripts)
+- last seen: 2026-11-30T17:36:45Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
