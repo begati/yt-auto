@@ -140,9 +140,9 @@ Sequencial: todas mexem na `YoutubeScreen`.
 
 **Done when**:
 
-- [ ] Nenhum dos campos movidos sobra na `YoutubeScreen`
-- [ ] Gate check passes: `./gradlew assembleDebug && ./gradlew testDebugUnitTest --rerun`
-- [ ] Test count: 144 testes JVM, nenhum muda
+- [x] Nenhum dos campos movidos sobra na `YoutubeScreen`
+- [x] Gate check passes: `./gradlew assembleDebug && ./gradlew testDebugUnitTest --rerun`
+- [x] Test count: 144 testes JVM, nenhum muda
 
 **Tests**: none
 **Gate**: build

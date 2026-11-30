@@ -84,10 +84,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
     // Whether this car screen already showed the gesture hint (see takeGestureHint), and the panel that shows it.
     private var hintShown = false
-    private var hintView: View? = null
-    private val hideHint = Runnable {
-        hintView?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { hintView?.visibility = View.GONE }?.start()
-    }
+    private var hint: GestureHint? = null
     // Whether the last template built had Tocar/Pausar: a page change that flips it rebuilds the template.
     private var toggleShown = false
     private var positionMs = PlaybackState.PLAYBACK_POSITION_UNKNOWN
@@ -275,7 +272,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (p) stopEnd() // playing again: no countdown back to the start page
         if (p && takeGestureHint(prefs(carContext), onWatch, visible, hintShown)) {
             hintShown = true
-            showHint()
+            hint?.show()
         }
         playing = p
         published = SystemClock.elapsedRealtime()
@@ -625,7 +622,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             // Gesture feedback: over the page, under the offline screen and the audio cover.
             frame.addView(SkipBubble(context, ui).also { skip = it }.view)
             frame.addView(DragPanel(context).also { drag = it }.view)
-            frame.addView(gestureHint(context).also { hintView = it })
+            frame.addView(GestureHint(context, ui).also { hint = it }.view)
             frame.addView(offline)
             frame.addView(audioCover(context).also { cover = it })
             frame.addView(NavCard(context).also { nav = it }.view) // over the audio cover too: driving is when it matters
@@ -663,8 +660,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         ui.removeCallbacks(endDrag)
         dragSeeking = null
         drag = null
-        ui.removeCallbacks(hideHint)
-        hintView = null
+        hint?.release()
+        hint = null
         ui.removeCallbacks(goHome)
         endCounting = false
         end = null
@@ -780,68 +777,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
 
-    // The three video gestures on the first videos (takeGestureHint), at the bottom in the panels' family: icon, what
-    // to do, what it does. Never takes touches; goes after 8 s or at the first touch (the driver is trying them).
-    private fun gestureHint(ctx: Context) = FrameLayout(ctx).apply {
-        visibility = View.GONE
-        addView(android.widget.LinearLayout(ctx).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(dp(24), dp(16), dp(28), dp(16))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(PANEL_CORNER_DP).toFloat()
-                setColor(PANEL_SCRIM)
-            }
-            GESTURE_ROWS.forEachIndexed { i, (title, text, icon) ->
-                addView(android.widget.LinearLayout(ctx).apply {
-                    orientation = android.widget.LinearLayout.HORIZONTAL
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                    addView(android.widget.ImageView(ctx).apply {
-                        setImageResource(icon)
-                        imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
-                    }, android.widget.LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(16) })
-                    addView(android.widget.LinearLayout(ctx).apply {
-                        orientation = android.widget.LinearLayout.VERTICAL
-                        addView(android.widget.TextView(ctx).apply {
-                            setText(title)
-                            setTextColor(android.graphics.Color.WHITE)
-                            textSize = 20f
-                            typeface = android.graphics.Typeface.DEFAULT_BOLD
-                            maxLines = 1
-                            ellipsize = android.text.TextUtils.TruncateAt.END
-                        })
-                        addView(android.widget.TextView(ctx).apply {
-                            setText(text)
-                            setTextColor(0xB3FFFFFF.toInt())
-                            textSize = 20f
-                            maxLines = 1
-                            ellipsize = android.text.TextUtils.TruncateAt.END
-                        })
-                    }, android.widget.LinearLayout.LayoutParams(-2, -2))
-                }, android.widget.LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) topMargin = dp(10) })
-            }
-        }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply {
-            bottomMargin = dp(16)
-            marginStart = dp(16)
-            marginEnd = dp(16)
-        })
-    }
-
-    private fun showHint() {
-        val view = hintView ?: return
-        view.animate().cancel()
-        view.alpha = 0f
-        view.translationY = view.resources.displayMetrics.density * 8
-        view.visibility = View.VISIBLE
-        view.animate().alpha(1f).translationY(0f).setDuration(240).setInterpolator(android.view.animation.DecelerateInterpolator(2f)).start()
-        ui.removeCallbacks(hideHint)
-        ui.postDelayed(hideHint, 8000)
-    }
-
     // Any touch on the car screen: the hint has done its job.
     private fun touched() {
-        if (hintView?.visibility != View.VISIBLE) return
-        ui.removeCallbacks(hideHint)
-        hideHint.run()
+        hint?.dismiss()
     }
 
     // A drag on a video that starts sideways seeks, the WebView's width being the whole video; any other drag scrolls
