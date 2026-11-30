@@ -234,6 +234,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md finding 1 (C1) (specs)
 - last seen: 2026-11-30T17:55:28Z
 
+### L-038 - Measure host areas on the DHU before writing a rule on them: the strip-less visible area keeps a 12 px host margin, and the strips state is visible-inside-stable, not visible-smaller-than-surface.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `YoutubeScreen` · harmful: 0
+- features: title-with-strips
+- evidence: title-with-strips AC 5 (YoutubeScreen)
+- last seen: 2026-11-30T21:11:58Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
