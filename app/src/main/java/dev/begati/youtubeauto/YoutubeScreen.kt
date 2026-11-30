@@ -106,13 +106,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var cover: View? = null
     private var coverArt: android.widget.ImageView? = null
     private var coverTitle: android.widget.TextView? = null
-    // Double-tap bubble (see skipBubble): its pieces, and the total it shows since the first of a run of double taps.
-    private var skipView: FrameLayout? = null
-    private var skipMoon: View? = null
-    private var skipLabel: android.widget.LinearLayout? = null
-    private var skipIcon: android.widget.ImageView? = null
-    private var skipText: android.widget.TextView? = null
-    private var skipTotal = 0
+    // Double-tap bubble (see SkipBubble).
+    private var skip: SkipBubble? = null
     // Drag on a video (see onScroll): the seek indicator, and the gesture in progress (null between gestures).
     private var dragView: View? = null
     private var dragTime: android.widget.TextView? = null
@@ -130,7 +125,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         dragSeeking = null
         dragView?.visibility = View.GONE
     }
-    private var skipAt = 0L
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     // Next turn of Waze / Maps (see NavListener), top start corner over everything; shownTurn is the maneuver text on screen.
     private var navView: View? = null
@@ -154,9 +148,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             // Same values the page saves when the driver changes them in the player: no change, no event, no loop.
             "captions", "quality", "speed" -> applyPlayback()
         }
-    }
-    private val hideSkip = Runnable {
-        skipView?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { skipView?.visibility = View.GONE }
     }
     private var moving = false
     private var lastFix: android.location.Location? = null
@@ -658,7 +649,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             root = frame
             frame.addView(wv)
             // Gesture feedback: over the page, under the offline screen and the audio cover.
-            frame.addView(skipBubble(context).also { skipView = it })
+            frame.addView(SkipBubble(context, ui).also { skip = it }.view)
             frame.addView(dragIndicator(context).also { dragView = it })
             frame.addView(gestureHint(context).also { hintView = it })
             frame.addView(offline)
@@ -693,7 +684,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         cover = null
         coverArt = null
         coverTitle = null
-        ui.removeCallbacks(hideSkip)
+        skip?.release()
         ui.removeCallbacks(wheelTick)
         ui.removeCallbacks(endDrag)
         dragSeeking = null
@@ -718,11 +709,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         navDistance = null
         navText = null
         shownTurn = null
-        skipView = null
-        skipMoon = null
-        skipLabel = null
-        skipIcon = null
-        skipText = null
+        skip = null
         exitFullscreen = null
         presentation = null
         display = null
@@ -760,71 +747,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-    // Half-moon on the tapped side with an arrow and the seconds skipped, like YouTube's own double-tap feedback.
-    // Sized per show from the WebView's area (see showSkip); never takes touches.
-    private fun skipBubble(ctx: Context) = FrameLayout(ctx).apply {
-        visibility = View.GONE
-        addView(View(ctx).also { skipMoon = it }.apply {
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0x99000000.toInt()) // white label over white video: 5.7:1
-            }
-        })
-        addView(android.widget.LinearLayout(ctx).also { skipLabel = it }.apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            addView(android.widget.ImageView(ctx).also { skipIcon = it }.apply {
-                imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
-            }, android.widget.LinearLayout.LayoutParams(dp(56), dp(56)))
-            addView(android.widget.TextView(ctx).also { skipText = it }.apply {
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = 20f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                setShadowLayer(4f, 0f, 1f, 0x80000000.toInt())
-                setPadding(0, dp(4), 0, 0)
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-        })
-    }
-
-    private fun showSkip(skip: Int) {
-        val view = skipView ?: return
-        val (w, h) = displaySize ?: return
-        val (l, t, r, b) = webViewBounds(w, h, area)
-        val now = SystemClock.uptimeMillis()
-        val added = skipTotal != 0 && addSkip(skipTotal, skipAt, skip, now) != skip
-        skipTotal = addSkip(skipTotal, skipAt, skip, now)
-        skipAt = now
-        // Physical side, also in right-to-left languages: it is where the finger was.
-        val side = if (skipTotal < 0) android.view.Gravity.LEFT else android.view.Gravity.RIGHT
-        val aw = r - l
-        val ah = b - t
-        val out = (aw * 0.12f).toInt() // part of the moon off the edge, so its curve faces the middle
-        skipMoon?.layoutParams = FrameLayout.LayoutParams((aw * 0.42f).toInt(), (ah * 1.6f).toInt(), side or android.view.Gravity.CENTER_VERTICAL).apply {
-            if (side == android.view.Gravity.LEFT) leftMargin = -out else rightMargin = -out
-        }
-        // The host's strips sit on the page's edge while shown (the visible area shrinks by them): the label keeps clear.
-        val strip = area?.let { if (side == android.view.Gravity.LEFT) it[0] - l else r - it[2] }?.coerceIn(0, aw / 4) ?: 0
-        skipLabel?.layoutParams = FrameLayout.LayoutParams((aw * 0.42f).toInt() - out - strip, -2, side or android.view.Gravity.CENTER_VERTICAL).apply {
-            if (side == android.view.Gravity.LEFT) leftMargin = strip else rightMargin = strip
-        }
-        skipIcon?.setImageResource(if (skipTotal < 0) R.drawable.ic_rewind else R.drawable.ic_fast_forward)
-        skipText?.text = carContext.getString(R.string.seek_seconds, kotlin.math.abs(skipTotal))
-        ui.removeCallbacks(hideSkip)
-        view.animate().cancel()
-        if (view.visibility != View.VISIBLE) {
-            view.alpha = 0f
-            view.visibility = View.VISIBLE
-        }
-        view.animate().alpha(1f).setDuration(120).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-        // Each added 10 s nudges the count, so the change reads at a glance.
-        if (added) skipLabel?.run {
-            scaleX = 1.15f
-            scaleY = 1.15f
-            animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-        }
-        ui.postDelayed(hideSkip, 600)
-    }
-
     // Player and progress bar in surface px, the main video's duration and time; read from the page when a gesture lands.
     private class Geometry(val player: List<Float>?, val bar: List<Float>?, val durationMs: Long, val positionMs: Long)
 
@@ -851,7 +773,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             val skip = doubleTapSkip(onWatch, scaleFactor, focusX, focusY, g.player)
             if (skip == 0) return@geometry
             js(jsSeekBy(skip))
-            showSkip(skip)
+            val (w, h) = displaySize ?: return@geometry
+            this.skip?.show(skip, webViewBounds(w, h, area), area) { carContext.getString(R.string.seek_seconds, it) }
         }
     }
 
@@ -1181,7 +1104,7 @@ internal fun movingAfter(was: Boolean, mps: Float) = if (was) mps >= 0.5f else m
 // keeps white text above 12:1 even over a white video frame.
 internal const val PANEL_CORNER_DP = 16
 // dp in px of this view's display (the car's virtual display for car overlays).
-private fun View.dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+internal fun View.dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 internal const val PANEL_BAR_DP = 6
 internal const val PANEL_SCRIM = 0xCC000000.toInt()
 
