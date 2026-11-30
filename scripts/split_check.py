@@ -5,9 +5,10 @@
                                               # each used once (private -> internal allowed); imports from the old set
     python3 scripts/split_check.py untouched  # manifest and tests unchanged since before the split
 """
-import glob, os, re, subprocess, sys
+import os, re, subprocess, sys
 
 BASE = "9efa865"  # last commit with everything in YoutubeCarAppService.kt
+SPLIT = "6700ece"  # the split, as proven; later commits change these files on purpose (spec screen-split)
 DIR = "app/src/main/java/dev/begati/youtubeauto/"
 # File -> a declaration it must hold (the component the spec's map puts there).
 FILES = {
@@ -36,9 +37,10 @@ def split(text):
 
 
 mode = sys.argv[1] if len(sys.argv) > 1 else ""
-read = {f: open(DIR + f + ".kt").read() for f in FILES}
+read = {f: subprocess.check_output(["git", "show", f"{SPLIT}:{DIR}{f}.kt"], text=True) for f in FILES}
 if mode == "sizes":
-    found = sorted(os.path.basename(p)[:-3] for p in glob.glob(DIR + "*.kt"))
+    found = sorted(os.path.basename(p)[:-3] for p in
+                   subprocess.check_output(["git", "ls-tree", "--name-only", SPLIT, DIR], text=True).split())
     assert found == sorted(FILES), f"files differ from the map: {found}"
     missing = [f for f, anchor in FILES.items() if anchor not in read[f]]
     assert not missing, f"component not in its file: {missing}"
@@ -64,7 +66,7 @@ elif mode == "same":
     assert not off, f"old declarations not used exactly once, first: {old[off[0]][0]!r} ({used[off[0]]} times)"
     print("SAME CODE")
 elif mode == "untouched":
-    out = subprocess.run(["git", "diff", "--stat", BASE, "--", "app/src/main/AndroidManifest.xml", "app/src/test"],
+    out = subprocess.run(["git", "diff", "--stat", BASE, SPLIT, "--", "app/src/main/AndroidManifest.xml", "app/src/test"],
                          capture_output=True, text=True).stdout
     assert not out.strip(), out
     print("UNTOUCHED")
