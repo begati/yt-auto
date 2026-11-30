@@ -204,6 +204,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: C6/WH-06 (state-machine)
 - last seen: 2026-11-29T01:04:25Z
 
+### L-033 - A timed on-screen window in the page must be sampled on every poll in the walk, including through buffering (player state 3), not only at its start and end.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: video-title
+- evidence: verification.md finding 1 (C8) (webview)
+- last seen: 2026-11-30T17:16:57Z
+
+### L-034 - Per-video state kept on window survives m.youtube.com SPA navigation: reset it when leaving /watch or when the video ends, and walk reopening the same video.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: video-title
+- evidence: verification.md finding 2 (C8) (webview)
+- last seen: 2026-11-30T17:16:57Z
+
+### L-035 - Text the app injects with dir=auto aligns to its own direction under Chromium; walk one Arabic string whenever the app draws page text near the car's strips.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: video-title
+- evidence: verification.md RTL finding (C1) (webview)
+- last seen: 2026-11-30T17:16:57Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

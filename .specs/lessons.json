@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 33,
+  "next_id": 36,
   "lessons": [
     {
       "id": "L-001",
@@ -582,6 +582,60 @@
       ],
       "created": "2026-11-29T01:04:25Z",
       "last_seen": "2026-11-29T01:04:25Z"
+    },
+    {
+      "id": "L-033",
+      "key": "ac_gap::a timed on screen window in the page must be sampled on every poll in the walk including through buffering player state 3 not only at its start and end",
+      "text": "A timed on-screen window in the page must be sampled on every poll in the walk, including through buffering (player state 3), not only at its start and end.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "video-title"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 (C8) (webview)"
+      ],
+      "created": "2026-11-30T17:16:57Z",
+      "last_seen": "2026-11-30T17:16:57Z"
+    },
+    {
+      "id": "L-034",
+      "key": "ac_gap::per video state kept on window survives m youtube com spa navigation reset it when leaving watch or when the video ends and walk reopening the same video",
+      "text": "Per-video state kept on window survives m.youtube.com SPA navigation: reset it when leaving /watch or when the video ends, and walk reopening the same video.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "video-title"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 2 (C8) (webview)"
+      ],
+      "created": "2026-11-30T17:16:57Z",
+      "last_seen": "2026-11-30T17:16:57Z"
+    },
+    {
+      "id": "L-035",
+      "key": "ac_gap::text the app injects with dir auto aligns to its own direction under chromium walk one arabic string whenever the app draws page text near the car s strips",
+      "text": "Text the app injects with dir=auto aligns to its own direction under Chromium; walk one Arabic string whenever the app draws page text near the car's strips.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "video-title"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md RTL finding (C1) (webview)"
+      ],
+      "created": "2026-11-30T17:16:57Z",
+      "last_seen": "2026-11-30T17:16:57Z"
     }
   ]
 }
