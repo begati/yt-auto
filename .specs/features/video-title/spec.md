@@ -39,6 +39,8 @@ configurações, e já fica escondido pela spec player-controls), então o app d
 | Quanto tempo no começo | 5 s | Leitura de relance sem cobrir o vídeo por muito tempo | y - user: "5 segundos (Recomendado)" |
 | Como mostrar sem a barra | O YouTube esconde os controles com `visibility:hidden`; o bloco ganha `visibility:visible` (classe `yta-on`) e fica no mesmo lugar | Medido no DHU: pause pela barra do carro não mostra os controles do YouTube | n - default do agente |
 | Tamanho do título | Começa em 20 px e desce 1 px por vez até caber; em 14 px (o tamanho dos controles do YouTube), corta com reticências. Canal fixo em 12 px. Valores antes do zoom de texto do carro (130%: 26 px a 18,2 px) | Pedido no meio do build: "conseguimos que essas fontes do título do video fiquem maiores quando o título do vídeo for menor? títulos maiores, diminuir as fontes até truncar, quando de fato não caber na tela" | y - user (mid-build); n - valores 20/14 são default do agente |
+| Botões do carro na pausa | As duas barras do Android Auto (topo e lateral) ficam fixas enquanto o vídeo está parado e voltam a sumir sozinhas quando ele volta a tocar | Pedido no meio do build: "enquanto um vídeo fica pausado, os botões de controle deveriam fixar fixos na tela, voltarem a se auto ocultar só quando o vídeo for despausado" | y - user (mid-build) |
+| Como fixar | `Action.FLAG_IS_PERSISTENT` em cada ação das duas barras enquanto há vídeo e ele não toca; carros com Car API abaixo de 4 não têm a flag e ficam como hoje | Única API da biblioteca para a barra não sumir; `invalidate()` sozinho não traz a barra de volta (medido no DHU) | n - default do agente |
 | Visual | Passa pelo impeccable: texto branco sobre o escurecido que o YouTube já desenha com os controles | Mesmo estilo dos controles do YouTube | n - default do agente |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
@@ -66,6 +68,9 @@ configurações, e já fica escondido pela spec player-controls), então o app d
 9. WHILE o vídeo da URL está pausado the app SHALL mostrar título e canal, sem toque, até ele voltar a tocar
 10. WHEN o vídeo volta a tocar depois de uma pausa THEN the app SHALL esconder título e canal (salvo controles à vista ou os 5 s do AC 8)
 11. WHEN o título cabe na largura em mais de 14 px THEN the app SHALL usar o maior tamanho inteiro de 14 a 20 px em que ele cabe numa linha
+12. WHILE um vídeo `/watch` está aberto e parado (pausado, carregando antes do primeiro play ou terminado) the app SHALL manter fixas as duas barras de botões do Android Auto, sem sumirem sozinhas
+13. WHEN o vídeo volta a tocar THEN the app SHALL deixar as barras sumirem sozinhas como antes
+14. IF o carro tem Car API abaixo de 4 THEN the app SHALL montar as barras sem a flag, como antes
 
 **Independent Test**: no DHU, vídeo em tela cheia, um toque: título e canal aparecem acima de "m:ss / m:ss"; sem tocar por alguns segundos, somem com a barra.
 
@@ -93,8 +98,11 @@ configurações, e já fica escondido pela spec player-controls), então o app d
 | VTTL-09 | P1 (AC 9) | Execute | Verified |
 | VTTL-10 | P1 (AC 10) | Execute | Verified |
 | VTTL-11 | P1 (AC 11) | Execute | Verified |
+| VTTL-12 | P1 (AC 12) | Execute | Verified |
+| VTTL-13 | P1 (AC 13) | Execute | Verified |
+| VTTL-14 | P1 (AC 14) | Execute | Verified |
 
-**Coverage:** 11 total, 11 mapped, 0 unmapped
+**Coverage:** 14 total, 14 mapped, 0 unmapped
 
 ## Sources
 
@@ -108,6 +116,7 @@ configurações, e já fica escondido pela spec player-controls), então o app d
 
 **Walked:** 2026-11-30, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build. Reach: a feed video opened in the car, then a tap on the video. C1/C2: "VAZOU A BUILD COMPLETA DO GTA 6 NO PC" / "Davy Jones GTA 6" above "0:06 / 27:27", block at x 12-712, y 282-326, time row at y 336; text equals `getVideoData()` title/author (18.2 px / 15.6 px after the car's 130% text zoom). C3: a few seconds without a tap, the bar and the block are gone. C5: the car's next button opened "HISTÓRIA DA ROCKSTAR: ..." and the next tap showed its title and "Ei Nerd". C4: that title is cut with an ellipsis before the car's buttons (one line, 23.7 px tall, `scrollWidth > clientWidth`). C6: no real ad showed; DevTools forced a `getVideoData()` with another `video_id` and then the `ad-showing` class: block `hidden` / `display:none` both times, back after. C7: "Tela cheia ao abrir" off on the phone: `yta-watch` gone, block `display:none`, a tap shows only YouTube's own controls; switched back on. YouTube hides its controls with `visibility:hidden` (the groups stay in the DOM), and the block inherits it (Verifier correction).
 Round 2 (mid-build additions, same DHU): C8: the car's next button opened "ANTES DE COMPRAR SSD OU HD: ..." and, with no tap, title and channel showed alone over the video (no bar), `yta-on` on from the first `getPlayerState()===1`, still on at 5349 ms, off at 5676 ms (poll every 500 ms). C9: pause by the car's strip button: 11 s later title and channel still on screen (`yta-on`, state 2). C10: play by the car's button: 1 s later `yta-on` off (visible only through the controls shown by the tap), 6 s later hidden with the controls. C11: titles forced through `getVideoData()` in DevTools: "Revisão rápida" at 20 px (26 px on screen), "PLACA MÃE para RYZEN, qual escolher? A320" fits at 20 px, the real "A NVIDIA TE ENGANOU? RTX 4060 vs RTX 5060, a DIFERENÇA REAL!" at 17 px with no ellipsis, the real "ANTES DE COMPRAR SSD OU HD: ..." at 14 px with the ellipsis. RTL finding: "مراجعة سريعة لبطاقات الرسوميات الجديدة" at x 12-411, left above the time row, `direction:rtl` kept (`text-align:left`; `match-parent` still right-aligned it under Chromium's `dir=auto`).
+Round 3 (car strips, Verifier round-2 findings, same DHU): C15: pause by the car's strip button: both strips still up 15 s later (screenshot q1, play icon shown); play by the same button: strips still up at ~9 s, gone at ~12 s, the same as after a tap while playing (gone between 12 and 14 s). Buffering in the first 5 s (finding 1): a video opened from the feed, a seek at 1.25 s put the player in state 3 for ~0.5 s and `yta-on` stayed on through it, off at 5.25 s. Same video again (finding 2): on the feed `__ytaTId` reads "", and reopening "A NVIDIA TE ENGANOU?..." (watched earlier) from the feed gave `yta-on` for ~5.6 s from the first play. Not reached: browser history forward into a video does not render YouTube's bottom controls until a tap, so that path shows no title at the start (the car's back button only goes back). Text zoom (finding 3): the fit key now includes the controls' computed font size, which follows the car's text zoom; not walked.
 
 **C1** - Um toque no vídeo em tela cheia mostra o título acima do tempo (VTTL-01, AC 1)
 Proof: walk - DHU 800x480: screenshot com os controles à vista, título do vídeo acima de "m:ss / m:ss"; DevTools: texto do elemento igual a `movie_player.getVideoData().title`
@@ -141,3 +150,17 @@ Proof: walk - DHU 800x480: play pelo botão do carro depois da pausa do C9; scre
 
 **C11** - Título curto maior, longo desce até 14 px e só então corta (VTTL-11, AC 11; AC 4)
 Proof: walk - DHU 800x480: DevTools num título curto: `fontSize` 20 px (26 px com o zoom) e sem reticências; num título longo: 14 px (18,2 px) com `scrollWidth > clientWidth`; num médio: o tamanho em que cabe, e 1 px a mais não cabe
+
+**Run strips**: `./gradlew testDebugUnitTest --tests 'dev.begati.youtubeauto.VideoTitleTest'`
+
+**C12** - Vídeo parado fixa as barras (VTTL-12, AC 12)
+Proof: run strips | VideoTitleTest > VTTL-12 a stopped video pins the car strips PASSED
+
+**C13** - Tocando, as barras voltam a sumir sozinhas (VTTL-13, AC 13)
+Proof: run strips | VideoTitleTest > VTTL-13 a playing video or a page without a video leaves the strips unpinned PASSED
+
+**C14** - Car API abaixo de 4: sem a flag (VTTL-14, AC 14)
+Proof: run strips | VideoTitleTest > VTTL-14 hosts below car api 4 never get the flag PASSED
+
+**C15** - No carro, pausado, as barras não somem; ao tocar, somem (VTTL-12, VTTL-13; AC 12, 13)
+Proof: walk - DHU 800x480: pausa pelo botão do carro, screenshot 15 s depois com as duas barras; play, screenshot 10 s depois sem as barras

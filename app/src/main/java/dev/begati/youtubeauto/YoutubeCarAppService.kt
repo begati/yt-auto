@@ -205,6 +205,7 @@ private const val PAGE_JS =
         // Title and channel fill in late after a load (document.title is "YouTube" at first): report while playing;
         // the app drops repeats.
         "if(on&&location.pathname==='/watch')meta();" +
+        "if(location.pathname!=='/watch')window.__ytaTId='';" + // reopening the same video shows its title again
         "document.documentElement.classList.toggle('yta-watch'," +
         "yta.flag('fullscreen')&&location.pathname==='/watch');" +
         "document.documentElement.style.setProperty('--yta-fit',yta.aspect());" +
@@ -231,12 +232,15 @@ private const val PAGE_JS =
         "const td=!ad&&p&&p.getVideoData&&p.getVideoData(),tk=!!td&&td.video_id===id&&!!td.title;" +
         "tb.hidden=!tk;if(tk){tb.children[0].textContent=td.title;tb.children[1].textContent=td.author||'';" +
         // Short titles read bigger: from 20 px down to 14 px, 1 px at a time, until the line fits; then the ellipsis.
-        "const t0=tb.children[0],fk=td.title+'|'+cb.clientWidth;if(t0.__k!==fk){t0.__k=fk;let fs=20;t0.style.fontSize=fs+'px';" +
+        "const t0=tb.children[0],fk=td.title+'|'+cb.clientWidth+'|'+getComputedStyle(cb).fontSize;if(t0.__k!==fk){t0.__k=fk;let fs=20;t0.style.fontSize=fs+'px';" +
         "while(fs>14&&t0.scrollWidth>t0.clientWidth)t0.style.fontSize=--fs+'px'}}" +
         // Also without a tap: 5 s from the first play of each video, and the whole pause. YouTube hides its controls
         // with visibility, which the block overrides (yta-on).
-        "const ts=tk&&p.getPlayerState(),tn=Date.now();if(ts===1&&id!==window.__ytaTId){window.__ytaTId=id;window.__ytaTAt=tn}" +
-        "tb.classList.toggle('yta-on',ts===2||ts===1&&tn-window.__ytaTAt<5000)}" +
+        // The 5 s count from the first play, through buffering (the saved quality reloads right away); a video that ends
+        // starts over next time, and so does leaving /watch or restarting it (JS_RESTART).
+        "const ts=tk&&p.getPlayerState(),tn=Date.now();if(ts===0)window.__ytaTId='';" +
+        "if(ts===1&&id!==window.__ytaTId){window.__ytaTId=id;window.__ytaTAt=tn}" +
+        "tb.classList.toggle('yta-on',ts===2||(ts===1||ts===3)&&tn-window.__ytaTAt<5000)}" +
         "if(ad&&yta.flag('skipAds')){" +
         "if(v&&v.duration>0&&isFinite(v.duration)&&v.currentTime<v.duration-0.1)v.currentTime=v.duration;" +
         "document.querySelector('${SKIP_AD_BUTTONS}')?.click()}" +
@@ -270,7 +274,7 @@ private const val PHONE_JS =
 private const val JS_PLAY = "document.querySelector('${MAIN_VIDEO}')?.play()"
 private const val JS_PAUSE = "document.querySelector('${MAIN_VIDEO}')?.pause()"
 private const val JS_TOGGLE = "(v=>v&&(v.paused?v.play():v.pause()))(document.querySelector('${MAIN_VIDEO}'))"
-internal const val JS_RESTART = "(v=>v&&(v.currentTime=0))(document.querySelector('${MAIN_VIDEO}'))"
+internal const val JS_RESTART = "(v=>v&&(v.currentTime=0,window.__ytaTId=''))(document.querySelector('${MAIN_VIDEO}'))"
 // Moves the main video [seconds] back (negative) or forward, within the video.
 private fun jsSeekBy(seconds: Int) =
     "(v=>v&&(v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+($seconds)))))(document.querySelector('${MAIN_VIDEO}'))"
@@ -1320,15 +1324,23 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             .build()
     }
 
-    override fun onGetTemplate() = NavigationTemplate.Builder()
+    // Strips pinned while the video is stopped (spec video-title): rebuilt on every play/pause through setPlaying.
+    private var pin = false
+
+    private fun ActionStrip.Builder.add(a: Action) =
+        addAction(if (pin) Action.Builder(a).setFlags(Action.FLAG_IS_PERSISTENT).build() else a)
+
+    override fun onGetTemplate(): androidx.car.app.model.Template {
+        pin = stripsPinned(onWatch, playing, carContext.carAppApiLevel)
+        return NavigationTemplate.Builder()
         .setActionStrip(
             ActionStrip.Builder()
-                .addAction(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
+                .add(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
                     stopEnd() // leaving the video: no countdown landing over the page gone back to
                     exitFullscreen?.onCustomViewHidden() ?: webView?.goBack()
                 }.build())
                 // The configured start page, the same place the end-of-video countdown goes (spec critique-fixes).
-                .addAction(Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
+                .add(Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
                     stopEnd()
                     pageUrl = choice(carContext, HOME_PAGE)
                     webView?.loadUrl(pageUrl)
@@ -1336,9 +1348,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 .apply {
                     toggleShown = playToggleShown(pageUrl, playing)
                     if (toggleShown)
-                        addAction(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
+                        add(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
                 }
-                .addAction(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
+                .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
                     stopEnd()
                     screenManager.push(SearchScreen(carContext) { query ->
                         pageUrl = searchUrl(query)
@@ -1350,10 +1362,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         .setMapActionStrip(
             ActionStrip.Builder().apply {
                 stripWatch = onWatch
-                for (key in mapStrip(onWatch, hasNext)) addAction(mapAction(key))
+                for (key in mapStrip(onWatch, hasNext)) add(mapAction(key))
             }.build()
         )
         .build()
+    }
 
     override fun onSurfaceAvailable(container: SurfaceContainer) {
         val surface = container.surface ?: return
@@ -2476,6 +2489,9 @@ internal const val PANEL_SCRIM = 0xCC000000.toInt()
  * The car's side strip (spec prev-next): on a video, previous, next (only when YouTube has one), aspect and settings;
  * elsewhere settings only, as the aspect changes nothing off a video (spec critique-fixes). The host allows four.
  */
+// The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
+internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
+
 internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
     if (!onWatch) listOf("goto", "settings") else listOfNotNull("previous", "next".takeIf { hasNext }, "settings")
 
