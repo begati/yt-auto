@@ -102,13 +102,15 @@ usuário pediu para pôr o projeto "em padrões"; a convenção Kotlin é um arq
 
 **Run unit**: `./gradlew testDebugUnitTest --rerun`
 
+**Run split**: `python3 scripts/split_check.py sizes; python3 scripts/split_check.py same; python3 scripts/split_check.py untouched`
+
 **Run js**: `node --test app/src/test/js/page_start.test.mjs`
 
 **C1** - Arquivos do mapa, nenhum acima de 1.250 linhas (SPLIT-01, AC 1)
-Proof: `python3 scripts/split_check.py sizes` | SIZES OK
+Proof: run split | SIZES OK
 
 **C2** - Mesmas declarações, só `private` -> `internal`, imports e `package` mudam (SPLIT-02, AC 2)
-Proof: `python3 scripts/split_check.py same` | SAME CODE
+Proof: run split | SAME CODE
 
 **C3** - Todos os testes JVM passam sem mudar testes (SPLIT-03, AC 3)
 Proof: run unit | BUILD SUCCESSFUL
@@ -117,7 +119,7 @@ Proof: run unit | BUILD SUCCESSFUL
 Proof: run js | ℹ fail 0
 
 **C5** - Manifest e testes sem mudança desde a base (SPLIT-03, SPLIT-04; AC 3, 4)
-Proof: `python3 scripts/split_check.py untouched` | UNTOUCHED
+Proof: run split | UNTOUCHED
 
 **C6** - O app funciona como antes no DHU (SPLIT-05, AC 5)
 Proof: walk - DHU 800x480: feed, um vídeo, um toque (controles e título), configurações do carro, rota no Maps pelo celular com o card de curva
