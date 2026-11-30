@@ -50,6 +50,8 @@ com sua conta, inscrições e histórico, e transforma o celular em controle rem
   instrução) aparece no canto superior esquerdo da tela do carro. O Android Auto esconde o card deles com o YT Auto
   aberto, então o app lê a instrução da notificação. Ligado por padrão; precisa do acesso às notificações uma vez:
   nas configurações do celular, ligue Navegação na tela e permita. Desligue nas configurações do celular ou do carro.
+  O Google Maps só publica essa notificação quando a rota começa pelo celular: rota iniciada na tela do carro não
+  mostra a curva (o Waze funciona dos dois jeitos).
 - Avisa quando sai versão nova no GitHub.
 - Bloqueia os anúncios do YouTube (o vídeo começa sem a espera do anúncio) e esconde os itens promovidos do feed.
 - Configurações: qualidade, velocidade, proporção (ajustar / preencher / esticar), legendas, tela cheia ao abrir,

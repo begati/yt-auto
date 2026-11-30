@@ -51,6 +51,8 @@ del coche, con tu cuenta, suscripciones e historial, y convierte el teléfono en
   instrucción) aparece en la esquina superior de la pantalla del coche. Android Auto oculta su tarjeta con YT Auto
   abierto, así que la app lee la instrucción de su notificación. Activado por defecto; necesita acceso a las notificaciones una vez: en los
   ajustes del teléfono, activa Navegación en pantalla y permítelo. Desactívalo en los ajustes del teléfono o del coche.
+  Google Maps solo publica esa notificación cuando la ruta empieza en el teléfono: una ruta iniciada en la pantalla del
+  coche no muestra el giro (Waze funciona de las dos formas).
 - Avisa cuando sale una versión nueva en GitHub.
 - Bloquea los anuncios de YouTube (el video empieza sin esperar el anuncio) y oculta los elementos promocionados del feed.
 - Ajustes: calidad, velocidad, proporción (ajustar / rellenar / estirar), subtítulos, pantalla completa al abrir,

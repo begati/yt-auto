@@ -48,7 +48,8 @@ with your account, subscriptions and history, and turns your phone into a remote
 - Turn-by-turn over the video: while Waze or Google Maps navigates, the next turn (icon, distance and instruction)
   shows at the top left of the car screen. Android Auto hides their turn card while YT Auto is open, so the app reads
   it from their notification. On by default; it needs notification access once: in the phone settings, turn on On-screen
-  navigation and allow it. Turn it off in the phone or car settings.
+  navigation and allow it. Turn it off in the phone or car settings. Google Maps posts that notification only when
+  the route starts on the phone: a route started on the car screen shows no turn (Waze works either way).
 - Tells you when a new version is out on GitHub.
 - Blocks YouTube ads (videos start without the ad wait) and hides promoted items in the feed.
 - Settings: video quality, speed, aspect (fit / fill / stretch), captions, fullscreen on open, home page, text size,
