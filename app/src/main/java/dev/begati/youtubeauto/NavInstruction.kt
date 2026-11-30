@@ -2,7 +2,6 @@ package dev.begati.youtubeauto
 
 import android.content.Context
 import android.content.SharedPreferences
-import kotlin.concurrent.thread
 
 // Turn-by-turn from Waze or Google Maps: Android Auto hides their turn card while this (navigation-category) app is in
 // front, so the next turn is read from their ongoing navigation notification and drawn over the car screen.

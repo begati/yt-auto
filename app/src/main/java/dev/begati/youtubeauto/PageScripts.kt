@@ -1,7 +1,5 @@
 package dev.begati.youtubeauto
 
-import java.net.URL
-
 // m.youtube.com markup the injected scripts depend on. When YouTube changes its site, re-inspect the page via
 // chrome://inspect and fix the selectors here first.
 private const val PLAYER_ID = "movie_player"

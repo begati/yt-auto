@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
-import android.os.SystemClock
 import android.view.View
 
 // Playback time on the phone bar: m:ss, or h:mm:ss from one hour on.

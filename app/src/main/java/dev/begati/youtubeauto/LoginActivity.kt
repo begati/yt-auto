@@ -3,7 +3,6 @@ package dev.begati.youtubeauto
 import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Bitmap
 import android.media.session.MediaController
 import android.net.Uri
 import android.os.Bundle
