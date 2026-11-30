@@ -18,15 +18,15 @@ com sua conta, inscrições e histórico, e transforma o celular em controle rem
 
 | Página inicial do YouTube no carro | Vídeo tocando no carro |
 |---|---|
-| ![Página inicial do YouTube no Android Auto](docs/car-home.png) | ![Vídeo tocando no Android Auto](docs/car-video.png) |
+| ![Página inicial do YouTube no Android Auto](docs/car-home.pt-BR.png) | ![Vídeo tocando no Android Auto](docs/car-video.pt-BR.png) |
 
 | App no celular (YouTube + controle remoto) | Configurações no celular |
 |---|---|
-| ![YT Auto no celular](docs/phone-home.jpg) | ![Configurações no celular](docs/phone-settings.jpg) |
+| ![YT Auto no celular](docs/phone-home.pt-BR.jpg) | ![Configurações no celular](docs/phone-settings.pt-BR.jpg) |
 
-| Próxima curva do Waze por cima do vídeo |
+| Próxima curva do Google Maps por cima do vídeo |
 |---|
-| ![Instrução do Waze desenhada por cima de um vídeo no Android Auto](docs/car-turn.png) |
+| ![Instrução do Google Maps desenhada por cima de um vídeo no Android Auto](docs/car-turn.png) |
 
 ## Recursos
 
@@ -85,7 +85,7 @@ ou gerenciador de arquivos).
 
 ### 3. Instale o YT Auto pelo KingInstaller
 
-<img src="docs/kinginstaller.jpg" alt="KingInstaller: selecione o APK e depois Instalar como king" width="320" align="right">
+<img src="docs/kinginstaller.pt-BR.jpg" alt="KingInstaller: selecione o APK e depois Instalar como king" width="320" align="right">
 
 1. Abra o KingInstaller e toque em **Selecione o APK para instalar** (1). Escolha o `.apk` do YT Auto que você baixou.
 2. Deixe os métodos de instalação (Oppo/Realme/OnePlus, Root, Shizuku) **desligados**.

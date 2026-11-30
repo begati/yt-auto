@@ -18,15 +18,15 @@ del coche, con tu cuenta, suscripciones e historial, y convierte el teléfono en
 
 | Página principal de YouTube en el coche | Video reproduciéndose en el coche |
 |---|---|
-| ![Página principal de YouTube en Android Auto](docs/car-home.png) | ![Video reproduciéndose en Android Auto](docs/car-video.png) |
+| ![Página principal de YouTube en Android Auto](docs/car-home.es.png) | ![Video reproduciéndose en Android Auto](docs/car-video.es.png) |
 
 | App en el teléfono (YouTube + control remoto) | Ajustes en el teléfono |
 |---|---|
-| ![YT Auto en el teléfono](docs/phone-home.jpg) | ![Ajustes en el teléfono](docs/phone-settings.jpg) |
+| ![YT Auto en el teléfono](docs/phone-home.es.jpg) | ![Ajustes en el teléfono](docs/phone-settings.es.jpg) |
 
-| Próximo giro de Waze sobre el video |
+| Próximo giro de Google Maps sobre el video |
 |---|
-| ![Instrucción de Waze dibujada sobre un video en Android Auto](docs/car-turn.png) |
+| ![Instrucción de Google Maps dibujada sobre un video en Android Auto](docs/car-turn.png) |
 
 ## Funciones
 
@@ -86,18 +86,15 @@ navegador o el gestor de archivos).
 
 ### 3. Instala YT Auto con KingInstaller
 
-<img src="docs/kinginstaller.jpg" alt="KingInstaller: selecciona el APK y luego Instalar como king" width="320" align="right">
+<img src="docs/kinginstaller.es.jpg" alt="KingInstaller: selecciona el APK y luego Instalar como king" width="320" align="right">
 
-1. Abre KingInstaller y toca **Seleccionar el APK para instalar** (1). Elige el `.apk` de YT Auto que descargaste.
+1. Abre KingInstaller y toca **Selecciona el APK a instalar** (1). Elige el `.apk` de YT Auto que descargaste.
 2. Deja los métodos de instalación (Oppo/Realme/OnePlus, Root, Shizuku) **desactivados**.
 3. Toca **Instalar como king** (2) y confirma.
 
 En algunos teléfonos (por ejemplo Pixel) esta instalación por defecto no basta y el coche muestra solo el reproductor.
 En ese caso, reinstala con el método **Shizuku** de KingInstaller (o **Root** en un teléfono con root); consulta
 [la solución de problemas más abajo](#el-coche-muestra-abre-yt-auto-desde-la-lista-de-apps-del-coche).
-
-La captura muestra KingInstaller en portugués: "Selecione o APK para instalar" es (1) e
-"Instalar como king" es (2).
 
 <br clear="right">
 

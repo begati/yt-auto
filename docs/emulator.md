@@ -113,6 +113,25 @@ done
 The emulator forgets the GPS fix on every boot, so `scripts/car-emulator.sh` sets it again each run. The default is
 Av. Paulista, São Paulo; to use another place, run `LAT=-22.95 LON=-43.21 scripts/car-emulator.sh`.
 
+### Screenshots for the READMEs
+
+Each README shows the car and phone in its own language (`docs/<name>.png` for English, `docs/<name>.pt-BR.png`,
+`docs/<name>.es.png`); `docs/car-turn.png` has no text and is shared. Take them with
+`DHU_CONFIG=m7-720p scripts/car-emulator.sh` (1280x720), the system language set as above, and YouTube's language set
+by opening `https://m.youtube.com/?hl=en&gl=US&persist_hl=1&persist_gl=1` in the car page (CDP).
+
+The status bars show 5G instead of H with:
+
+```bash
+adb shell cmd phone set-allowed-network-types-for-users -s 0 10000000000000000000   # NR only: the car shows 5G
+d() { adb shell am broadcast -a com.android.systemui.demo -e command "$@"; }         # clean phone status bar
+adb shell settings put global sysui_demo_allowed 1
+d enter; d clock -e hhmm 1200; d battery -e level 100 -e plugged false
+d network -e mobile show -e datatype 5g -e level 4 -e wifi hide; d notifications -e visible false
+```
+
+`d exit` leaves the demo mode.
+
 ### 6. Android Auto developer mode
 
 On the emulator, open Android Auto's settings:

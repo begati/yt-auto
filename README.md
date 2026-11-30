@@ -24,9 +24,9 @@ with your account, subscriptions and history, and turns your phone into a remote
 |---|---|
 | ![YT Auto on the phone](docs/phone-home.jpg) | ![Settings on the phone](docs/phone-settings.jpg) |
 
-| Next Waze turn over the video |
+| Next Google Maps turn over the video |
 |---|
-| ![Waze turn instruction drawn over a video on Android Auto](docs/car-turn.png) |
+| ![Google Maps turn instruction drawn over a video on Android Auto](docs/car-turn.png) |
 
 ## Features
 
@@ -83,18 +83,15 @@ manager if asked).
 
 ### 3. Install YT Auto with KingInstaller
 
-<img src="docs/kinginstaller.jpg" alt="KingInstaller: select the APK, then Install as King" width="320" align="right">
+<img src="docs/kinginstaller.jpg" alt="KingInstaller: select the APK, then Install as king" width="320" align="right">
 
-1. Open KingInstaller and tap **Select the APK to install** (1). Pick the YT Auto `.apk` you downloaded.
+1. Open KingInstaller and tap **Select APK to install** (1). Pick the YT Auto `.apk` you downloaded.
 2. Leave the install methods (Oppo/Realme/OnePlus, Root, Shizuku) **off**.
-3. Tap **Install as King** (2) and confirm.
+3. Tap **Install as king** (2) and confirm.
 
 On some phones (for example Pixel) this default install is not enough and the car shows only the player. In that
 case reinstall with KingInstaller's **Shizuku** method (or **Root** on a rooted phone); see
 [the troubleshooting below](#the-car-shows-open-yt-auto-from-the-cars-app-list).
-
-The screenshot shows KingInstaller in Portuguese: "Selecione o APK para instalar" is (1) and
-"Instalar como king" is (2).
 
 <br clear="right">
 
