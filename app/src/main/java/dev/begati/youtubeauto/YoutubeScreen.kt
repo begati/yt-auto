@@ -108,11 +108,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var coverTitle: android.widget.TextView? = null
     // Double-tap bubble (see SkipBubble).
     private var skip: SkipBubble? = null
-    // Drag on a video (see onScroll): the seek indicator, and the gesture in progress (null between gestures).
-    private var dragView: View? = null
-    private var dragTime: android.widget.TextView? = null
-    private var dragDiff: android.widget.TextView? = null
-    private var dragFill: View? = null
+    // Drag on a video (see onScroll): the seek indicator (DragPanel), and the gesture in progress (null between gestures).
+    private var drag: DragPanel? = null
     private var dragSeeking: Boolean? = null
     private var dragChips = false
     private var dragId: String? = null
@@ -123,7 +120,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private val endDrag = Runnable {
         if (dragSeeking == true && dragId == videoIdFromUrl(pageUrl)) js(jsSeekTo(dragTargetMs / 1000.0))
         dragSeeking = null
-        dragView?.visibility = View.GONE
+        drag?.hide()
     }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     // Next turn of Waze / Maps (see NavListener), top start corner over everything; shownTurn is the maneuver text on screen.
@@ -650,7 +647,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             frame.addView(wv)
             // Gesture feedback: over the page, under the offline screen and the audio cover.
             frame.addView(SkipBubble(context, ui).also { skip = it }.view)
-            frame.addView(dragIndicator(context).also { dragView = it })
+            frame.addView(DragPanel(context).also { drag = it }.view)
             frame.addView(gestureHint(context).also { hintView = it })
             frame.addView(offline)
             frame.addView(audioCover(context).also { cover = it })
@@ -688,7 +685,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         ui.removeCallbacks(wheelTick)
         ui.removeCallbacks(endDrag)
         dragSeeking = null
-        dragView = null
+        drag = null
         ui.removeCallbacks(hideHint)
         hintView = null
         ui.removeCallbacks(goHome)
@@ -697,9 +694,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         endText = null
         endPanel = null
         endFill = null
-        dragTime = null
-        dragDiff = null
-        dragFill = null
         if (onNavChanged === navChanged) onNavChanged = null
         prefs(carContext).unregisterOnSharedPreferenceChangeListener(navPref)
         navView = null
@@ -1006,36 +1000,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         hideHint.run()
     }
 
-    // Centered panel while a drag seeks: target / duration, the signed jump and a track at the target.
-    private fun dragIndicator(ctx: Context) = FrameLayout(ctx).apply {
-        visibility = View.GONE
-        addView(android.widget.LinearLayout(ctx).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(dp(28), dp(16), dp(28), dp(20))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(PANEL_CORNER_DP).toFloat()
-                setColor(PANEL_SCRIM)
-            }
-            addView(android.widget.TextView(ctx).also { dragTime = it }.apply {
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = 32f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                fontFeatureSettings = "tnum" // digits keep their width while they change
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-            addView(android.widget.TextView(ctx).also { dragDiff = it }.apply {
-                setTextColor(0xB3FFFFFF.toInt())
-                textSize = 20f
-                fontFeatureSettings = "tnum"
-                setPadding(0, dp(2), 0, dp(12))
-            }, android.widget.LinearLayout.LayoutParams(-2, -2))
-            addView(FrameLayout(ctx).apply {
-                setBackgroundColor(0x4DFFFFFF)
-                addView(View(ctx).also { dragFill = it }.apply { setBackgroundColor(android.graphics.Color.WHITE) }, FrameLayout.LayoutParams(0, -1))
-            }, android.widget.LinearLayout.LayoutParams(dp(240), dp(PANEL_BAR_DP)))
-        }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
-    }
-
     // A drag on a video that starts sideways seeks, the WebView's width being the whole video; any other drag scrolls
     // the page. The seek happens once, when the drag ends (endDrag), not on every scroll.
     override fun onScroll(distanceX: Float, distanceY: Float) {
@@ -1065,12 +1029,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val (w, h) = displaySize ?: return
         val (l, _, r) = webViewBounds(w, h, area)
         dragTargetMs = dragTargetMs(dragStartMs, dragFingerX, (r - l).toFloat(), durationMs)
-        val (time, diff) = dragLabel(dragTargetMs, durationMs, dragStartMs)
-        dragTime?.text = time
-        dragDiff?.text = diff
-        val track = (dragFill?.parent as? View)?.width ?: 0
-        dragFill?.layoutParams = dragFill?.layoutParams?.apply { width = (track * dragTargetMs / durationMs).toInt() }
-        dragView?.visibility = View.VISIBLE
+        drag?.show(dragTargetMs, durationMs, dragStartMs)
     }
 
     // Called only on hosts with Car API level >= 5. On a video, a tap on YouTube's visible progress bar seeks there
