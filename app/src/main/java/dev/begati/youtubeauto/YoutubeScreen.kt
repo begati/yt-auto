@@ -97,9 +97,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Title, channel and artwork URL of the metadata last published, to skip duplicate reports and stale downloads.
     private var metaKey = ""
     // Audio-only cover over the page while the car moves (flag "audioWhileMoving"), with the video's art and title.
-    private var cover: View? = null
-    private var coverArt: android.widget.ImageView? = null
-    private var coverTitle: android.widget.TextView? = null
+    private var cover: AudioCover? = null
     // Double-tap bubble (see SkipBubble).
     private var skip: SkipBubble? = null
     // Drag on a video (see onScroll): the seek indicator (DragPanel), and the gesture in progress (null between gestures).
@@ -233,12 +231,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Shows the cover while moving with the flag on; the video keeps playing under it.
     private fun updateCover() {
         val on = moving && flag(carContext, "audioWhileMoving")
-        cover?.visibility = if (on) View.VISIBLE else View.GONE
-        coverTitle?.text = meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-        val art = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-        // No artwork: a headphones icon in its place.
-        coverArt?.imageTintList = if (art != null) null else android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
-        if (art != null) coverArt?.setImageBitmap(art) else coverArt?.setImageResource(R.drawable.ic_headphones)
+        cover?.update(on, meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(), meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
         placeEnd() // the cover came or went during a countdown
     }
 
@@ -268,7 +261,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun setPlaying(p: Boolean) {
         // On screen: the surface is drawn, no audio cover over it, and no list (settings, search) pushed on top.
-        val visible = display?.surface != null && cover?.visibility != View.VISIBLE && screenManager.top === this
+        val visible = display?.surface != null && cover?.shown != true && screenManager.top === this
         if (p) stopEnd() // playing again: no countdown back to the start page
         if (p && takeGestureHint(prefs(carContext), onWatch, visible, hintShown)) {
             hintShown = true
@@ -328,8 +321,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Countdown over the audio-only cover: at the bottom, with the cover's art hidden so its title and line move up and
     // stay clear of the panel even at 800x480; without the cover, centered. Re-run when the cover shows or hides.
     private fun placeEnd() {
-        val overCover = endCounting && cover?.visibility == View.VISIBLE
-        coverArt?.visibility = if (overCover) View.GONE else View.VISIBLE
+        val overCover = endCounting && cover?.shown == true
+        cover?.hideArt(overCover)
         end?.place(overCover)
     }
 
@@ -624,7 +617,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             frame.addView(DragPanel(context).also { drag = it }.view)
             frame.addView(GestureHint(context, ui).also { hint = it }.view)
             frame.addView(offline)
-            frame.addView(audioCover(context).also { cover = it })
+            frame.addView(AudioCover(context).also { cover = it }.view)
             frame.addView(NavCard(context).also { nav = it }.view) // over the audio cover too: driving is when it matters
             frame.addView(EndPanel(context).also { end = it }.view) // over the audio cover too: same dead end under it
             onNavChanged = navChanged
@@ -653,8 +646,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         webView = null
         root = null
         cover = null
-        coverArt = null
-        coverTitle = null
         skip?.release()
         ui.removeCallbacks(wheelTick)
         ui.removeCallbacks(endDrag)
@@ -737,36 +728,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-    // Black screen with the video's art, title and "Audio only while driving"; swallows taps.
-    // Sizes in dp of [ctx]'s display: the car's virtual display.
-    private fun audioCover(ctx: Context): View = FrameLayout(ctx).apply {
-        setBackgroundColor(android.graphics.Color.BLACK)
-        visibility = View.GONE
-        isClickable = true
-        addView(
-            android.widget.LinearLayout(ctx).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(dp(32), 0, dp(32), 0)
-                addView(android.widget.ImageView(ctx).also { coverArt = it }, android.widget.LinearLayout.LayoutParams(dp(320), dp(180)))
-                addView(android.widget.TextView(ctx).also { coverTitle = it }.apply {
-                    setTextColor(android.graphics.Color.WHITE)
-                    textSize = 24f
-                    maxLines = 2
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    gravity = android.view.Gravity.CENTER
-                    setPadding(0, dp(24), 0, dp(8))
-                })
-                addView(android.widget.TextView(ctx).apply {
-                    setText(R.string.audio_only_moving)
-                    setTextColor(0xB3FFFFFF.toInt())
-                    textSize = 20f
-                    gravity = android.view.Gravity.CENTER
-                })
-            },
-            FrameLayout.LayoutParams(-1, -2, android.view.Gravity.CENTER),
-        )
-    }
 
     // Shows, updates or hides the turn card (NavCard) from navFeed, with the badge of the app that sends the route.
     private fun showNav() {
