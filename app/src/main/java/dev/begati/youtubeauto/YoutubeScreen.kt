@@ -342,7 +342,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Position and duration of the URL's video, from the page every 500 ms. No invalidate(): the template doesn't show them.
     private fun setTime(id: String, seconds: Int, duration: Int, playbackRate: Float) {
         resumeAt = id to seconds
-        skipSponsors(id, seconds)
+        if (flag(carContext, "sponsorBlock")) sponsors.onTime(id, seconds)
         // Readers extrapolate from the last published state, so republish only when that drifts (seek, rate change,
         // stall), not every 500 ms.
         val now = SystemClock.elapsedRealtime()
@@ -362,30 +362,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-    // SponsorBlock segments of video sbId, and those already jumped (a seek back into one plays it).
-    private var sbId = ""
-    private var sbSegments: List<Pair<Double, Double>> = emptyList()
-    private val sbSkipped = mutableSetOf<Pair<Double, Double>>()
-
-    // Fetches a new video's segments once, then jumps each one as playback enters it.
-    private fun skipSponsors(id: String, seconds: Int) {
-        if (!flag(carContext, "sponsorBlock")) return
-        if (id != sbId) {
-            sbId = id
-            sbSegments = emptyList()
-            sbSkipped.clear()
-            thread {
-                // 404 means no segments for that prefix: the same empty list as a failure.
-                val segs = runCatching {
-                    parseSegments(URL(sponsorUrl(id)).openStream().bufferedReader().use { it.readText() }, id)
-                }.getOrDefault(emptyList())
-                carContext.mainExecutor.execute { if (sbId == id) sbSegments = segs }
-            }
-            return
-        }
-        val seg = segmentAt(sbSegments, seconds) ?: return
-        if (!sbSkipped.add(seg)) return
-        js(jsSeekTo(seg.second))
+    // SponsorBlock jumps (see SponsorSkip), with a toast for each.
+    private val sponsors = SponsorSkip(ctx.mainExecutor) { end ->
+        js(jsSeekTo(end))
         CarToast.makeText(carContext, R.string.sponsor_skipped, CarToast.LENGTH_SHORT).show()
     }
 
