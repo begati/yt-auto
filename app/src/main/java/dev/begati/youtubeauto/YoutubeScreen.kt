@@ -1,7 +1,6 @@
 package dev.begati.youtubeauto
 
 import android.app.Presentation
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
@@ -689,7 +688,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
-
     // Shows, updates or hides the turn card (NavCard) from navFeed, with the badge of the app that sends the route.
     private fun showNav() {
         val card = nav ?: return
@@ -697,7 +695,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         // Who sends the route: the app's own launcher icon, small, on the maneuver icon's corner.
         card.show(turn, turn?.let { runCatching { carContext.packageManager.getApplicationIcon(it.app) }.getOrNull() })
     }
-
 
     // Any touch on the car screen: the hint has done its job.
     private fun touched() {
