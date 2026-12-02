@@ -94,6 +94,8 @@
     <string name="summary_background">Продолжает играть, когда впереди Карты или другое приложение</string>
     <string name="summary_captions">Показывает субтитры, если они есть у видео</string>
     <string name="summary_nav_overlay">Показывает следующий поворот Waze или Google Maps на экране автомобиля</string>
+    <string name="flag_resume_on_reconnect">Продолжать видео при переподключении</string>
+    <string name="summary_resume_on_reconnect">Когда автомобиль снова включается, видео продолжается с того места, где остановилось. Выключено — открывается главная страница.</string>
     <string name="nav_access_needed">Разрешите доступ к уведомлениям на телефоне: Настройки YT Auto &gt; Навигация на экране</string>
     <string name="offline_hint">Проверьте мобильный интернет или Wi-Fi на телефоне</string>
     <string name="previous">Предыдущее</string>

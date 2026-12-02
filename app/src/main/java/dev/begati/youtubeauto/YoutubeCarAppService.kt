@@ -19,7 +19,7 @@ class YoutubeCarAppService : CarAppService() {
 
     override fun onCreate() {
         super.onCreate()
-        if (!watchingConnection) CarConnection(applicationContext).type.observeForever(::onCarConnection)
+        if (!watchingConnection) CarConnection(applicationContext).type.observeForever { onCarConnection(it, flag(applicationContext, "resumeOnReconnect")) }
         watchingConnection = true
     }
 
@@ -39,10 +39,11 @@ internal var sharedSession: MediaSession? = null
 // screen being recreated (e.g. a host that ends the session while the reverse camera is up).
 internal var pageUrl = ""
 
-// Android Auto disconnected: the next car screen opens on the home page, not the last video (spec reconnect-home).
-// A car screen recreated while still connected (reverse camera) keeps both.
-internal fun onCarConnection(type: Int) {
-    if (type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED) return
+// Android Auto disconnected: the next car screen opens on the home page, not the last video (spec reconnect-home),
+// unless the driver turned on [resume] (spec reconnect-resume). A car screen recreated while still connected
+// (reverse camera) keeps both.
+internal fun onCarConnection(type: Int, resume: Boolean = false) {
+    if (type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED || resume) return
     pageUrl = ""
     resumeAt = null
     // No video is left, so the car's media card and the phone bar stop offering the last one. A video asked for

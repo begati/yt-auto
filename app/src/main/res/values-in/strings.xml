@@ -94,6 +94,8 @@
     <string name="summary_background">Tetap diputar saat Maps atau aplikasi lain di depan</string>
     <string name="summary_captions">Menampilkan teks jika video memilikinya</string>
     <string name="summary_nav_overlay">Menampilkan belokan berikutnya dari Waze atau Google Maps di layar mobil</string>
+    <string name="flag_resume_on_reconnect">Lanjutkan video saat terhubung lagi</string>
+    <string name="summary_resume_on_reconnect">Saat mobil dinyalakan lagi, video berlanjut dari posisi terakhir. Nonaktif, halaman beranda yang terbuka.</string>
     <string name="nav_access_needed">Izinkan akses notifikasi di ponsel: Setelan YT Auto &gt; Navigasi di layar</string>
     <string name="offline_hint">Periksa data seluler atau Wi-Fi ponsel</string>
     <string name="previous">Sebelumnya</string>

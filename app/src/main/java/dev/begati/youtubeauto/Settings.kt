@@ -55,6 +55,7 @@ internal val FLAGS = listOf(
     Flag("background", R.string.flag_background),
     Flag("captions", R.string.flag_captions, default = false),
     Flag("navOverlay", R.string.flag_nav_overlay), // needs notification access, asked on the phone (see Prefs)
+    Flag("resumeOnReconnect", R.string.flag_resume_on_reconnect, default = false), // spec reconnect-resume
 )
 
 // Car settings (setting key, icon), in order: only what a driver changes while watching; the rest is on the phone.
@@ -64,13 +65,14 @@ internal val CAR_SETTINGS = listOf(
     ASPECT.key to R.drawable.ic_aspect_ratio,
     "captions" to R.drawable.ic_closed_caption,
     "navOverlay" to R.drawable.ic_navigation,
+    "resumeOnReconnect" to R.drawable.ic_history,
 )
 
 // Phone settings layout: group title -> setting keys, in order. Keys are those of CHOICES and FLAGS, unchanged.
 internal val PHONE_GROUPS = listOf(
     R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen"),
     R.string.group_ads to listOf("skipAds", "sponsorBlock"),
-    R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "textZoom"),
+    R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "resumeOnReconnect", "textZoom"),
 )
 // Phone settings row icon per setting key.
 internal val SETTING_ICONS = mapOf(
@@ -78,14 +80,14 @@ internal val SETTING_ICONS = mapOf(
     "captions" to R.drawable.ic_closed_caption, "fullscreen" to R.drawable.ic_fullscreen, "skipAds" to R.drawable.ic_block,
     "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
     "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home, "textZoom" to R.drawable.ic_format_size,
-    "navOverlay" to R.drawable.ic_navigation,
+    "navOverlay" to R.drawable.ic_navigation, "resumeOnReconnect" to R.drawable.ic_history,
 )
 // Summary shown under each phone switch: what it does, in the driver's words.
 internal val SWITCH_SUMMARIES = mapOf(
     "skipAds" to R.string.summary_skip_ads, "sponsorBlock" to R.string.summary_sponsor_block,
     "audioWhileMoving" to R.string.summary_audio_while_moving, "fullscreen" to R.string.summary_fullscreen,
     "background" to R.string.summary_background, "captions" to R.string.summary_captions,
-    "navOverlay" to R.string.summary_nav_overlay,
+    "navOverlay" to R.string.summary_nav_overlay, "resumeOnReconnect" to R.string.summary_resume_on_reconnect,
 )
 
 // Label of option [key] of [c], in the device's language.

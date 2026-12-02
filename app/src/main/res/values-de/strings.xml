@@ -94,6 +94,8 @@
     <string name="summary_background">Spielt weiter, wenn Maps oder eine andere App vorne ist</string>
     <string name="summary_captions">Zeigt Untertitel, wenn das Video welche hat</string>
     <string name="summary_nav_overlay">Zeigt die nächste Abbiegung von Waze oder Google Maps auf dem Autobildschirm</string>
+    <string name="flag_resume_on_reconnect">Video beim Wiederverbinden fortsetzen</string>
+    <string name="summary_resume_on_reconnect">Wenn das Auto wieder gestartet wird, läuft das Video dort weiter, wo es aufgehört hat. Aus: Die Startseite öffnet sich.</string>
     <string name="nav_access_needed">Erlaube auf dem Handy den Zugriff auf Benachrichtigungen: YT Auto-Einstellungen &gt; Navigation auf dem Bildschirm</string>
     <string name="offline_hint">Prüfe mobile Daten oder WLAN des Handys</string>
     <string name="previous">Vorheriges</string>

@@ -94,6 +94,8 @@
     <string name="summary_background">Odtwarza dalej, gdy z przodu są Mapy lub inna aplikacja</string>
     <string name="summary_captions">Pokazuje napisy, gdy film je ma</string>
     <string name="summary_nav_overlay">Pokazuje następny manewr z Waze lub Map Google na ekranie samochodu</string>
+    <string name="flag_resume_on_reconnect">Wznów wideo po ponownym połączeniu</string>
+    <string name="summary_resume_on_reconnect">Po ponownym uruchomieniu samochodu wideo wraca do miejsca, w którym się zatrzymało. Wyłączone: otwiera się strona główna.</string>
     <string name="nav_access_needed">Zezwól na telefonie na dostęp do powiadomień: Ustawienia YT Auto &gt; Nawigacja na ekranie</string>
     <string name="offline_hint">Sprawdź dane mobilne lub Wi-Fi telefonu</string>
     <string name="previous">Poprzedni</string>

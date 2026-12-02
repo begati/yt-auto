@@ -94,6 +94,8 @@
     <string name="summary_background">Continue la lecture avec Maps ou une autre app devant</string>
     <string name="summary_captions">Affiche les sous-titres quand la vidéo en a</string>
     <string name="summary_nav_overlay">Affiche la prochaine manœuvre de Waze ou Google Maps sur l\'écran de la voiture</string>
+    <string name="flag_resume_on_reconnect">Reprendre la vidéo à la reconnexion</string>
+    <string name="summary_resume_on_reconnect">Quand la voiture redémarre, la vidéo reprend là où elle s\'était arrêtée. Désactivé, la page d\'accueil s\'ouvre.</string>
     <string name="nav_access_needed">Autorisez l\'accès aux notifications sur le téléphone : Paramètres de YT Auto &gt; Navigation à l\'écran</string>
     <string name="offline_hint">Vérifiez les données mobiles ou le Wi-Fi du téléphone</string>
     <string name="previous">Précédent</string>
