@@ -1,6 +1,6 @@
 # reconnect-resume proofs
 
-**HEAD**: 86a1d4c
+**HEAD**: 825f5dc
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 14 pass, 0 fail
