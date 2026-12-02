@@ -9,12 +9,19 @@ import android.webkit.WebView
 import androidx.car.app.CarAppService
 import androidx.car.app.Screen
 import androidx.car.app.Session
+import androidx.car.app.connection.CarConnection
 import androidx.car.app.validation.HostValidator
 import kotlin.concurrent.thread
 
 class YoutubeCarAppService : CarAppService() {
     // ponytail: accepts any host, fine for a sideloaded personal app; restrict to Google's hosts if ever published
     override fun createHostValidator() = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+
+    override fun onCreate() {
+        super.onCreate()
+        if (!watchingConnection) CarConnection(applicationContext).type.observeForever(::onCarConnection)
+        watchingConnection = true
+    }
 
     // Android Auto opening a car session: the same notification as the media card's (spec install-check, INST-07).
     override fun onCreateSession() = object : Session() {
@@ -31,6 +38,20 @@ internal var sharedSession: MediaSession? = null
 // Last page shown in the car, SPA navigations included. Process-wide so it also survives the car
 // screen being recreated (e.g. a host that ends the session while the reverse camera is up).
 internal var pageUrl = ""
+
+// Android Auto disconnected: the next car screen opens on the home page, not the last video (spec reconnect-home).
+// A car screen recreated while still connected (reverse camera) keeps both.
+internal fun onCarConnection(type: Int) {
+    if (type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED) return
+    pageUrl = ""
+    resumeAt = null
+    // No video is left, so the car's media card and the phone bar stop offering the last one.
+    sharedSession?.setMetadata(null)
+    sharedSession?.setPlaybackState(playbackState(false))
+}
+
+// One connection observer per process: the car service is created again on every connection.
+private var watchingConnection = false
 
 // Video picked from the car's media list while the navigation screen was closed; it opens it on start.
 internal var pendingUrl: String? = null
