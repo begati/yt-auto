@@ -62,7 +62,7 @@ voltar no vídeo da viagem anterior perdeu isso. Pedido do usuário: "rola de te
 
 ## Edge Cases
 
-- WHILE `resumeOnReconnect` está ligada, WHEN o Android Auto informa `CONNECTION_TYPE_NOT_CONNECTED` THEN the app SHALL deixar o card de mídia com o vídeo anterior (nada é tirado da sessão de mídia)
+- WHILE `resumeOnReconnect` está ligada, WHEN o Android Auto informa `CONNECTION_TYPE_NOT_CONNECTED` THEN the app SHALL deixar o card de mídia com o vídeo anterior (nada é tirado da sessão de mídia; RRES-08, achado do Verifier)
 
 ---
 
@@ -77,8 +77,9 @@ voltar no vídeo da viagem anterior perdeu isso. Pedido do usuário: "rola de te
 | RRES-05 | P1 (AC 5) | Execute | Implemented |
 | RRES-06 | P1 (AC 6) | Execute | Implemented |
 | RRES-07 | P1 (AC 7) | Execute | Implemented |
+| RRES-08 | Edge case | Execute | Implemented |
 
-**Coverage:** 7 total, 7 mapped, 0 unmapped
+**Coverage:** 8 total, 8 mapped, 0 unmapped
 
 ## Sources
 
@@ -103,7 +104,7 @@ Proof: run resume | ReconnectResumeTest > RRES-03 on, a disconnect keeps the pag
 **C4** - Ligada, a tela abre o vídeo anterior na posição (RRES-04, AC 4)
 Proof: run resume | ReconnectResumeTest > RRES-04 on, the car opens the previous video at its position PASSED
 
-**C5** - Celular: grupo, posição, título, resumo, ícone (RRES-05, AC 5)
+**C5** - Celular: grupo e posição (RRES-05, AC 5)
 Proof: run resume | UiPolishTest > PSET-01 phone groups and order PASSED
 
 **C6** - Carro: posição e ícone (RRES-06, AC 6)
@@ -118,7 +119,19 @@ Proof: run resume | ReconnectResumeTest > RRES-07 the value at the disconnect de
 **C8** - Trocar a opção vale na próxima desconexão; no carro, ligada volta no vídeo, desligada abre a inicial (RRES-04, RRES-06, RRES-07; AC 4, 6, 7)
 Proof: walk - DHU 800x480 no emulador: ligar a opção nos ajustes do carro, vídeo tocando, fechar e reabrir o DHU: mesmo vídeo na posição; desligar no carro, repetir: página inicial; a linha aparece nos ajustes do carro com interruptor
 
+**C10** - Celular: ícone `ic_history` (RRES-05, AC 5)
+Proof: run resume | UiPolishTest > PSET-02 every phone setting has its icon PASSED
+
+**C11** - Celular: resumo ligado à opção (RRES-05, AC 5)
+Proof: run resume | UiPolishTest > PSET-03 every switch has its summary PASSED
+
+**C12** - Título e resumo em português com as palavras da spec (RRES-05, AC 5)
+Proof: run resume | ReconnectResumeTest > RRES-05 the phone row reads the spec's words in Portuguese PASSED
+
+**C13** - Ligada, a desconexão deixa o vídeo no card de mídia (RRES-08, edge case)
+Proof: walk - DHU 800x480 no emulador: opção ligada, vídeo tocando, DHU fechado: `dumpsys media_session` ainda com a descrição do vídeo
+
 ## Handoff
 
-**Walked:** 2026-12-02, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build. Reach: the car's settings button (right strip), list scrolled down twice. C8: the row "Continuar vídeo ao reconectar" with `ic_history` and a switch, off on a fresh install; "Gestos" and "Mais opções no celular" still listed after it (9 rows, nothing cut). Switch on (`resumeOnReconnect=true` in prefs; `walk/car-setting-on.png`); "PREÇO da GPU CAIU do ESPAÇO" playing at 39 s; DHU killed (app process 25141 kept, media card kept the video); DHU started again: Android Auto reopened YT Auto on the same video, playing at 70 s 30 s later, so from the saved position (`walk/on-reconnect-resumes.png`). Switch off in the car (`false` in prefs), DHU killed and started again: Início feed, media session empty (`walk/off-reconnect-home.png`). Phone: Configurações › No carro shows the row after "Página inicial" with the summary and off, the value the car set (`walk/phone-setting.png`).
-**Dispatched:** Verifier at db4ad09 (2026-12-02)
+**Walked:** 2026-12-02, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build. Reach: the car's settings button (right strip), list scrolled down twice. C8: the row "Continuar vídeo ao reconectar" with `ic_history` and a switch, off on a fresh install; "Gestos" and "Mais opções no celular" still listed after it (9 rows, nothing cut). Switch on (`resumeOnReconnect=true` in prefs; `walk/car-setting-on.png`); "PREÇO da GPU CAIU do ESPAÇO" playing at 39 s; DHU killed (app process 25141 kept; C13: `dumpsys media_session` still `description=PREÇO da GPU CAIU do ESPAÇO` after the disconnect); DHU started again: Android Auto reopened YT Auto on the same video, playing at 70 s 30 s later, so from the saved position (`walk/on-reconnect-resumes.png`). Switch off in the car (`false` in prefs), DHU killed and started again: Início feed, media session empty (`walk/off-reconnect-home.png`). Phone: Configurações › No carro shows the row after "Página inicial" with the summary and off, the value the car set (`walk/phone-setting.png`).
+**Dispatched:** Verifier at 83deb7e (2026-12-02) - returned

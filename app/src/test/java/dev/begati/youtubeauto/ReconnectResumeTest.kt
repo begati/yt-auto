@@ -4,6 +4,7 @@ import androidx.car.app.connection.CarConnection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -61,5 +62,12 @@ class ReconnectResumeTest {
         onCarConnection(disconnected, flag(prefs, "resumeOnReconnect"))
         assertEquals("", pageUrl)
         assertNull(resumeAt)
+    }
+
+    @Test
+    fun `RRES-05 the phone row reads the spec's words in Portuguese`() {
+        val pt = java.io.File("src/main/res/values-pt/strings.xml").readText()
+        assertTrue(pt.contains("""<string name="flag_resume_on_reconnect">Continuar vídeo ao reconectar</string>"""))
+        assertTrue(pt.contains("""<string name="summary_resume_on_reconnect">Ao ligar o carro de novo, volta no vídeo de onde parou. Desligado, abre a página inicial.</string>"""))
     }
 }
