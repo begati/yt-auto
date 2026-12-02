@@ -60,7 +60,7 @@ estava sendo reproduzido anteriormente, mas que vá pra página inicial do YouTu
 
 ## Edge Cases
 
-- WHEN um vídeo foi pedido pelo celular enquanto não havia tela no carro THEN the app SHALL abrir esse vídeo quando a tela do carro abrir, mesmo depois de uma desconexão (comportamento de hoje, `pendingUrl`)
+- WHEN um vídeo foi pedido pelo celular enquanto não havia tela no carro THEN the app SHALL abrir esse vídeo quando a tela do carro abrir, mesmo depois de uma desconexão, e a barra do celular SHALL manter "abra o carro para tocar" (`pendingUrl`, `waitingForCar()`; RCON-06, achado do Verifier)
 
 ---
 
@@ -73,8 +73,9 @@ estava sendo reproduzido anteriormente, mas que vá pra página inicial do YouTu
 | RCON-03 | P1 (AC 3) | Execute | Implemented |
 | RCON-04 | P1 (AC 4) | Execute | Implemented |
 | RCON-05 | P1 (AC 5) | Execute | Implemented |
+| RCON-06 | Edge case | Execute | Implemented |
 
-**Coverage:** 5 total, 5 mapped, 0 unmapped
+**Coverage:** 6 total, 6 mapped, 0 unmapped
 
 ## Sources
 
@@ -102,6 +103,10 @@ Proof: walk - DHU 800x480 no emulador: vídeo tocando; fechar e reabrir a tela d
 **C5** - Desconexão tira o vídeo anterior do card de mídia (RCON-05, AC 5)
 Proof: walk - DHU 800x480 no emulador: depois de desligar e religar o carro, o card de mídia do painel (botão 44,440) não mostra o vídeo anterior; `dumpsys media_session` sem a descrição dele
 
+**C6** - Vídeo pedido sem tela no carro sobrevive à desconexão (RCON-06, edge case)
+Proof: run reconnect | ReconnectHomeTest > RCON-06 a video asked for with no car screen survives a disconnect PASSED
+
 ## Handoff
 
 **Walked:** 2026-12-02, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build. Reach: the car opens YT Auto on the feed; a tap on the first card opens the video. "AMD já VIROU a CASACA?" playing at 19 s. Reverse camera (C4, AA stays connected): DHU `focus video off` for 20 s, then `focus video on`: the same video back and playing at 51 s (`walk/reverse-camera.png`); before that, switching to Maps and back also kept the video. Car off (C4, C5): the DHU process killed; the app process stayed alive (pid 17460 before and after), and `dumpsys media_session` showed `metadata: size=0`, state PAUSED, so `NOT_CONNECTED` arrived. Car on: `scripts/car-emulator.sh` again; Android Auto reopened YT Auto by itself in the same process, on the Início feed with nothing playing (`walk/car-on.png`); the dashboard's media card shows YouTube Music, not the previous video (`walk/car-on-media-card.png`). Before the C5 fix, the same path left the card with "PREÇO da GPU CAIU do ESPAÇO" and a play button. Not reached: a real reverse gear; `focus video off` is how a head unit takes the screen for its camera.
+**Dispatched:** Verifier at e52d98e (2026-12-02) - returned

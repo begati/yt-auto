@@ -45,9 +45,10 @@ internal fun onCarConnection(type: Int) {
     if (type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED) return
     pageUrl = ""
     resumeAt = null
-    // No video is left, so the car's media card and the phone bar stop offering the last one.
+    // No video is left, so the car's media card and the phone bar stop offering the last one. A video asked for
+    // with no car screen (pendingUrl) still opens on the next screen, so the phone bar keeps its message.
     sharedSession?.setMetadata(null)
-    sharedSession?.setPlaybackState(playbackState(false))
+    sharedSession?.setPlaybackState(if (pendingUrl != null) waitingForCar() else playbackState(false))
 }
 
 // One connection observer per process: the car service is created again on every connection.

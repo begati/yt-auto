@@ -14,6 +14,7 @@ class ReconnectHomeTest {
     fun playing() {
         pageUrl = watch
         resumeAt = "abcdefghijk" to 95
+        pendingUrl = null
     }
 
     @Test
@@ -40,5 +41,16 @@ class ReconnectHomeTest {
             assertEquals("abcdefghijk" to 95, resumeAt)
             assertEquals("$watch&t=95s", withResume(startUrl(MemoryPrefs(), pageUrl), resumeAt))
         }
+    }
+
+    @Test
+    fun `RCON-06 a video asked for with no car screen survives a disconnect`() {
+        val asked = "https://m.youtube.com/watch?v=zzzzzzzzzzz"
+        pendingUrl = asked
+        onCarConnection(CarConnection.CONNECTION_TYPE_NOT_CONNECTED)
+        assertEquals(asked, pendingUrl)
+        // YoutubeScreen's init: the pending video wins over the forgotten page
+        assertEquals(asked, startUrl(MemoryPrefs(), pendingUrl ?: pageUrl))
+        pendingUrl = null
     }
 }
