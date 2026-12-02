@@ -121,4 +121,4 @@ Proof: walk - DHU 800x480 no emulador: ligar a opção nos ajustes do carro, ví
 ## Handoff
 
 **Walked:** 2026-12-02, orchestrator, DHU 800x480 on the emulator (AVD youtube_auto_test), debug build. Reach: the car's settings button (right strip), list scrolled down twice. C8: the row "Continuar vídeo ao reconectar" with `ic_history` and a switch, off on a fresh install; "Gestos" and "Mais opções no celular" still listed after it (9 rows, nothing cut). Switch on (`resumeOnReconnect=true` in prefs; `walk/car-setting-on.png`); "PREÇO da GPU CAIU do ESPAÇO" playing at 39 s; DHU killed (app process 25141 kept, media card kept the video); DHU started again: Android Auto reopened YT Auto on the same video, playing at 70 s 30 s later, so from the saved position (`walk/on-reconnect-resumes.png`). Switch off in the car (`false` in prefs), DHU killed and started again: Início feed, media session empty (`walk/off-reconnect-home.png`). Phone: Configurações › No carro shows the row after "Página inicial" with the summary and off, the value the car set (`walk/phone-setting.png`).
-**Dispatched:** Verifier (pending commit)
+**Dispatched:** Verifier at db4ad09 (2026-12-02)
