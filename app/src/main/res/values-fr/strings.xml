@@ -101,4 +101,5 @@
     <string name="previous">Précédent</string>
     <string name="next">Suivant</string>
     <string name="playback_options">Options de lecture</string>
+    <string name="tip_title">Offrez-moi un café</string>
 </resources>

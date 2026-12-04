@@ -101,4 +101,5 @@
     <string name="previous">Предыдущее</string>
     <string name="next">Следующее</string>
     <string name="playback_options">Параметры воспроизведения</string>
+    <string name="tip_title">Угостите меня кофе</string>
 </resources>

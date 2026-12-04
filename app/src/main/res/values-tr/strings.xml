@@ -101,4 +101,5 @@
     <string name="previous">Önceki</string>
     <string name="next">Sonraki</string>
     <string name="playback_options">Oynatma seçenekleri</string>
+    <string name="tip_title">Bana bir kahve ısmarla</string>
 </resources>

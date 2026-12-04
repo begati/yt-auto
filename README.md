@@ -4,6 +4,7 @@
 [![Stars](https://img.shields.io/github/stars/begati/yt-auto)](https://github.com/begati/yt-auto/stargazers)
 [![Release](https://img.shields.io/github/v/release/begati/yt-auto)](https://github.com/begati/yt-auto/releases/latest)
 [![License](https://img.shields.io/github/license/begati/yt-auto)](LICENSE)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E0Z12BSAJG)
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 

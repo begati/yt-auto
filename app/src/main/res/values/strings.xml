@@ -101,6 +101,7 @@
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="playback_options">Playback options</string>
+    <string name="tip_title">Buy me a coffee</string>
     <!-- Same in every language. -->
     <string name="quality_240" translatable="false">240p</string>
     <string name="quality_360" translatable="false">360p</string>
@@ -112,4 +113,5 @@
     <string name="zoom_115" translatable="false" formatted="false">115%</string>
     <string name="zoom_130" translatable="false" formatted="false">130%</string>
     <string name="zoom_150" translatable="false" formatted="false">150%</string>
+    <string name="tip_url" translatable="false">ko-fi.com/evandrobegati</string>
 </resources>
