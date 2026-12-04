@@ -11,6 +11,8 @@
 Mira YouTube en la pantalla del coche con Android Auto. YT Auto muestra el sitio móvil de YouTube en la pantalla
 del coche, con tu cuenta, suscripciones e historial, y convierte el teléfono en un control remoto.
 
+YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](https://ko-fi.com/evandrobegati) ☕
+
 > [!WARNING]
 > **Ver videos mientras conduces es peligroso y, según el país, puede estar prohibido por ley.**
 > Úsalo solo con el coche estacionado, o deja que un pasajero lo controle. **Úsalo bajo tu propio riesgo: el autor

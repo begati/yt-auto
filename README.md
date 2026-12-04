@@ -11,6 +11,8 @@
 Watch YouTube on your car's Android Auto screen. YT Auto shows the YouTube mobile site on the car display,
 with your account, subscriptions and history, and turns your phone into a remote control.
 
+YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/evandrobegati) ☕
+
 > [!WARNING]
 > **Watching videos while driving is dangerous and, depending on your country, may be illegal.**
 > Use it only while parked, or let a passenger handle it. **Use at your own risk: the author takes no
