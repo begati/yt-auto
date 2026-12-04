@@ -114,12 +114,12 @@ class SettingsActivity : Activity() {
                     }
                 }
             }
-            // Tip jar: last row, opens Ko-fi in the browser. Its own untitled group, so it doesn't read as an "In the car" setting.
+            // Tip jar: last row, opens Ko-fi in the browser (its Tip button leads to the form). Its own untitled group, so it doesn't read as an "In the car" setting.
             android.preference.PreferenceCategory(ctx).also { screen.addPreference(it) }.addPreference(android.preference.Preference(ctx).apply {
                 setTitle(R.string.tip_title)
                 setSummary(R.string.tip_url)
                 icon = ctx.getDrawable(R.drawable.ic_coffee)!!.mutate().apply { setTintList(tint) }
-                setOnPreferenceClickListener { ctx.showTip(); true }
+                intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/evandrobegati")) // the browser shows the real address
             })
         }
 
@@ -130,27 +130,5 @@ class SettingsActivity : Activity() {
             val p = findPreference("navOverlay") as? android.preference.SwitchPreference ?: return
             p.isChecked = navSwitchShown(flag(activity, "navOverlay"), activity.navAccess())
         }
-    }
-}
-
-// Ko-fi's tip form: its embed widget only draws inside an iframe, and opens straight on the amount, unlike the profile page.
-private const val TIP_HTML = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'></head>" +
-    "<body style='margin:0;background:#f9f9f9'><iframe src='https://ko-fi.com/evandrobegati/?hidefeed=true&widget=true&embed=true&preview=true'" +
-    " style='border:none;width:100%;height:100vh;padding:4px;box-sizing:border-box;background:#f9f9f9' title='evandrobegati'></iframe></body></html>"
-
-/** Shows the Ko-fi tip form full screen; Back closes it. */
-private fun Activity.showTip() {
-    val web = android.webkit.WebView(this).apply {
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true) // Stripe in Ko-fi's iframe
-        webViewClient = android.webkit.WebViewClient() // payment steps stay here, not in the browser
-        loadDataWithBaseURL("https://ko-fi.com/", TIP_HTML, "text/html", "utf-8", null)
-    }
-    android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar).apply {
-        setContentView(web)
-        window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        setOnDismissListener { web.destroy() }
-        show()
     }
 }
