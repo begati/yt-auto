@@ -101,7 +101,7 @@ obscure for a new user.
 ## Execution Plan
 
 1. ✅ Phone setting and its labels → files: Settings.kt, strings.xml (11 languages), AutoplayTest.kt → verify: run unit → commit: `feat: add the autoplay phone setting`
-2. Setting into YouTube's PREF cookie before the car page loads → files: ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit → commit: `feat: write the autoplay setting into youtube's cookie`
+2. ✅ Setting into YouTube's PREF cookie before the car page loads → files: ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit → commit: `feat: write the autoplay setting into youtube's cookie`
 3. YouTube's switch follows the setting; an unseen switch reads as the setting → files: PageScripts.kt, ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit + walk → commit: `feat: keep youtube's autoplay switch on the phone setting`
 
 ## Checks

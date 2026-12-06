@@ -17,6 +17,26 @@ class AutoplayTest {
     }
 
     @Test
+    fun `AUTO-02 the autoplay bit follows the setting and other prefs stay`() {
+        val pref = "tz=America.Sao_Paulo&f7=100&f5=30000&f6=40000000"
+        assertEquals(setOf("tz=America.Sao_Paulo", "f7=100", "f5=20000", "f6=40000000"), prefWithAutoplay(pref, true).split('&').toSet())
+        assertEquals(setOf("tz=America.Sao_Paulo", "f7=100", "f5=30000", "f6=40000000"), prefWithAutoplay(pref, false).split('&').toSet())
+        // Other bits of f5 stay.
+        assertEquals("f5=20030", prefWithAutoplay("f5=30030", true))
+        assertEquals("f5=30030", prefWithAutoplay("f5=20030", false))
+        assertEquals("f5=30030", prefWithAutoplay("f5=30030", false))
+    }
+
+    @Test
+    fun `AUTO-03 a missing cookie or a broken f5 gets 20000 on and 30000 off`() {
+        assertEquals("f5=20000", prefWithAutoplay(null, true))
+        assertEquals("f5=30000", prefWithAutoplay(null, false))
+        assertEquals("f5=20000", prefWithAutoplay("", true))
+        assertEquals(setOf("f6=1", "f5=20000"), prefWithAutoplay("f5=zz&f6=1", true).split('&').toSet())
+        assertEquals(setOf("f6=1", "f5=30000"), prefWithAutoplay("f5=zz&f6=1", false).split('&').toSet())
+    }
+
+    @Test
     fun `AUTO-07 the autoplay labels exist in every language`() {
         val pt = File("src/main/res/values-pt/strings.xml").readText()
         assertTrue(pt.contains("<string name=\"flag_autoplay\">Reproduzir o próximo vídeo</string>"))

@@ -50,3 +50,15 @@ internal fun earlyNextDue(ended: Boolean, autonav: Boolean?, url: String, sent: 
     ended && autonav == true && !sent && !Regex("[?&]list=").containsMatchIn(url) && playerVideo == videoIdFromUrl(url)
 
 internal const val GESTURE_HINT_SESSIONS = 3
+
+/**
+ * YouTube's PREF cookie value with autoplay set to [on] (spec autoplay-setting): m.youtube.com keeps its autoplay switch
+ * in the hex flags `f5`, bit 0x10000 meaning off (20000 on, 30000 off). Other prefs and bits stay; a missing or broken
+ * `f5` starts from 20000.
+ */
+internal fun prefWithAutoplay(pref: String?, on: Boolean): String {
+    val parts = pref.orEmpty().split('&').filter { it.isNotEmpty() }
+    val f5 = parts.firstOrNull { it.startsWith("f5=") }?.substring(3)?.toIntOrNull(16) ?: 0x20000
+    val next = if (on) f5 and 0x10000.inv() else f5 or 0x10000
+    return (parts.filterNot { it.startsWith("f5=") } + "f5=${next.toString(16)}").joinToString("&")
+}

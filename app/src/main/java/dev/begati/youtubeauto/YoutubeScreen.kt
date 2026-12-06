@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -253,6 +254,17 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         hasPrevious = prev
         hasNext = next
         invalidate() // the side strip shows next only when there is one
+    }
+
+    // The phone's autoplay setting into YouTube's PREF cookie before the page loads (spec autoplay-setting): YouTube's
+    // switch is hidden in the fullscreen player and missing from some pages, and the page reads the cookie as it starts.
+    private fun applyAutoplay() {
+        val cm = CookieManager.getInstance()
+        val pref = cm.getCookie("https://m.youtube.com").orEmpty().split("; ").firstOrNull { it.startsWith("PREF=") }?.substring(5)
+        cm.setCookie(
+            "https://m.youtube.com",
+            "PREF=${prefWithAutoplay(pref, flag(carContext, "autoplay"))}; Domain=.youtube.com; Path=/; Max-Age=63072000; Secure",
+        )
     }
 
     private fun setEnded(e: Boolean, an: Int, video: String) {
@@ -561,6 +573,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     val start = carContext.assets.open("page_start.js").bufferedReader().use { it.readText() }
                     WebViewCompat.addDocumentStartJavaScript(this, start, setOf("https://m.youtube.com"))
                 }
+                applyAutoplay()
                 loadUrl(withResume(pageUrl, resumeAt))
             }
             webView = wv
