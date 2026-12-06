@@ -58,13 +58,15 @@ internal const val GESTURE_HINT_SESSIONS = 3
  */
 internal fun prefWithAutoplay(pref: String?, on: Boolean): String {
     val parts = pref.orEmpty().split('&').filter { it.isNotEmpty() }
-    val f5 = parts.firstOrNull { it.startsWith("f5=") }?.substring(3)?.toIntOrNull(16) ?: 0x20000
-    val next = if (on) f5 and 0x10000.inv() else f5 or 0x10000
+    val f5 = parts.firstOrNull { it.startsWith("f5=") }?.substring(3)?.toLongOrNull(16) ?: 0x20000L
+    val next = if (on) f5 and 0x10000L.inv() else f5 or 0x10000L
     return (parts.filterNot { it.startsWith("f5=") } + "f5=${next.toString(16)}").joinToString("&")
 }
 
 /**
- * Autoplay state at a video's end (spec autoplay-setting): what YouTube's switch reported ([reported] 1 on, 0 off), or,
- * when the page never showed it (-1), the phone [setting], which the cookie already handed to YouTube.
+ * Autoplay state at a video's end (spec autoplay-setting): the phone [setting]. The cookie hands it to YouTube before
+ * the load and the page flips YouTube's switch to it, so a [reported] switch state is either the same or stale (the
+ * page keeps the last one it saw across videos).
  */
-internal fun autonavState(reported: Int, setting: Boolean) = if (reported < 0) setting else reported == 1
+@Suppress("UNUSED_PARAMETER")
+internal fun autonavState(reported: Int, setting: Boolean) = setting

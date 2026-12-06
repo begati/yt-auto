@@ -26,6 +26,9 @@ class AutoplayTest {
         assertEquals("f5=20030", prefWithAutoplay("f5=30030", true))
         assertEquals("f5=30030", prefWithAutoplay("f5=20030", false))
         assertEquals("f5=30030", prefWithAutoplay("f5=30030", false))
+        // Above 32 bits too.
+        assertEquals("f5=80020000", prefWithAutoplay("f5=80030000", true))
+        assertEquals("f5=80030000", prefWithAutoplay("f5=80020000", false))
     }
 
     @Test
@@ -49,6 +52,14 @@ class AutoplayTest {
         val url = "https://m.youtube.com/watch?v=T3l3r2yO6uY"
         assertTrue(endCountdownDue(ended = true, autonav = autonavState(-1, setting = false), endedForMs = 0))
         assertFalse(earlyNextDue(ended = true, autonav = autonavState(-1, setting = false), url = url, sent = false, playerVideo = "T3l3r2yO6uY"))
+    }
+
+    @Test
+    fun `AUTO-08 a switch state seen on an earlier video never overrides the setting`() {
+        val url = "https://m.youtube.com/watch?v=T3l3r2yO6uY"
+        assertFalse(earlyNextDue(ended = true, autonav = autonavState(1, setting = false), url = url, sent = false, playerVideo = "T3l3r2yO6uY"))
+        assertTrue(endCountdownDue(ended = true, autonav = autonavState(1, setting = false), endedForMs = 0))
+        assertTrue(earlyNextDue(ended = true, autonav = autonavState(0, setting = true), url = url, sent = false, playerVideo = "T3l3r2yO6uY"))
     }
 
     @Test

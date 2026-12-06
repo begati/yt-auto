@@ -36,7 +36,7 @@ obscure for a new user.
 | Who wins when YouTube's switch shows the other state | The app setting: the switch is flipped back | One place decides; the switch is hidden in fullscreen anyway | y - user: "A opção do app (Recomendado)" |
 | Labels | "Reproduzir o próximo vídeo" / "Toca o próximo vídeo sugerido pelo YouTube quando um vídeo termina" (EN "Autoplay next video" / "Plays YouTube's next pick when a video ends"), in every app language | Driver's words; `I18nTest` | n |
 | How the setting reaches YouTube | Written into the `PREF` cookie's `f5` before the car page loads, keeping the cookie's other prefs and bits | YouTube reads the cookie as the page starts; its switch is missing from some pages | y - measured 2026-12-06 |
-| Autoplay state when YouTube's switch is not in the page | The setting's value (today: unknown, wait 10 s) | The cookie carries the setting, so the next video can start at once (spec next-video) | n |
+| Autoplay state when YouTube's switch is not in the page | Always the setting's value, even when the page reported a switch state (Verifier: the page keeps a stale state across videos) | The cookie carries the setting and the page flips the switch to it, so the setting is the truth | n |
 | Setting changed on the phone while a video is open in the car | The cookie is rewritten at once (YoutubeScreen's phone-options listener); the page's switch follows on its next tick | Same live behavior as the other phone options | n |
 
 **Open questions:** none - the rows marked `n` are defaults for the user to correct at approval.
@@ -75,13 +75,14 @@ obscure for a new user.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| AUTO-01 | P1: Autoplay without setup (AC1) | Execute | Pending |
-| AUTO-02 | P1: Autoplay without setup (AC2) | Execute | Pending |
-| AUTO-03 | P1: Autoplay without setup (AC3, edge case) | Execute | Pending |
-| AUTO-04 | P1: Autoplay without setup (AC4) | Execute | Pending |
-| AUTO-05 | P1: Autoplay without setup (AC5) | Execute | Pending |
-| AUTO-06 | P1: Autoplay without setup (AC6) | Execute | Pending |
-| AUTO-07 | P1: Autoplay without setup (AC7) | Execute | Pending |
+| AUTO-01 | P1: Autoplay without setup (AC1) | Execute | Verified |
+| AUTO-02 | P1: Autoplay without setup (AC2) | Execute | Verified |
+| AUTO-03 | P1: Autoplay without setup (AC3, edge case) | Execute | Verified |
+| AUTO-04 | P1: Autoplay without setup (AC4) | Execute | Verified |
+| AUTO-05 | P1: Autoplay without setup (AC5) | Execute | Verified |
+| AUTO-06 | P1: Autoplay without setup (AC6) | Execute | Verified |
+| AUTO-07 | P1: Autoplay without setup (AC7) | Execute | Verified |
+| AUTO-08 | P1: Autoplay without setup (AC5-6, stale switch) | Execute | Verified |
 
 **Coverage:** 7 total, 0 mapped to tasks.
 
@@ -127,6 +128,9 @@ Proof: run unit | AUTO-05 with the setting on an unseen switch starts the next v
 **C6** - Setting off, switch not in the page: a fullscreen video that ends starts the countdown at once (AUTO-06, AC 6)
 Proof: run unit | AUTO-06 with the setting off an unseen switch starts the countdown at once PASSED
 
+**C8** - A switch state seen on an earlier video never overrides the setting at a video's end (AUTO-08, AC 5-6, Verifier finding)
+Proof: run unit | AUTO-08 a switch state seen on an earlier video never overrides the setting PASSED
+
 **C7** - Title and summary exist in every app language (AUTO-07, AC 7)
 Proof: run unit | AUTO-07 the autoplay labels exist in every language PASSED
 
@@ -135,5 +139,5 @@ Proof: run unit | AUTO-07 the autoplay labels exist in every language PASSED
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD ba5542c (diff c6a2ff3..ba5542c); no screens sub-agent (no capture)
 **Walked:** 2026-12-06, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build (`./gradlew installDebug`), signed in. C1: phone > gear > Configurações shows "Reproduzir o próximo vídeo" on, under "Tela cheia ao abrir vídeo" (`walk/c1-phone-settings.png`). Cookie: was `f5=30000` before the install; after it the car page reads `PREF=tz=America.Sao_Paulo&f7=100&f6=40000000&f5=20000`. C4: fullscreen on, video opened from the car feed and reloaded until YouTube's switch was in the page (it is absent on most loads); a script click turned it off (`aria-pressed` false, `f5=30000`); 0.5 s later it read true and `f5=20000`. P1 independent test: setting on, fullscreen on, switch absent; seek to 3 s before the end: the next video (`w4yKVmYytgY`) started within ~3 s, no countdown (`walk/p1-next-video.png`). C6 (L-004, the other path): setting turned off on the phone with the car open: cookie `f5=30000` at once; seek to the end: "Voltando para Início" at once (`walk/c6-setting-off-countdown.png`). Setting turned back on afterwards (`f5=20000`).
