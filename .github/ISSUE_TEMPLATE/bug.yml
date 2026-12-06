@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in YT Auto doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! If YT Auto doesn't show up in the car at all, check the README first: [Installation](https://github.com/begati/yt-auto#installation). It must be installed (and updated) through KingInstaller.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: YT Auto version
+      description: The name of the `.apk` you installed, or Android settings > Apps > YT Auto.
+      placeholder: "1.9"
+    validations:
+      required: true
+  - type: input
+    id: aa
+    attributes:
+      label: Android Auto version
+      description: Android Auto settings on the phone > Version.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 8, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car or head unit
+      placeholder: "Toyota Corolla 2022, or an aftermarket 7\" unit"
+  - type: dropdown
+    id: install
+    attributes:
+      label: How YT Auto was installed
+      options:
+        - KingInstaller - Install as king
+        - KingInstaller - Oppo/Realme/OnePlus
+        - KingInstaller - Shizuku
+        - KingInstaller - Root
+        - Opened the APK directly / adb
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: screens
+    attributes:
+      label: Screenshots or photos
+      description: A screenshot of the phone or a photo of the car screen helps a lot. Drag images here.
