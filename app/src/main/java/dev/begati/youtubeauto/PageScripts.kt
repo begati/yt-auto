@@ -149,7 +149,9 @@ internal const val PAGE_JS =
         "const p=document.getElementById('${PLAYER_ID}'),id=new URLSearchParams(location.search).get('v');" +
         // End of the video (spec video-end), with the last autoplay state YouTube's toggle showed: the toggle is only in
         // the page on some videos, so -1 when it was never seen. Reported while ended and once when that changes.
-        "const at=document.querySelector('.ytwAutonavToggleButtonHost');if(at)window.__ytaAn=at.getAttribute('aria-pressed')==='true';" +
+        // The phone's autoplay setting wins (spec autoplay-setting): a switch showing the other state is flipped.
+        "const at=document.querySelector('.ytwAutonavToggleButtonHost');if(at){window.__ytaAn=at.getAttribute('aria-pressed')==='true';" +
+        "if(window.__ytaAn!==yta.flag('autoplay')){at.click();window.__ytaAn=!window.__ytaAn}}" +
         "const en=!!p&&!!p.getPlayerState&&p.getPlayerState()===0&&location.pathname==='/watch';" +
         "if(en||en!==window.__ytaEn){window.__ytaEn=en;yta.ended(en,window.__ytaAn===undefined?-1:window.__ytaAn?1:0,p&&p.getVideoData?p.getVideoData().video_id||'':'')}" +
         // Previous and next of YouTube's player (spec prev-next): its own buttons stay in the page while hidden, the

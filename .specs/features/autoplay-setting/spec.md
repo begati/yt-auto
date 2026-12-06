@@ -37,7 +37,7 @@ obscure for a new user.
 | Labels | "Reproduzir o próximo vídeo" / "Toca o próximo vídeo sugerido pelo YouTube quando um vídeo termina" (EN "Autoplay next video" / "Plays YouTube's next pick when a video ends"), in every app language | Driver's words; `I18nTest` | n |
 | How the setting reaches YouTube | Written into the `PREF` cookie's `f5` before the car page loads, keeping the cookie's other prefs and bits | YouTube reads the cookie as the page starts; its switch is missing from some pages | y - measured 2026-12-06 |
 | Autoplay state when YouTube's switch is not in the page | The setting's value (today: unknown, wait 10 s) | The cookie carries the setting, so the next video can start at once (spec next-video) | n |
-| Setting changed on the phone while a video is open in the car | Applied at the next tick where YouTube's switch is in the page, otherwise at the next page load | Same live behavior as the other phone options | n |
+| Setting changed on the phone while a video is open in the car | The cookie is rewritten at once (YoutubeScreen's phone-options listener); the page's switch follows on its next tick | Same live behavior as the other phone options | n |
 
 **Open questions:** none - the rows marked `n` are defaults for the user to correct at approval.
 
@@ -102,7 +102,7 @@ obscure for a new user.
 
 1. ✅ Phone setting and its labels → files: Settings.kt, strings.xml (11 languages), AutoplayTest.kt → verify: run unit → commit: `feat: add the autoplay phone setting`
 2. ✅ Setting into YouTube's PREF cookie before the car page loads → files: ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit → commit: `feat: write the autoplay setting into youtube's cookie`
-3. YouTube's switch follows the setting; an unseen switch reads as the setting → files: PageScripts.kt, ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit + walk → commit: `feat: keep youtube's autoplay switch on the phone setting`
+3. ✅ YouTube's switch follows the setting; an unseen switch reads as the setting → files: PageScripts.kt, ScreenRules.kt, YoutubeScreen.kt, AutoplayTest.kt → verify: run unit + walk → commit: `feat: keep youtube's autoplay switch on the phone setting`
 
 ## Checks
 
@@ -136,4 +136,4 @@ Proof: run unit | AUTO-07 the autoplay labels exist in every language PASSED
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** pending
+**Walked:** 2026-12-06, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build (`./gradlew installDebug`), signed in. C1: phone > gear > Configurações shows "Reproduzir o próximo vídeo" on, under "Tela cheia ao abrir vídeo" (`walk/c1-phone-settings.png`). Cookie: was `f5=30000` before the install; after it the car page reads `PREF=tz=America.Sao_Paulo&f7=100&f6=40000000&f5=20000`. C4: fullscreen on, video opened from the car feed and reloaded until YouTube's switch was in the page (it is absent on most loads); a script click turned it off (`aria-pressed` false, `f5=30000`); 0.5 s later it read true and `f5=20000`. P1 independent test: setting on, fullscreen on, switch absent; seek to 3 s before the end: the next video (`w4yKVmYytgY`) started within ~3 s, no countdown (`walk/p1-next-video.png`). C6 (L-004, the other path): setting turned off on the phone with the car open: cookie `f5=30000` at once; seek to the end: "Voltando para Início" at once (`walk/c6-setting-off-countdown.png`). Setting turned back on afterwards (`f5=20000`).

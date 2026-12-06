@@ -62,3 +62,9 @@ internal fun prefWithAutoplay(pref: String?, on: Boolean): String {
     val next = if (on) f5 and 0x10000.inv() else f5 or 0x10000
     return (parts.filterNot { it.startsWith("f5=") } + "f5=${next.toString(16)}").joinToString("&")
 }
+
+/**
+ * Autoplay state at a video's end (spec autoplay-setting): what YouTube's switch reported ([reported] 1 on, 0 off), or,
+ * when the page never showed it (-1), the phone [setting], which the cookie already handed to YouTube.
+ */
+internal fun autonavState(reported: Int, setting: Boolean) = if (reported < 0) setting else reported == 1

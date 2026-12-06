@@ -2,6 +2,7 @@ package dev.begati.youtubeauto
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,6 +35,20 @@ class AutoplayTest {
         assertEquals("f5=20000", prefWithAutoplay("", true))
         assertEquals(setOf("f6=1", "f5=20000"), prefWithAutoplay("f5=zz&f6=1", true).split('&').toSet())
         assertEquals(setOf("f6=1", "f5=30000"), prefWithAutoplay("f5=zz&f6=1", false).split('&').toSet())
+    }
+
+    @Test
+    fun `AUTO-05 with the setting on an unseen switch starts the next video at once`() {
+        val url = "https://m.youtube.com/watch?v=T3l3r2yO6uY"
+        assertTrue(earlyNextDue(ended = true, autonav = autonavState(-1, setting = true), url = url, sent = false, playerVideo = "T3l3r2yO6uY"))
+        assertFalse(endCountdownDue(ended = true, autonav = autonavState(-1, setting = true), endedForMs = 0))
+    }
+
+    @Test
+    fun `AUTO-06 with the setting off an unseen switch starts the countdown at once`() {
+        val url = "https://m.youtube.com/watch?v=T3l3r2yO6uY"
+        assertTrue(endCountdownDue(ended = true, autonav = autonavState(-1, setting = false), endedForMs = 0))
+        assertFalse(earlyNextDue(ended = true, autonav = autonavState(-1, setting = false), url = url, sent = false, playerVideo = "T3l3r2yO6uY"))
     }
 
     @Test

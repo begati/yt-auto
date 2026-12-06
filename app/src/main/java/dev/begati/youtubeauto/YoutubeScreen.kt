@@ -127,6 +127,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             }
             // Same values the page saves when the driver changes them in the player: no change, no event, no loop.
             "captions", "quality", "speed" -> applyPlayback()
+            "autoplay" -> applyAutoplay() // the page's switch follows on its next tick; the cookie, on the next load
         }
     }
     // Phone GPS: whether the car is moving, for the audio-only cover (see SpeedWatch).
@@ -268,7 +269,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     private fun setEnded(e: Boolean, an: Int, video: String) {
-        autonav = if (an < 0) null else an == 1
+        autonav = autonavState(an, flag(carContext, "autoplay"))
         endedAt = if (!e) 0L else endedAt.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
         // Autoplay outside a playlist: start YouTube's pick now instead of after its ~10 s wait. If nothing starts,
         // the countdown below still goes home.
