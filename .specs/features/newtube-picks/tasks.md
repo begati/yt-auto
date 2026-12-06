@@ -67,7 +67,56 @@ T1 → T2
 
 ---
 
-### T2: YouTube's bottom row (progress bar and time) with the car's strips
+## Checks`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Page scripts (`PageScripts.kt` strings, `ScreenRules.kt`) | unit + walk | Each AC's rule asserted on the injected CSS/JS; timing on the DHU by walk | `app/src/test/java/dev/begati/youtubeauto/*Test.kt` | `./gradlew testDebugUnitTest --rerun` |
+| DHU profiles (`scripts/dhu/*.ini`) | none | walk: the DHU opens with the profile | `scripts/dhu/*.ini` | build gate only |
+| Cold start (no code) | walk | Both ACs walked on the DHU | - | - |
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick | After tasks with unit tests only | `./gradlew testDebugUnitTest --rerun` |
+| Build | After config-only tasks and at the end | `./gradlew assembleDebug` |
+
+---
+
+## Execution Plan
+
+### Phase 1: Car screen
+
+```
+T1 → T2
+```
+
+---
+
+## Task Breakdown
+
+### T1: DHU profile of the Sony XAV-AX8500 ✅
+
+**What**: Add `scripts/dhu/xav-ax8500.ini`: 1280x720, 145 dpi, touch on, touchpad and controller off, 30 fps, the same sensors as the other profiles.
+**Where**: `scripts/dhu/xav-ax8500.ini`
+**Depends on**: None
+**Reuses**: `scripts/dhu/m7-720p.ini` layout; `scripts/car-emulator.sh` already reads `DHU_CONFIG`
+**Requirement**: NTP-05
+
+**Done when**:
+
+- [x] `DHU_CONFIG=xav-ax8500 scripts/car-emulator.sh` opens the DHU at 1280x720 and the app shows its page there (walk)
+- [x] Gate check passes: `./gradlew assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+**Commit**: `chore(dhu): add the Sony XAV-AX8500 profile`
+
+---
+
+### T2: YouTube's bottom row (progress bar and time) with the car's strips ✅
 
 **What**: In the page CSS, show YouTube's progress bar and time row on a fullscreen `/watch` exactly while `yta-strips` is on `<html>`, over YouTube's own hiding of its controls, and keep them hidden without it, even with YouTube's controls up.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/PageScripts.kt` (modify `PAGE_JS`), test `app/src/test/java/dev/begati/youtubeauto/ProgressWithStripsTest.kt`
@@ -122,4 +171,8 @@ Proof: walk - DHU 800x480: strips up, tap at ~75% of the bar: DevTools `currentT
 **Settled mid-build:** user removed item 1 (quality cap): "Tirar o item 1 (Recomendado)" - recorded in spec Out of Scope
 **Dispatched:** none
 **Walked:** C1 (2026-12-06 17:05): `DHU_CONFIG=xav-ax8500 scripts/car-emulator.sh` opened the DHU window 1280x720; screenshot c1 shows the start page filling it; `dumpsys display`: the app's `youtube` virtual display 1186x698 at density 145 (145.0 x 145.0 dpi).
+C6 (2026-12-06 17:08, DHU 800x480, build with T2, state read by DevTools every ~0.6 s: `yta-strips`, `visibility` of the bar's drag container, `player-time-display`, `.yta-title` and `.player-controls-content`): Sintel (eRsGyueVLvQ) playing; a tap on the video (`tap 500 240`) at 17:08:15: strips, bar, time and title all visible together (screenshot c6a: title, "Blender", "0:17 / 14:48 Introduction", red bar); YouTube's controls hide at 17:08:17 and bar, time and title stay with the strips until 17:08:24; at 17:08:25 all leave together (screenshot c6b: video only). YouTube's controls opened without the strips (click on `.player-controls-background`, 17:08:33): `ytctl` visible, bar, time and title hidden (screenshot c6c).
+C7 (17:08:47): tap on the video, then the car's pause button (`tap 680 45`): state 2; at 17:09:02 strips, bar, time and title still visible (screenshot c7 with the play icon on the strip).
+C8 (17:09:10): strips pinned, bar spans page x 30-770; `tap 560 378` (71.6% of the bar): `currentTime` 48 -> 636 of 888 s (71.6%).
+C2/C3 (17:11): saved prefs set to speed 1.25 and quality `small` in `shared_prefs/settings.xml`, then `am force-stop dev.begati.youtubeauto` with the DHU connected; Android Auto brought the process back (new pid 31908) and the car showed the start page (screenshot c2). Session cookies (GPS, PREF, VISITOR_INFO1_LIVE, VISITOR_PRIVACY_METADATA, YSC, __Secure-ROLLOUT_TOKEN, __Secure-YNID) identical before and after; `LOGGED_IN` false before and after (the emulator has no account). A tap on a feed card opened xmHi0-SJ5cc: `getPlaybackQuality()` `small`, `getPlaybackRate()` 1.25. Prefs restored to speed 1 and `medium` afterwards.
 Cold start probe before the tasks (2026-12-06 16:59, DHU m7-720p): after `am force-stop`, Android Auto restarted the process at once and the car showed the personalized start page (Sintel, watched just before, in the feed). The emulator is signed out (`LOGGED_IN` false), so C2 compares the session cookies.

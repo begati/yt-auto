@@ -104,14 +104,14 @@ carro (spec title-with-strips).
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NTP-05 | P2 (AC 1) | Execute | Pending |
-| NTP-06 | P3 (AC 1) | Execute | Pending |
-| NTP-07 | P3 (AC 2) | Execute | Pending |
-| NTP-08 | P4 (AC 1) | Execute | Pending |
-| NTP-09 | P4 (AC 2) | Execute | Pending |
-| NTP-10 | P4 (AC 3) | Execute | Pending |
-| NTP-11 | P4 (AC 4) | Execute | Pending |
-| NTP-12 | P4 (AC 5) | Execute | Pending |
+| NTP-05 | P2 (AC 1) | Execute | Verified |
+| NTP-06 | P3 (AC 1) | Execute | Verified |
+| NTP-07 | P3 (AC 2) | Execute | Verified |
+| NTP-08 | P4 (AC 1) | Execute | Verified |
+| NTP-09 | P4 (AC 2) | Execute | Verified |
+| NTP-10 | P4 (AC 3) | Execute | Verified |
+| NTP-11 | P4 (AC 4) | Execute | Verified |
+| NTP-12 | P4 (AC 5) | Execute | Verified |
 
 **Coverage:** 8 total (NTP-01 a NTP-04 retirados com o P1), 8 mapped to tasks, 0 unmapped
 

@@ -126,6 +126,12 @@ internal const val PAGE_JS =
         // On screen exactly while the car's strips are (spec title-with-strips): the app sets yta-strips, and the block
         // overrides the visibility YouTube hides its controls with, also when they hide before the strips.
         "html.yta-watch.yta-strips .yta-title{visibility:visible}" +
+        // YouTube's progress bar and time row follow the same strips (spec newtube-picks, P4): shown with them, also
+        // after YouTube hides its controls, and hidden without them, also while YouTube shows its controls.
+        "html.yta-watch.yta-strips ${PLAYER_CONTAINER} .ytPlayerProgressBarHost," +
+        "html.yta-watch.yta-strips ${PLAYER_CONTAINER} player-time-display{visibility:visible!important}" +
+        "html.yta-watch:not(.yta-strips) ${PLAYER_CONTAINER} .ytPlayerProgressBarHost," +
+        "html.yta-watch:not(.yta-strips) ${PLAYER_CONTAINER} player-time-display{visibility:hidden!important}" +
         ".yta-title>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}" +
         ".yta-title>div:first-child{font-size:14px;font-weight:500;line-height:1.3}" +
         ".yta-title>div:last-child{font-size:12px;font-weight:400;line-height:1.3;opacity:.8}';" +
