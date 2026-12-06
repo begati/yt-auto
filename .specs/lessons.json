@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 39,
+  "next_id": 41,
   "lessons": [
     {
       "id": "L-001",
@@ -690,6 +690,42 @@
       ],
       "created": "2026-11-30T21:11:58Z",
       "last_seen": "2026-11-30T21:11:58Z"
+    },
+    {
+      "id": "L-039",
+      "key": "ac_gap::page state kept on window survives youtube s spa video changes key it to the video id or do not let it decide a later video",
+      "text": "Page state kept on window survives YouTube's SPA video changes: key it to the video id or do not let it decide a later video.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "autoplay-setting"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PageScripts.kt:153 window.__ytaAn / AUTO-08 (webview)"
+      ],
+      "created": "2026-12-06T19:33:14Z",
+      "last_seen": "2026-12-06T19:33:14Z"
+    },
+    {
+      "id": "L-040",
+      "key": "weak_test::hex flags from a cookie can exceed 32 bits parse them as long and test a value above 0x7fffffff",
+      "text": "Hex flags from a cookie can exceed 32 bits: parse them as Long and test a value above 0x7fffffff.",
+      "signal": "weak_test",
+      "scope": "rules",
+      "status": "candidate",
+      "features": [
+        "autoplay-setting"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ScreenRules.kt prefWithAutoplay / AUTO-02 (rules)"
+      ],
+      "created": "2026-12-06T19:33:14Z",
+      "last_seen": "2026-12-06T19:33:14Z"
     }
   ]
 }

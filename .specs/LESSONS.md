@@ -240,6 +240,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: title-with-strips AC 5 (YoutubeScreen)
 - last seen: 2026-11-30T21:11:58Z
 
+### L-039 - Page state kept on window survives YouTube's SPA video changes: key it to the video id or do not let it decide a later video.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: autoplay-setting
+- evidence: PageScripts.kt:153 window.__ytaAn / AUTO-08 (webview)
+- last seen: 2026-12-06T19:33:14Z
+
+### L-040 - Hex flags from a cookie can exceed 32 bits: parse them as Long and test a value above 0x7fffffff.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `rules` · harmful: 0
+- features: autoplay-setting
+- evidence: ScreenRules.kt prefWithAutoplay / AUTO-02 (rules)
+- last seen: 2026-12-06T19:33:14Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
