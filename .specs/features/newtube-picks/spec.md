@@ -25,6 +25,7 @@ carro (spec title-with-strips).
 | Trocar a WebView por um player nativo (motor do NewTube/SmartTube) | Avaliado e descartado na conversa: custo de manutenção alto |
 | DeArrow, Return YouTube Dislike, login por código de TV | Avaliado e descartado na conversa |
 | Mudar quando os botões do Android Auto aparecem | Quem decide é o carro (spec title-with-strips) |
+| Barra e tempo durante um anúncio | Sem walk possível: com o bloqueio de anúncios desligado, 3 vídeos tocaram sem anúncio no emulador, e com ele ligado (padrão) os anúncios são removidos ou pulados até o fim. A regra não diferencia anúncio. Retirado pelo usuário: "tira o caso do anúncio da spec" |
 | Mudar posição ou estilo da barra de progresso | O pedido é só sobre quando aparece |
 | Correção no cold start | Só entra se o teste do cold start (P3) falhar; aí a spec ganha o critério da correção antes de implementar |
 
@@ -37,7 +38,6 @@ carro (spec title-with-strips).
 | Perfil DHU | Adicionar `scripts/dhu/xav-ax8500.ini` (1280x720, 145 dpi) mesmo com o `m7-720p` (1280x720, 160 dpi) existente | Escolha do usuário | y - user: "Adicionar xav-ax8500 (Recomendado)" |
 | Barra quando os controles do YouTube estão abertos sem os botões do carro | Escondida: segue só os botões do carro, como o título | Escolha do usuário | y - user: "Só com as barras (Recomendado)" |
 | O que aparece junto | A linha de baixo do YouTube inteira: barra de progresso e tempo (0:12 / 10:00) | Escolha do usuário | y - user: "Sim, barra + tempo (Recomendado)" |
-| Durante um anúncio | Barra e tempo seguem a mesma regra (o anúncio mostra a barra dele) | O título some no anúncio porque mostraria o vídeo errado; a barra do anúncio está certa | n - default do agente |
 | O que é "processo frio" no teste | `am force-stop` no app com o carro conectado, depois abrir o YT Auto pelo launcher do carro sem tocar no celular | É o caso do NewTube: o carro sobe o processo sem nenhuma Activity | n - default do agente |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
@@ -95,7 +95,6 @@ carro (spec title-with-strips).
 
 ## Edge Cases
 
-- WHEN um anúncio toca com os botões na tela THEN the app SHALL mostrar a barra e o tempo do anúncio (título continua escondido, spec video-title AC 6)
 - IF a área chega com o card de mídia ao lado (vista dividida) THEN the app SHALL não mostrar barra nem tempo (mesma regra de `stripsShown`)
 
 ---
