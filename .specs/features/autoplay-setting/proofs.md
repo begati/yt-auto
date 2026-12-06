@@ -1,6 +1,6 @@
 # autoplay-setting proofs
 
-**HEAD**: ab89d9c
+**HEAD**: f000775
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 9 pass, 0 fail
