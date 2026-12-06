@@ -59,8 +59,8 @@ class UiPolishTest {
     fun `PSET-01 phone groups and order`() {
         assertEquals(
             listOf(
-                // Reprodução: Qualidade, Velocidade, Proporção, Legendas, Tela cheia ao abrir vídeo
-                R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen"),
+                // Reprodução: Qualidade, Velocidade, Proporção, Legendas, Tela cheia ao abrir vídeo, Reproduzir o próximo vídeo
+                R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen", "autoplay"),
                 // Anúncios: Bloquear anúncios, Pular patrocínios
                 R.string.group_ads to listOf("skipAds", "sponsorBlock"),
                 // No carro: Só áudio, Tocar com outro app na tela, Página inicial, Continuar vídeo ao reconectar, Tamanho do texto
@@ -78,7 +78,7 @@ class UiPolishTest {
             "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
             "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home,
             "textZoom" to R.drawable.ic_format_size, "navOverlay" to R.drawable.ic_navigation,
-            "resumeOnReconnect" to R.drawable.ic_history,
+            "resumeOnReconnect" to R.drawable.ic_history, "autoplay" to R.drawable.ic_skip_next,
         )
         PHONE_GROUPS.flatMap { it.second }.forEach { key -> assertEquals(key, expected[key], SETTING_ICONS[key]) }
         assertEquals(expected.keys, PHONE_GROUPS.flatMap { it.second }.toSet())
@@ -95,6 +95,7 @@ class UiPolishTest {
             "captions" to R.string.summary_captions, // Mostra legendas quando o vídeo tem
             "navOverlay" to R.string.summary_nav_overlay, // Mostra a próxima curva do Waze ou do Google Maps na tela do carro
             "resumeOnReconnect" to R.string.summary_resume_on_reconnect, // Ao ligar o carro de novo, volta no vídeo de onde parou...
+            "autoplay" to R.string.summary_autoplay, // Toca o próximo vídeo sugerido pelo YouTube quando um vídeo termina
         )
         assertEquals(expected.keys, FLAGS.map { it.key }.toSet())
         FLAGS.forEach { f -> assertEquals(f.key, expected[f.key], SWITCH_SUMMARIES[f.key]) }
@@ -120,7 +121,7 @@ class UiPolishTest {
             mapOf(
                 "skipAds" to true, "sponsorBlock" to true, "audioWhileMoving" to false,
                 "fullscreen" to true, "background" to true, "captions" to false, "navOverlay" to true,
-                "resumeOnReconnect" to false,
+                "resumeOnReconnect" to false, "autoplay" to true,
             ),
             FLAGS.associate { it.key to it.default },
         )

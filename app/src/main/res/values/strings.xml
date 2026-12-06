@@ -23,6 +23,7 @@
     <string name="aspect_value">Aspect: %1$s</string>
     <string name="flag_skip_ads">Block ads</string>
     <string name="flag_fullscreen">Fullscreen when opening a video</string>
+    <string name="flag_autoplay">Autoplay next video</string>
     <string name="flag_background">Keep playing with another app on screen</string>
     <string name="flag_captions">Captions</string>
     <string name="flag_nav_overlay">On-screen navigation</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Skips sponsored parts marked by the community</string>
     <string name="summary_audio_while_moving">Hides the video while the car moves (uses GPS)</string>
     <string name="summary_fullscreen">Opens the video filling the car screen</string>
+    <string name="summary_autoplay">Plays YouTube\'s next pick when a video ends</string>
     <string name="summary_background">Keeps playing with Maps or another app in front</string>
     <string name="summary_captions">Shows captions when the video has them</string>
     <string name="summary_nav_overlay">Shows the next Waze or Google Maps turn over the car screen</string>

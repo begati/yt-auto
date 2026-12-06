@@ -23,6 +23,7 @@
     <string name="aspect_value">Format : %1$s</string>
     <string name="flag_skip_ads">Bloquer les annonces</string>
     <string name="flag_fullscreen">Plein écran à l\'ouverture d\'une vidéo</string>
+    <string name="flag_autoplay">Lire la vidéo suivante</string>
     <string name="flag_background">Continuer la lecture avec une autre app à l\'écran</string>
     <string name="flag_captions">Sous-titres</string>
     <string name="flag_nav_overlay">Navigation à l\'écran</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Passe les passages sponsorisés signalés par la communauté</string>
     <string name="summary_audio_while_moving">Masque la vidéo quand la voiture roule (utilise le GPS)</string>
     <string name="summary_fullscreen">Ouvre la vidéo en plein écran de la voiture</string>
+    <string name="summary_autoplay">Lance la vidéo suivante proposée par YouTube à la fin d\'une vidéo</string>
     <string name="summary_background">Continue la lecture avec Maps ou une autre app devant</string>
     <string name="summary_captions">Affiche les sous-titres quand la vidéo en a</string>
     <string name="summary_nav_overlay">Affiche la prochaine manœuvre de Waze ou Google Maps sur l\'écran de la voiture</string>

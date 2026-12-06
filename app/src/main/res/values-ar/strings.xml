@@ -23,6 +23,7 @@
     <string name="aspect_value">نسبة العرض: %1$s</string>
     <string name="flag_skip_ads">حظر الإعلانات</string>
     <string name="flag_fullscreen">ملء الشاشة عند فتح فيديو</string>
+    <string name="flag_autoplay">تشغيل الفيديو التالي</string>
     <string name="flag_background">مواصلة التشغيل مع تطبيق آخر على الشاشة</string>
     <string name="flag_captions">الترجمة</string>
     <string name="flag_nav_overlay">التنقل على الشاشة</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">يتخطى المقاطع الممولة التي حددها المجتمع</string>
     <string name="summary_audio_while_moving">يخفي الفيديو أثناء سير السيارة (يستخدم GPS)</string>
     <string name="summary_fullscreen">يفتح الفيديو بملء شاشة السيارة</string>
+    <string name="summary_autoplay">يشغّل الفيديو التالي الذي يقترحه YouTube عند انتهاء الفيديو</string>
     <string name="summary_background">يواصل التشغيل مع الخرائط أو تطبيق آخر في المقدمة</string>
     <string name="summary_captions">يعرض الترجمة عندما تتوفر في الفيديو</string>
     <string name="summary_nav_overlay">يعرض المنعطف التالي من Waze أو خرائط Google على شاشة السيارة</string>

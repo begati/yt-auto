@@ -23,6 +23,7 @@
     <string name="aspect_value">Rasio: %1$s</string>
     <string name="flag_skip_ads">Blokir iklan</string>
     <string name="flag_fullscreen">Layar penuh saat membuka video</string>
+    <string name="flag_autoplay">Putar video berikutnya</string>
     <string name="flag_background">Tetap putar saat ada aplikasi lain di layar</string>
     <string name="flag_captions">Teks</string>
     <string name="flag_nav_overlay">Navigasi di layar</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Melewati bagian sponsor yang ditandai komunitas</string>
     <string name="summary_audio_while_moving">Menyembunyikan video saat mobil bergerak (memakai GPS)</string>
     <string name="summary_fullscreen">Membuka video memenuhi layar mobil</string>
+    <string name="summary_autoplay">Memutar video berikutnya yang disarankan YouTube saat video selesai</string>
     <string name="summary_background">Tetap diputar saat Maps atau aplikasi lain di depan</string>
     <string name="summary_captions">Menampilkan teks jika video memilikinya</string>
     <string name="summary_nav_overlay">Menampilkan belokan berikutnya dari Waze atau Google Maps di layar mobil</string>

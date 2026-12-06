@@ -52,6 +52,7 @@ internal val FLAGS = listOf(
     Flag("sponsorBlock", R.string.flag_sponsor_block),
     Flag("audioWhileMoving", R.string.flag_audio_while_moving, default = false),
     Flag("fullscreen", R.string.flag_fullscreen),
+    Flag("autoplay", R.string.flag_autoplay), // YouTube's own switch is hidden in the car's fullscreen player
     Flag("background", R.string.flag_background),
     Flag("captions", R.string.flag_captions, default = false),
     Flag("navOverlay", R.string.flag_nav_overlay), // needs notification access, asked on the phone (see Prefs)
@@ -70,14 +71,14 @@ internal val CAR_SETTINGS = listOf(
 
 // Phone settings layout: group title -> setting keys, in order. Keys are those of CHOICES and FLAGS, unchanged.
 internal val PHONE_GROUPS = listOf(
-    R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen"),
+    R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen", "autoplay"),
     R.string.group_ads to listOf("skipAds", "sponsorBlock"),
     R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "resumeOnReconnect", "textZoom"),
 )
 // Phone settings row icon per setting key.
 internal val SETTING_ICONS = mapOf(
     "quality" to R.drawable.ic_high_quality, "speed" to R.drawable.ic_speed, "aspect" to R.drawable.ic_aspect_ratio,
-    "captions" to R.drawable.ic_closed_caption, "fullscreen" to R.drawable.ic_fullscreen, "skipAds" to R.drawable.ic_block,
+    "captions" to R.drawable.ic_closed_caption, "fullscreen" to R.drawable.ic_fullscreen, "autoplay" to R.drawable.ic_skip_next, "skipAds" to R.drawable.ic_block,
     "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
     "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home, "textZoom" to R.drawable.ic_format_size,
     "navOverlay" to R.drawable.ic_navigation, "resumeOnReconnect" to R.drawable.ic_history,
@@ -86,6 +87,7 @@ internal val SETTING_ICONS = mapOf(
 internal val SWITCH_SUMMARIES = mapOf(
     "skipAds" to R.string.summary_skip_ads, "sponsorBlock" to R.string.summary_sponsor_block,
     "audioWhileMoving" to R.string.summary_audio_while_moving, "fullscreen" to R.string.summary_fullscreen,
+    "autoplay" to R.string.summary_autoplay,
     "background" to R.string.summary_background, "captions" to R.string.summary_captions,
     "navOverlay" to R.string.summary_nav_overlay, "resumeOnReconnect" to R.string.summary_resume_on_reconnect,
 )

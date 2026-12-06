@@ -23,6 +23,7 @@
     <string name="aspect_value">Proporção: %1$s</string>
     <string name="flag_skip_ads">Bloquear anúncios</string>
     <string name="flag_fullscreen">Tela cheia ao abrir vídeo</string>
+    <string name="flag_autoplay">Reproduzir o próximo vídeo</string>
     <string name="flag_background">Tocar com outro app na tela</string>
     <string name="flag_captions">Legendas</string>
     <string name="flag_nav_overlay">Navegação na tela</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Pula trechos patrocinados marcados pela comunidade</string>
     <string name="summary_audio_while_moving">Esconde o vídeo enquanto o carro anda (usa o GPS)</string>
     <string name="summary_fullscreen">Abre o vídeo ocupando a tela do carro</string>
+    <string name="summary_autoplay">Toca o próximo vídeo sugerido pelo YouTube quando um vídeo termina</string>
     <string name="summary_background">Continua tocando com o Maps ou outro app na frente</string>
     <string name="summary_captions">Mostra legendas quando o vídeo tem</string>
     <string name="summary_nav_overlay">Mostra a próxima curva do Waze ou do Google Maps na tela do carro</string>

@@ -23,6 +23,7 @@
     <string name="aspect_value">Пропорции: %1$s</string>
     <string name="flag_skip_ads">Блокировать рекламу</string>
     <string name="flag_fullscreen">Полноэкранный режим при открытии видео</string>
+    <string name="flag_autoplay">Воспроизводить следующее видео</string>
     <string name="flag_background">Воспроизводить при другом приложении на экране</string>
     <string name="flag_captions">Субтитры</string>
     <string name="flag_nav_overlay">Навигация на экране</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Пропускает спонсорские фрагменты, отмеченные сообществом</string>
     <string name="summary_audio_while_moving">Скрывает видео, пока машина едет (по GPS)</string>
     <string name="summary_fullscreen">Открывает видео на весь экран машины</string>
+    <string name="summary_autoplay">Включает следующее видео, предложенное YouTube, когда видео заканчивается</string>
     <string name="summary_background">Продолжает играть, когда впереди Карты или другое приложение</string>
     <string name="summary_captions">Показывает субтитры, если они есть у видео</string>
     <string name="summary_nav_overlay">Показывает следующий поворот Waze или Google Maps на экране автомобиля</string>

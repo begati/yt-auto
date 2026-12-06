@@ -23,6 +23,7 @@
     <string name="aspect_value">Görüntü oranı: %1$s</string>
     <string name="flag_skip_ads">Reklamları engelle</string>
     <string name="flag_fullscreen">Videoyu tam ekran aç</string>
+    <string name="flag_autoplay">Sonraki videoyu oynat</string>
     <string name="flag_background">Ekranda başka uygulama varken oynatmaya devam et</string>
     <string name="flag_captions">Altyazılar</string>
     <string name="flag_nav_overlay">Ekranda navigasyon</string>
@@ -91,6 +92,7 @@
     <string name="summary_sponsor_block">Topluluğun işaretlediği sponsorlu bölümleri atlar</string>
     <string name="summary_audio_while_moving">Araç hareket ederken videoyu gizler (GPS kullanır)</string>
     <string name="summary_fullscreen">Videoyu araç ekranını dolduracak şekilde açar</string>
+    <string name="summary_autoplay">Video bitince YouTube\'un önerdiği sonraki videoyu oynatır</string>
     <string name="summary_background">Haritalar veya başka bir uygulama öndeyken oynatmaya devam eder</string>
     <string name="summary_captions">Videoda altyazı varsa gösterir</string>
     <string name="summary_nav_overlay">Waze veya Google Haritalar\'ın bir sonraki dönüşünü araç ekranında gösterir</string>
