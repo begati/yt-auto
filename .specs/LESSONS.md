@@ -252,6 +252,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ScreenRules.kt prefWithAutoplay / AUTO-02 (rules)
 - last seen: 2026-12-06T19:33:14Z
 
+### L-041 - A walk for a CSS override must catch the state only the override creates (the page's own rule already off), not the moment both agree.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: newtube-picks
+- evidence: C8 (webview)
+- last seen: 2026-12-06T20:29:35Z
+
+### L-042 - Before writing an edge case into a spec, confirm the emulator can reach that state; ads do not show on the emulator.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: newtube-picks
+- evidence: spec Edge Cases (ad) (webview)
+- last seen: 2026-12-06T20:29:35Z
+
+### L-043 - Probe a YouTube player API on the emulator before specifying behavior built on it; setPlaybackQualityRange pins the top, it does not cap adaptively.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: newtube-picks
+- evidence: P1 quality cap (webview)
+- last seen: 2026-12-06T20:29:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

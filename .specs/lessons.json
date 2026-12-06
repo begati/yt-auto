@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 41,
+  "next_id": 44,
   "lessons": [
     {
       "id": "L-001",
@@ -726,6 +726,60 @@
       ],
       "created": "2026-12-06T19:33:14Z",
       "last_seen": "2026-12-06T19:33:14Z"
+    },
+    {
+      "id": "L-041",
+      "key": "weak_test::a walk for a css override must catch the state only the override creates the page s own rule already off not the moment both agree",
+      "text": "A walk for a CSS override must catch the state only the override creates (the page's own rule already off), not the moment both agree.",
+      "signal": "weak_test",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "newtube-picks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C8 (webview)"
+      ],
+      "created": "2026-12-06T20:29:35Z",
+      "last_seen": "2026-12-06T20:29:35Z"
+    },
+    {
+      "id": "L-042",
+      "key": "ac_gap::before writing an edge case into a spec confirm the emulator can reach that state ads do not show on the emulator",
+      "text": "Before writing an edge case into a spec, confirm the emulator can reach that state; ads do not show on the emulator.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "newtube-picks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec Edge Cases (ad) (webview)"
+      ],
+      "created": "2026-12-06T20:29:35Z",
+      "last_seen": "2026-12-06T20:29:35Z"
+    },
+    {
+      "id": "L-043",
+      "key": "spec_precision_gap::probe a youtube player api on the emulator before specifying behavior built on it setplaybackqualityrange pins the top it does not cap adaptively",
+      "text": "Probe a YouTube player API on the emulator before specifying behavior built on it; setPlaybackQualityRange pins the top, it does not cap adaptively.",
+      "signal": "spec_precision_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "newtube-picks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "P1 quality cap (webview)"
+      ],
+      "created": "2026-12-06T20:29:35Z",
+      "last_seen": "2026-12-06T20:29:35Z"
     }
   ]
 }
