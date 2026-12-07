@@ -92,9 +92,8 @@ manager if asked).
 2. Leave the install methods (Oppo/Realme/OnePlus, Root, Shizuku) **off**.
 3. Tap **Install as king** (2) and confirm.
 
-On some phones (for example Pixel) this default install is not enough and the car shows only the player. In that
-case reinstall with KingInstaller's **Shizuku** method (or **Root** on a rooted phone); see
-[the troubleshooting below](#the-car-shows-open-yt-auto-from-the-cars-app-list).
+On some phones (for example Pixel or Xiaomi) this default install is not enough and the car shows only the player. In
+that case see [Troubleshooting](docs/troubleshooting.md).
 
 <br clear="right">
 
@@ -125,26 +124,10 @@ aspect and a **Gestures** row that explains them again.
 
 The steering wheel buttons (play/pause, next, previous) and the Android Auto media card also control the video.
 
-### The car shows "Open YT Auto from the car's app list"
+## Troubleshooting
 
-That screen is YT Auto's media player, not the video screen. Android Auto in the car hides the video screen of apps
-that it thinks did not come from the Play Store. KingInstaller records the Play Store as the installer; installing
-or updating YT Auto any other way (opening the APK directly, `adb install`, a file manager) erases that, and the car
-falls back to the player. That is the most common cause. Go through these steps in order:
-
-1. **Open YT Auto on the phone.** If it shows "Reinstall with KingInstaller" at the top, the installer was lost:
-   tap **Open KingInstaller** (or **Get KingInstaller**) and go to step 2. If you allowed its notifications, YT Auto also
-   posts this notice when the car connects.
-2. **Reinstall with KingInstaller** (section 3 above). Do the same for every update: never open the new APK
-   directly.
-3. **Still only the player?** Unlike section 3 above, now try the other install methods KingInstaller offers (**Shizuku**, or **Root** on
-   a rooted phone), then reconnect to the car.
-4. **Turn on Unknown sources in Android Auto** (needed where KingInstaller doesn't work, for example on GrapheneOS):
-   open Android Auto's settings on the phone (on GrapheneOS: **Settings** > **Apps** > **Android Auto**), tap
-   **Version** 10 times to unlock the developer settings, then **⋮** > **Developer settings** > **Unknown sources**
-   (it is further down the list; developer mode alone is not enough). Restart the phone and reconnect to the car.
-5. **Check the launcher:** in Android Auto's settings, open **Customize launcher** and make sure YT Auto is ticked,
-   then open YT Auto from the car's app list (the grid icon), not from the media card.
+YT Auto missing from the car, the car showing only the player, Shizuku, installing from a computer, Unknown
+sources and other problems: see **[Troubleshooting](docs/troubleshooting.md)**, with step-by-step screenshots.
 
 ## Building from source
 

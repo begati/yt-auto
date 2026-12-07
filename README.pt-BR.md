@@ -94,9 +94,8 @@ ou gerenciador de arquivos).
 2. Deixe os métodos de instalação (Oppo/Realme/OnePlus, Root, Shizuku) **desligados**.
 3. Toque em **Instalar como king** (2) e confirme.
 
-Em alguns celulares (por exemplo Pixel) essa instalação padrão não basta e o carro mostra só o player. Nesse caso,
-reinstale pelo método **Shizuku** do KingInstaller (ou **Root** em celular com root); veja
-[a solução de problemas abaixo](#o-carro-mostra-abra-o-yt-auto-pela-lista-de-apps-do-carro).
+Em alguns celulares (por exemplo Pixel ou Xiaomi) essa instalação padrão não basta e o carro mostra só o player.
+Nesse caso, veja a [Solução de problemas](docs/troubleshooting.pt-BR.md).
 
 <br clear="right">
 
@@ -128,26 +127,11 @@ Os primeiros vídeos mostram esses gestos num painel por alguns segundos. As con
 
 Os botões do volante (tocar/pausar, próximo, anterior) e o card de mídia do Android Auto também controlam o vídeo.
 
-### O carro mostra "Abra o YT Auto pela lista de apps do carro"
+## Solução de problemas
 
-Essa tela é o player de mídia do YT Auto, não a tela de vídeo. O Android Auto do carro esconde a tela de vídeo de
-apps que ele acha que não vieram da Play Store. O KingInstaller grava a Play Store como instalador; instalar ou
-atualizar o YT Auto de qualquer outro jeito (abrindo o APK direto, `adb install`, um gerenciador de arquivos) apaga
-isso, e o carro volta a mostrar só o player. Essa é a causa mais comum. Siga os passos na ordem:
-
-1. **Abra o YT Auto no celular.** Se aparecer "Reinstale pelo KingInstaller" no topo, o instalador se perdeu:
-   toque em **Abrir KingInstaller** (ou **Baixar KingInstaller**) e vá para o passo 2. Se você permitiu as notificações dele,
-   o YT Auto também mostra esse aviso quando o carro conecta.
-2. **Reinstale pelo KingInstaller** (seção 3 acima). Faça o mesmo em toda atualização: nunca abra o APK novo direto.
-3. **Ainda só o player?** Ao contrário da seção 3 acima, agora tente os outros métodos de instalação do KingInstaller (**Shizuku**, ou
-   **Root** em celular com root) e conecte de novo ao carro.
-4. **Ative Fontes desconhecidas no Android Auto** (necessário onde o KingInstaller não funciona, por exemplo no
-   GrapheneOS): abra as configurações do Android Auto no celular (no GrapheneOS: **Configurações** > **Apps** >
-   **Android Auto**), toque 10 vezes em **Versão** para liberar as configurações de desenvolvedor e depois em **⋮** >
-   **Configurações do desenvolvedor** > **Fontes desconhecidas** (fica mais para baixo na lista; só o modo
-   desenvolvedor não basta). Reinicie o celular e conecte de novo ao carro.
-5. **Confira o inicializador:** nas configurações do Android Auto, abra **Personalizar inicializador** e confira se
-   o YT Auto está marcado; no carro, abra o YT Auto pela lista de apps (ícone de grade), não pelo card de mídia.
+YT Auto que não aparece no carro, carro mostrando só o player, Shizuku, instalação pelo computador, Fontes
+desconhecidas e outros problemas: veja a **[Solução de problemas](docs/troubleshooting.pt-BR.md)**, com prints passo a
+passo.
 
 ## Compilando o código
 

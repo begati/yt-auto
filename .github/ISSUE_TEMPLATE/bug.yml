@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report! If YT Auto doesn't show up in the car at all, check the README first: [Installation](https://github.com/begati/yt-auto#installation). It must be installed (and updated) through KingInstaller.
+        Thanks for the report! If YT Auto doesn't show up in the car at all, check [Troubleshooting](https://github.com/begati/yt-auto/blob/master/docs/troubleshooting.md) first. It must be installed (and updated) through KingInstaller.
   - type: textarea
     id: what
     attributes:
