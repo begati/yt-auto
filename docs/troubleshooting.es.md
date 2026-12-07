@@ -9,7 +9,7 @@ Volver al [README](../README.es.md).
   - [Paso 1. Mira el aviso en la app del teléfono](#paso-1-mira-el-aviso-en-la-app-del-teléfono)
   - [Paso 2. Reinstala con KingInstaller (método por defecto)](#paso-2-reinstala-con-kinginstaller-método-por-defecto)
   - [Paso 3. Reinstala con el método Shizuku de KingInstaller](#paso-3-reinstala-con-el-método-shizuku-de-kinginstaller)
-  - [Paso 4. Instala desde una computadora (adb)](#paso-4-instala-desde-una-computadora-adb)
+  - [Paso 4. Teléfonos en los que KingInstaller no puede (Xiaomi/HyperOS y otros)](#paso-4-teléfonos-en-los-que-kinginstaller-no-puede-xiaomihyperos-y-otros)
   - [Paso 5. Activa Fuentes desconocidas en Android Auto](#paso-5-activa-fuentes-desconocidas-en-android-auto)
   - [Paso 6. Revisa el menú de aplicaciones del coche](#paso-6-revisa-el-menú-de-aplicaciones-del-coche)
 - [Otros problemas](#otros-problemas)
@@ -28,7 +28,7 @@ Síntomas:
 
 Android Auto solo muestra la app completa (la pantalla de video) de las apps que cree que vienen de Play Store. YT
 Auto no está en Play Store, así que hay que instalarlo de una forma que registre **Play Store como instalador**. Eso
-es lo que hace KingInstaller (o el método de la computadora, en el paso 4).
+es lo que hace KingInstaller.
 
 Abrir el `.apk` directamente, instalarlo desde un gestor de archivos o el navegador, o un `adb install` simple
 registran el instalador de paquetes del teléfono, y el coche vuelve a mostrar solo el reproductor. **Esto vale
@@ -58,18 +58,23 @@ como instalador:
    gestor de archivos, si lo pide).
 3. Abre KingInstaller, toca **Selecciona el APK a instalar** y elige el `.apk` de YT Auto.
 4. Deja los métodos (Oppo/Realme/OnePlus, Root, Shizuku) **desactivados**, toca **Instalar como king** y confirma.
-5. Mira la línea roja arriba en KingInstaller. **"Installed by: com.android.vending"** significa que funcionó.
+5. Mira la línea roja arriba en KingInstaller. Funcionó cuando muestra **"Installed by: com.android.vending"** y el
+   "Requested by" es un instalador de paquetes (no `com.android.shell`).
    **"Installed by: com.google.android.packageinstaller"** (o "puede NO ser compatible con AA") significa que este
    método no funciona en tu teléfono: ve al paso 3.
 
 En teléfonos **Oppo, realme y OnePlus**, prueba primero el método **Oppo/Realme/OnePlus** de KingInstaller (actívalo
-y luego Instalar como king). En un teléfono con **root**, el método **Root** es el más sencillo.
+y luego Instalar como king). En un teléfono con **root**, el método **Root** es el más sencillo (consulta el paso 4).
 
 ### Paso 3. Reinstala con el método Shizuku de KingInstaller
 
 [Shizuku](https://shizuku.rikka.app/) permite que KingInstaller instale apps con más permisos, sin root y sin
 computadora. Necesita una red Wi-Fi (cualquiera, no hace falta internet) para la **Depuración inalámbrica** de
 Android.
+
+En **Xiaomi, Redmi y POCO** (HyperOS, MIUI), este paso solo funciona con las dos opciones extra de Xiaomi del 3.2
+activadas (el autor de KingInstaller lo confirma en un POCO F6 con Android 16). Aun así, HyperOS puede impedir que
+Shizuku se inicie; en ese caso, ve al paso 4.
 
 Si activaste Shizuku en KingInstaller y apareció **"Shizuku no se está ejecutando"**, es porque la app Shizuku tiene
 que estar instalada e iniciada antes. Eso es lo que hace este paso.
@@ -100,7 +105,7 @@ En las Opciones para desarrolladores, activa la **Depuración por USB**.
 
 **Solo Xiaomi, Redmi y POCO:** activa también **Instalar vía USB** y **Depuración USB (ajustes de seguridad)**, si
 existen (pueden pedir iniciar sesión en una cuenta Mi y tener una SIM en el teléfono). Sin ellas, Android rechaza las
-instalaciones hechas por Shizuku o por una computadora. En Ajustes > Apps > Shizuku > Ahorro de batería, elige **Sin
+instalaciones hechas por Shizuku. En Ajustes > Apps > Shizuku > Ahorro de batería, elige **Sin
 restricciones**, para que HyperOS no cierre Shizuku en segundo plano.
 
 #### 3.3 Empareja e inicia Shizuku
@@ -135,38 +140,31 @@ Auto.
    KingInstaller: toca **Permitir siempre**.
 3. Toca **Selecciona el APK a instalar** y elige el `.apk` de YT Auto.
 4. Toca **Instalar como king** y confirma la instalación.
-5. Mira la línea roja arriba en KingInstaller: debe decir **"Installed by: com.android.vending"**. En YT Auto, el aviso
+5. Mira la línea roja arriba en KingInstaller: debe decir **"Installed by: com.android.vending"**, y el
+   "Requested by" no puede ser `com.android.shell`. En YT Auto, el aviso
    del paso 1 desapareció.
 
 Si **Instalar como king** no hace nada con Shizuku activado (ninguna pantalla de instalación, YT Auto no aparece o la
-línea no cambia), tu versión de Android no acepta este método: ve al paso 4.
+línea no cambia), este método no funciona en tu teléfono (el autor de KingInstaller lo reporta en Android 13 o más nuevo puro,
+con el instalador de paquetes de Google, y en Samsung): ve al paso 4.
 
 <br clear="right">
 
-### Paso 4. Instala desde una computadora (adb)
+### Paso 4. Teléfonos en los que KingInstaller no puede (Xiaomi/HyperOS y otros)
 
-Esto siempre registra Play Store como instalador, en cualquier teléfono. Necesitas una computadora (Windows, macOS o
-Linux) y un cable USB.
+En algunos teléfonos, ningún método de KingInstaller sin root registra lo que Android Auto comprueba. El autor de
+KingInstaller incluye Xiaomi, Redmi y POCO con HyperOS o MIUI entre los teléfonos en los que normalmente hace falta
+root. Las opciones:
 
-1. Descarga las [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) de Google y
-   descomprímelas.
-2. En el teléfono, activa las Opciones para desarrolladores y la **Depuración por USB** (paso 3.2; en Xiaomi, Redmi y
-   POCO también **Instalar vía USB**).
-3. Desinstala YT Auto del teléfono, conecta el teléfono a la computadora y acepta **"¿Permitir la depuración por
-   USB?"** en el teléfono.
-4. Abre una terminal en la carpeta `platform-tools` y ejecuta (usa el nombre del archivo que descargaste):
+- **Teléfono con root:** en KingInstaller, activa **Root** y toca Instalar como king. En ROMs HyperOS y MIUI que no
+  traen el instalador de paquetes de Google, el módulo root [AA-Installer](https://github.com/Forsigh/AA-Installer)
+  (Magisk, KernelSU o APatch) lo añade, y las instalaciones pasan a tener el registro que Android Auto comprueba. Con
+  LSPosed, el menú de KingInstaller también indica **XLauncher**, un módulo que desbloquea todas las apps en Android
+  Auto, sea cual sea el instalador.
+- **Sin root:** ve al paso 5 (Fuentes desconocidas en Android Auto). Es la opción que queda sin root.
 
-   ```bash
-   adb devices
-   adb install -r -i com.android.vending yt-auto-1.9-release.apk
-   ```
-
-   En PowerShell de Windows, escribe `.\adb` en lugar de `adb`. `adb devices` tiene que listar el teléfono como
-   `device` (`unauthorized` significa que no aceptaste el aviso en el teléfono).
-5. Aparece `Success`. La parte `-i com.android.vending` es la que registra Play Store; un `adb install` simple no lo
-   hace.
-
-En las actualizaciones, ejecuta la misma línea `adb install` con el APK nuevo (no hace falta desinstalar).
+No uses `adb install -i com.android.vending` desde una computadora: Play Store aparece en "Installed by", pero el shell
+(`com.android.shell`) aparece en "Requested by", y Android Auto 14 o más nuevo lo rechaza.
 
 ### Paso 5. Activa Fuentes desconocidas en Android Auto
 
@@ -204,7 +202,7 @@ se reproduce en la pantalla del coche.
 por otra persona (otro build o un fork). Desinstálalo e instala de nuevo.
 
 **YT Auto aparecía en el coche y desapareció después de una actualización.** La actualización se instaló fuera de
-KingInstaller. Reinstala con KingInstaller (paso 2) o con adb (paso 4). Cada actualización tiene que ir por el mismo
+KingInstaller. Reinstala con KingInstaller (paso 2 o 3). Cada actualización tiene que ir por el mismo
 camino.
 
 **No aparece la indicación de giro sobre el video.** Necesita acceso a las notificaciones: en los ajustes de la app del
