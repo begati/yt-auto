@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 45,
+  "next_id": 46,
   "lessons": [
     {
       "id": "L-001",
@@ -798,6 +798,24 @@
       ],
       "created": "2026-12-08T02:01:53Z",
       "last_seen": "2026-12-08T02:01:53Z"
+    },
+    {
+      "id": "L-045",
+      "key": "ac_gap::before matching a page control by its text list every element the selector reaches a parent row can carry the same text as its options",
+      "text": "Before matching a page control by its text, list every element the selector reaches; a parent row can carry the same text as its options.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "quality-pick"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PageScripts.kt:92-95 (webview)"
+      ],
+      "created": "2026-12-08T02:18:46Z",
+      "last_seen": "2026-12-08T02:18:46Z"
     }
   ]
 }

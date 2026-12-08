@@ -276,6 +276,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PageScripts.kt:96-97 (webview)
 - last seen: 2026-12-08T02:01:53Z
 
+### L-045 - Before matching a page control by its text, list every element the selector reaches; a parent row can carry the same text as its options.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: quality-pick
+- evidence: PageScripts.kt:92-95 (webview)
+- last seen: 2026-12-08T02:18:46Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
