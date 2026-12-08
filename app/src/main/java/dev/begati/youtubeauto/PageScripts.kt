@@ -39,9 +39,9 @@ private const val FEED_TOUCH = ".ytLockupMetadataViewModelMenuButton,.shortsLock
     "ytm-feed-filter-chip-bar-renderer .ytChipShapeChip{height:44px!important;min-height:44px!important;padding:0 18px!important}"
 private const val SIGN_IN_LINKS = "a[href*=\"accounts.google.com\"],ytm-button-renderer:has(>a[href*=\"accounts.google.com\"])"
 
-// Sets the saved quality on the current video; stamps the time so the resulting change event isn't saved as a pick.
+// Sets the saved quality on the current video.
 internal const val JS_APPLY_QUALITY =
-    "(p=>{if(p&&p.setPlaybackQualityRange){window.__ytaQAt=Date.now();const q=yta.quality();p.setPlaybackQualityRange(q,q)}})" +
+    "(p=>{if(p&&p.setPlaybackQualityRange){const q=yta.quality();p.setPlaybackQualityRange(q,q)}})" +
         "(document.getElementById('${PLAYER_ID}'))"
 
 // Sets the saved speed and turns captions on/off on the current video. load/unloadModule is used because
@@ -89,12 +89,16 @@ internal const val PAGE_JS =
         "const main=e=>e.target.closest&&!!e.target.closest('#${PLAYER_ID}');" +
         "document.addEventListener('play',e=>{if(!main(e))return;yta.playing(true);meta();setTimeout(meta,1500)},true);" +
         "document.addEventListener('pause',e=>main(e)&&yta.playing(false),true);" +
+        // A tap on a quality item of YouTube's menu (button[role=menuitem] with "1440p" and the like as its text).
+        "document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[role=menuitem]');" +
+        "if(m&&/\\d{3,4}p/.test(m.textContent))window.__ytaPickAt=Date.now()},true);" +
         "let qId='';document.addEventListener('play',()=>{const p=document.getElementById('${PLAYER_ID}');" +
         "const id=p&&p.getVideoData&&p.getVideoData().video_id;" +
         "if(!id||id===qId||!p.setPlaybackQualityRange)return;qId=id;" + JS_APPLY_QUALITY + ";" + JS_APPLY_PLAYBACK + ";" +
-        // Changes in the first 5 s are our own call or a video lacking that quality, not the user's pick.
+        // Only a change within 3 s of a tap on YouTube's quality menu is the user's pick: YouTube also switches on its
+        // own (steps 4K up, drops on a slow decoder, falls back on a video lacking the saved quality) (spec quality-pick).
         "if(!p.__yta){p.__yta=1;p.addEventListener('onPlaybackQualityChange'," +
-        "v=>{if(Date.now()-window.__ytaQAt>5000&&yta.quality()!=='auto')yta.saveQuality(v)});" +
+        "v=>{if(Date.now()-(window.__ytaPickAt||0)<3000&&yta.quality()!=='auto')yta.saveQuality(v)});" +
         // Same for speed; the id check also skips YouTube resetting the rate as the next video loads.
         "p.addEventListener('onPlaybackRateChange',r=>{if(Date.now()-window.__ytaRAt>2000&&" +
         "p.getVideoData().video_id===qId)yta.saveSpeed(String(r))})}},true);" +
