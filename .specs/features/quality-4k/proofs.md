@@ -1,9 +1,9 @@
 # quality-4k proofs
 
-**HEAD**: 76d9c83
+**HEAD**: cbbcbe7
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 6 pass, 0 fail
+**Result**: 7 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -12,6 +12,7 @@
 | C3 | `run unit / Q4K-03 a saved hd1440 or hd2160 reads back PASSED` | pass |
 | C4 | `walk - car emulator: car settings > Qualidade do vídeo > "2160p 4K (não recomendado)"; open video LXb3EKWsInQ;` | pass (Walked) |
 | C5 | `walk - car emulator: setting hd2160; open a video whose getAvailableQualityLevels() has no hd2160; DevTools: g` | pass (Walked) |
+| C6 | `walk - car emulator: setting hd2160; play dQw4w9WgXcQ and LXb3EKWsInQ 60 s each; every 10 s read getPlaybackQu` | pass (Walked) |
 | Build | `./gradlew assembleDebug` | pass |
 
 ## Output
@@ -33,5 +34,5 @@ SettingsTest > SET-10 captions default off and can be turned on PASSED
 SettingsTest > SET-02 flags default to on PASSED
 
 BUILD SUCCESSFUL in 2s
-24 actionable tasks: 1 executed, 23 up-to-date
+24 actionable tasks: 2 executed, 22 up-to-date
 ```
