@@ -270,6 +270,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: P1 quality cap (webview)
 - last seen: 2026-12-06T20:29:35Z
 
+### L-044 - When a setting adds values the page itself can write back (YouTube quality changes after 5 s are saved), add a check that the player's own changes leave the saved value intact.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: quality-4k
+- evidence: PageScripts.kt:96-97 (webview)
+- last seen: 2026-12-08T02:01:53Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

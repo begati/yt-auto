@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 44,
+  "next_id": 45,
   "lessons": [
     {
       "id": "L-001",
@@ -780,6 +780,24 @@
       ],
       "created": "2026-12-06T20:29:35Z",
       "last_seen": "2026-12-06T20:29:35Z"
+    },
+    {
+      "id": "L-044",
+      "key": "ac_gap::when a setting adds values the page itself can write back youtube quality changes after 5 s are saved add a check that the player s own changes leave the saved value intact",
+      "text": "When a setting adds values the page itself can write back (YouTube quality changes after 5 s are saved), add a check that the player's own changes leave the saved value intact.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "quality-4k"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PageScripts.kt:96-97 (webview)"
+      ],
+      "created": "2026-12-08T02:01:53Z",
+      "last_seen": "2026-12-08T02:01:53Z"
     }
   ]
 }
