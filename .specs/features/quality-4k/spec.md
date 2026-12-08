@@ -34,6 +34,7 @@ recommended.
 | Where they show | Car and phone settings, the same list | One list for both | y - user: "Carro e celular (Recomendado)" |
 | Labels | pt "1440p (não recomendado)" and "2160p 4K (não recomendado)"; en "1440p (not recommended)" and "2160p 4K (not recommended)"; translated in every app language | User asked for "(não recomendado)" in parentheses; `I18nTest` holds every language | n |
 | Video without 1440p or 2160p | The app keeps asking for the saved quality; YouTube plays the closest quality the video has | The same thing happens today with 1080p on a 720p video | n |
+| 4K reaches the screen a few seconds late | YouTube starts a 4K video at hd1440 and steps up to hd2160 (seen at 11-32 s on the emulator, 2026-12-07) | YouTube's own ramp; the setting stays hd2160 | n |
 | A user picking 1440p or 4K in YouTube's own quality menu | Saved as the setting, like the other qualities | `saveQuality` already keeps any option the setting lists | n |
 
 **Open questions:** none - the rows marked `n` are defaults for the user to correct at approval.
@@ -69,11 +70,11 @@ recommended.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| Q4K-01 | P1: Pick 1440p or 4K (AC 1) | Execute | Pending |
-| Q4K-02 | P1: Pick 1440p or 4K (AC 2) | Execute | Pending |
-| Q4K-03 | P1: Pick 1440p or 4K (AC 3) | Execute | Pending |
-| Q4K-04 | P1: Pick 1440p or 4K (AC 4) | Execute | Pending |
-| Q4K-05 | Edge case (lower quality) | Execute | Pending |
+| Q4K-01 | P1: Pick 1440p or 4K (AC 1) | Execute | Verified |
+| Q4K-02 | P1: Pick 1440p or 4K (AC 2) | Execute | Verified |
+| Q4K-03 | P1: Pick 1440p or 4K (AC 3) | Execute | Verified |
+| Q4K-04 | P1: Pick 1440p or 4K (AC 4) | Execute | Verified |
+| Q4K-05 | Edge case (lower quality) | Execute | Verified |
 
 **Coverage:** 5 total, 5 mapped to checks, 0 unmapped
 
@@ -107,7 +108,7 @@ Proof: run unit | Q4K-02 the 1440p and 4K labels say not recommended in every la
 Proof: run unit | Q4K-03 a saved hd1440 or hd2160 reads back PASSED
 
 **C4** - With 2160p 4K picked in the car settings, a 4K video plays at 3840x2160 (Q4K-04, AC 4)
-Proof: walk - car emulator: car settings > Qualidade do vídeo > "2160p 4K (não recomendado)"; open video LXb3EKWsInQ; DevTools: `video.videoWidth`x`videoHeight` = 3840x2160 and `getPlaybackQuality()` = hd2160
+Proof: walk - car emulator: car settings > Qualidade do vídeo > "2160p 4K (não recomendado)"; open video LXb3EKWsInQ; DevTools, within 35 s of the page load (YouTube starts at hd1440 and steps up): `video.videoWidth`x`videoHeight` = 3840x2160 and `getPlaybackQuality()` = hd2160
 
 **C5** - With 2160p 4K saved, a video without 2160p plays at a lower quality it has (Q4K-05, edge case)
 Proof: walk - car emulator: setting hd2160; open a video whose `getAvailableQualityLevels()` has no hd2160; DevTools: `getPlayerState()` = 1 and `videoHeight` > 0, at a level that video lists
