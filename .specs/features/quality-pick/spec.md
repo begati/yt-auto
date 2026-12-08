@@ -91,3 +91,4 @@ Proof: walk - car emulator: same video; DevTools clicks the player settings butt
 ## Handoff
 
 **Walked:** 2026-12-07, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build with the fix (`./gradlew installDebug`), signed in, video `LXb3EKWsInQ` playing in the car page. Before the fix, the repro in the Problem Statement turned `quality=hd2160` into `hd720`. With the fix: setting read `hd720` (left over from the repro); DevTools clicked the player settings button, "Qualidade", then the `2160p` menu item: `settings.xml` read `quality=hd2160` 4 s later. C1: 3 s after that, `setPlaybackQualityRange('hd720','hd720')` by script: 6 s later the player was at hd720 and the setting still `hd2160`. C2: menu, "Qualidade", `1440p`: the player at hd1440 and the setting `hd1440` 3 s later.
+**Dispatched:** Verifier at HEAD 1031434 (diff 447c268..1031434); no screens sub-agent (no capture)
