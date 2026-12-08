@@ -2,6 +2,8 @@
 <resources>
     <string name="quality_title">Качество видео</string>
     <string name="quality_auto">Авто</string>
+    <string name="quality_1440">1440p (не рекомендуется)</string>
+    <string name="quality_2160">2160p 4K (не рекомендуется)</string>
     <string name="speed_title">Скорость</string>
     <string name="speed_normal">Обычная</string>
     <string name="speed_075">0,75x</string>

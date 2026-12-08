@@ -2,6 +2,8 @@
 <resources>
     <string name="quality_title">جودة الفيديو</string>
     <string name="quality_auto">تلقائي</string>
+    <string name="quality_1440">1440p (غير موصى به)</string>
+    <string name="quality_2160">2160p 4K (غير موصى به)</string>
     <string name="speed_title">السرعة</string>
     <string name="speed_normal">عادية</string>
     <string name="speed_075">0.75x</string>

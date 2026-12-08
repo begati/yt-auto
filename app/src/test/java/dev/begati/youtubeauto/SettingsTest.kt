@@ -91,8 +91,8 @@ class SettingsTest {
     }
 
     @Test
-    fun `SET-07 quality options are exactly the six labels in order`() {
-        assertEquals(listOf(R.string.quality_auto, R.string.quality_240, R.string.quality_360, R.string.quality_480, R.string.quality_720, R.string.quality_1080), QUALITY.options.values.toList())
+    fun `SET-07 quality options are exactly the eight labels in order`() {
+        assertEquals(listOf(R.string.quality_auto, R.string.quality_240, R.string.quality_360, R.string.quality_480, R.string.quality_720, R.string.quality_1080, R.string.quality_1440, R.string.quality_2160), QUALITY.options.values.toList())
     }
 
     @Test

@@ -5,9 +5,11 @@ import android.content.SharedPreferences
 
 // Player quality names (YouTube's) -> label string ids. "medium" (360p) is the bandwidth-saving default.
 internal val QUALITIES = linkedMapOf(
-    // Six options: car hosts truncate lists while driving, and 144p isn't worth a slot.
+    // 144p isn't worth a slot. 1440p and 4K come last, labelled not recommended (spec quality-4k): while driving the
+    // car host may cut the list after six, and losing those two there costs nothing.
     "auto" to R.string.quality_auto, "small" to R.string.quality_240, "medium" to R.string.quality_360,
     "large" to R.string.quality_480, "hd720" to R.string.quality_720, "hd1080" to R.string.quality_1080,
+    "hd1440" to R.string.quality_1440, "hd2160" to R.string.quality_2160,
 )
 
 // Settings, shared by the car's SettingsScreen and the phone's menu. Stored values are the option keys;

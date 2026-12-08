@@ -106,7 +106,7 @@ class UiPolishTest {
         // Values of release 1.3: keys, defaults and stored value formats.
         assertEquals(
             mapOf(
-                "quality" to ("medium" to listOf("auto", "small", "medium", "large", "hd720", "hd1080")),
+                "quality" to ("medium" to listOf("auto", "small", "medium", "large", "hd720", "hd1080", "hd1440", "hd2160")), // 1440p and 4K appended (spec quality-4k)
                 "speed" to ("1" to listOf("0.75", "1", "1.25", "1.5", "1.75", "2")),
                 "aspect" to ("cover" to listOf("contain", "cover", "fill")),
                 "home" to ("https://m.youtube.com" to listOf(

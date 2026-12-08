@@ -2,6 +2,8 @@
 <resources>
     <string name="quality_title">Calidad del video</string>
     <string name="quality_auto">Automática</string>
+    <string name="quality_1440">1440p (no recomendado)</string>
+    <string name="quality_2160">2160p 4K (no recomendado)</string>
     <string name="speed_title">Velocidad</string>
     <string name="speed_normal">Normal</string>
     <string name="speed_075">0,75x</string>

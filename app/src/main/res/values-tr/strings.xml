@@ -2,6 +2,8 @@
 <resources>
     <string name="quality_title">Video kalitesi</string>
     <string name="quality_auto">Otomatik</string>
+    <string name="quality_1440">1440p (önerilmez)</string>
+    <string name="quality_2160">2160p 4K (önerilmez)</string>
     <string name="speed_title">Hız</string>
     <string name="speed_normal">Normal</string>
     <string name="speed_075">0,75x</string>
