@@ -5,6 +5,7 @@
 #   scripts/car-emulator.sh            # boot + server + DHU (DHU commands read from $FIFO)
 #   scripts/car-emulator.sh --install  # same, then build and install the debug APK first
 #   DHU_CONFIG=m4-stretch scripts/car-emulator.sh  # DHU with scripts/dhu/m4-stretch.ini (other screens)
+#   DHU_CONFIG=rotary scripts/car-emulator.sh      # no touch, rotary controller (dpad commands, docs/emulator.md)
 #
 # Drive the DHU from another shell: echo "tap 44 440" > $FIFO ; echo "screenshot /tmp/car.png" > $FIFO
 set -euo pipefail

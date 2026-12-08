@@ -17,6 +17,28 @@ echo "tap 44 440" > /tmp/dhu.fifo                 # app grid / dashboard toggle 
 echo "screenshot /tmp/car.png" > /tmp/dhu.fifo
 ```
 
+A screenshot lands a moment after the command; wait for the file instead of sleeping:
+
+```bash
+rm -f /tmp/car.png; echo "screenshot /tmp/car.png" > /tmp/dhu.fifo
+until [ -s /tmp/car.png ]; do sleep 0.2; done   # never returns while the DHU is not connected
+```
+
+### Cars without a touchscreen (rotary controller)
+
+`DHU_CONFIG=rotary scripts/car-emulator.sh` opens the DHU with touch off and a rotary controller, like a BMW iDrive.
+Drive it with `dpad` commands:
+
+```bash
+echo "dpad up" > /tmp/dhu.fifo            # from the Android Auto bar into the app's buttons
+echo "dpad rotate right" > /tmp/dhu.fifo  # next button (rotate left: previous)
+echo "dpad click" > /tmp/dhu.fifo         # press the focused button ("dpad center" is not a command)
+echo "dpad back" > /tmp/dhu.fifo
+```
+
+`dpad left|right|up|down` move the focus, and in a map's pan mode they arrive as `onScroll` of 75 px. `tap` does
+nothing in this mode. The DHU's `help` lists every command.
+
 ## Why an emulator works when a tablet does not
 
 Android Auto (`com.google.android.projection.gearhead`) needs the privileged permission
@@ -160,5 +182,8 @@ YT Auto is in the car's app grid.
   The script starts it again, because adb cannot (the service is not exported).
 - **Reinstalling:** after reinstalling the YT Auto APK while the DHU is connected, Android Auto can keep stale
   resources (wrong icons). Reconnect the DHU by running the script again.
+- **DHU never connects:** the DHU's log is buffered when it goes to a file, so a missing "connected" line proves
+  nothing; a `screenshot` that never lands does. If a restarted DHU stays black, stop and start the head unit server
+  from Android Auto's **⋮** menu (step 6), then run the script again.
 - **Real car:** a plain `adb install` is fine for the DHU, but a real car hides the app. Install through KingInstaller
   for car tests (see the README).
