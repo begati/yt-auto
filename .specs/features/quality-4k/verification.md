@@ -13,6 +13,7 @@
 | C3 | `Quality4kTest` `Q4K-03 a saved hd1440 or hd2160 reads back` | yes - goes through `setChoice`/`choice`, which drop any key not in `QUALITIES`, so it fails if either key is missing |
 | C4 | walk - `PageScripts.kt:43` `JS_APPLY_QUALITY` (`setPlaybackQualityRange(q,q)` with `yta.quality()` = `choice(QUALITY)`, `YoutubeScreen.kt:499`); car list from `CHOICES` in `CarScreens.kt:27` | yes - walk log records 3840x2160 at hd2160 on `_ViYFwnX2vM` and on `LXb3EKWsInQ` after YouTube's ramp; the emulator's `shared_prefs/settings.xml` still holds `quality=hd2160` |
 | C5 | walk - `PageScripts.kt:43` (`setPlaybackQualityRange` with a level the video lacks; YouTube picks one it has) | yes - walk log: `jNQXAC9IVRw` (small, tiny) played at small, 320x240, state 1 |
+| C6 | walk (no automated test); `PageScripts.kt:96-97` listener | added by the fix of the finding: the walk samples the saved setting while YouTube drops to hd1440 on its own |
 
 ## Findings
 
