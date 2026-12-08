@@ -112,3 +112,5 @@ Proof: walk - car emulator: car settings > Qualidade do vídeo > "2160p 4K (não
 
 **C5** - With 2160p 4K saved, a video without 2160p plays at a lower quality it has (Q4K-05, edge case)
 Proof: walk - car emulator: setting hd2160; open a video whose `getAvailableQualityLevels()` has no hd2160; DevTools: `getPlayerState()` = 1 and `videoHeight` > 0, at a level that video lists
+
+**Walked:** 2026-12-07, orchestrator, AVD `youtube_auto_test` + DHU 800x480 (touch), debug build at the feature commit (`scripts/car-emulator.sh --install`), signed in. Car settings > Qualidade do vídeo lists Automática, 240p, 360p, 480p, 720p, 1080p, "1440p (não recomendado)", "2160p 4K (não recomendado)" (`walk/car-quality-list.png`). Tapped "2160p 4K (não recomendado)": the settings row reads it (`walk/car-quality-4k-picked.png`) and `shared_prefs/settings.xml` holds `quality=hd2160`. C4: `_ViYFwnX2vM` (4K) went on at hd2160, 3840x2160, state 1. On `LXb3EKWsInQ` the player started at hd1440 (1440 px at 3 s and 7 s), switched to hd2160 at 11 s, and decoded 2160 px from 32 s; the setting stayed hd2160. C5: `jNQXAC9IVRw` lists only small and tiny; it played at small, 320x240.
