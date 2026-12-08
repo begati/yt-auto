@@ -89,9 +89,10 @@ internal const val PAGE_JS =
         "const main=e=>e.target.closest&&!!e.target.closest('#${PLAYER_ID}');" +
         "document.addEventListener('play',e=>{if(!main(e))return;yta.playing(true);meta();setTimeout(meta,1500)},true);" +
         "document.addEventListener('pause',e=>main(e)&&yta.playing(false),true);" +
-        // A tap on a quality item of YouTube's menu (button[role=menuitem] with "1440p" and the like as its text).
+        // A tap on a quality item of YouTube's menu (button[role=menuitem] whose text starts with "1440p" and the like;
+        // the row that opens the list reads "Qualidade1440p" and is not a pick).
         "document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[role=menuitem]');" +
-        "if(m&&/\\d{3,4}p/.test(m.textContent))window.__ytaPickAt=Date.now()},true);" +
+        "if(m&&/^\\s*\\d{3,4}p/.test(m.textContent))window.__ytaPickAt=Date.now()},true);" +
         "let qId='';document.addEventListener('play',()=>{const p=document.getElementById('${PLAYER_ID}');" +
         "const id=p&&p.getVideoData&&p.getVideoData().video_id;" +
         "if(!id||id===qId||!p.setPlaybackQualityRange)return;qId=id;" + JS_APPLY_QUALITY + ";" + JS_APPLY_PLAYBACK + ";" +

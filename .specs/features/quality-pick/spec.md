@@ -47,6 +47,7 @@ hit.
 
 1. IF YouTube's playing quality changes with no tap on a quality item of YouTube's quality menu in the 3 s before THEN the app SHALL keep the saved quality setting
 2. WHEN the user taps a quality item in YouTube's quality menu and the playing quality changes within 3 s THEN the app SHALL save that quality as the setting
+3. IF the user opens YouTube's quality list (the "Qualidade" row) and leaves it without picking, and the playing quality changes within 3 s THEN the app SHALL keep the saved quality setting (Verifier finding)
 
 **Independent Test**: With 4K saved, change the quality by script: the setting stays 4K. Pick 1440p in YouTube's menu: the setting becomes 1440p.
 
@@ -58,8 +59,9 @@ hit.
 | -------------- | ----- | ----- | ------ |
 | QPICK-01 | P1 (AC 1) | Execute | Verified |
 | QPICK-02 | P1 (AC 2) | Execute | Verified |
+| QPICK-03 | P1 (AC 3) | Execute | Verified |
 
-**Coverage:** 2 total, 2 mapped to checks, 0 unmapped
+**Coverage:** 3 total, 3 mapped to checks, 0 unmapped
 
 ---
 
@@ -86,9 +88,12 @@ Proof: walk - car emulator: `quality=hd2160` saved, a video playing; DevTools `s
 **C2** - A pick in YouTube's quality menu is saved (QPICK-02, AC 2)
 Proof: walk - car emulator: same video; DevTools clicks the player settings button, "Qualidade", then the `1440p` menu item; 3 s later `settings.xml` reads `quality=hd1440`
 
+**C3** - Opening the quality list and leaving it is not a pick (QPICK-03, AC 3, Verifier finding)
+Proof: walk - car emulator: `quality=hd2160` saved; DevTools clicks the player settings button and the "Qualidade" row (a `[role=menuitem]` reading "Qualidade1440p"), goes back, and within 1 s calls `setPlaybackQualityRange('hd480','hd480')`; 6 s later the player is below hd2160 and `settings.xml` still reads `quality=hd2160`
+
 ---
 
 ## Handoff
 
-**Walked:** 2026-12-07, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build with the fix (`./gradlew installDebug`), signed in, video `LXb3EKWsInQ` playing in the car page. Before the fix, the repro in the Problem Statement turned `quality=hd2160` into `hd720`. With the fix: setting read `hd720` (left over from the repro); DevTools clicked the player settings button, "Qualidade", then the `2160p` menu item: `settings.xml` read `quality=hd2160` 4 s later. C1: 3 s after that, `setPlaybackQualityRange('hd720','hd720')` by script: 6 s later the player was at hd720 and the setting still `hd2160`. C2: menu, "Qualidade", `1440p`: the player at hd1440 and the setting `hd1440` 3 s later.
-**Dispatched:** Verifier at HEAD 1031434 (diff 447c268..1031434); no screens sub-agent (no capture)
+**Walked:** 2026-12-07, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build with the fix (`./gradlew installDebug`), signed in, video `LXb3EKWsInQ` playing in the car page. Before the fix, the repro in the Problem Statement turned `quality=hd2160` into `hd720`. With the fix: setting read `hd720` (left over from the repro); DevTools clicked the player settings button, "Qualidade", then the `2160p` menu item: `settings.xml` read `quality=hd2160` 4 s later. C1: 3 s after that, `setPlaybackQualityRange('hd720','hd720')` by script: 6 s later the player was at hd720 and the setting still `hd2160`. C2: menu, "Qualidade", `1440p`: the player at hd1440 and the setting `hd1440` 3 s later. Rewalked after the Verifier's fix (regex anchored to the item's start), same video: menu `2160p` saved `hd2160`; C1 script hd720: player hd720, setting `hd2160`; C3: settings button, "Qualidade" row (text "Qualidade1440p", role menuitem), back, script hd480 within 1 s: player at medium, setting `hd2160`; C2: the list read 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p, Automática; `1440p` saved `hd1440`.
+**Dispatched:** Verifier at HEAD 68e7841 (diff 447c268..68e7841), returned FAIL with 1 finding, closed by the anchored regex and C3; no screens sub-agent (no capture)
