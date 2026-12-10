@@ -162,5 +162,5 @@ Proof: walk - passada e arraste lento 250 ms depois: `scrollY` para e segue o de
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD a21be84 (diff c8de5d0..a21be84); no screens sub-agent (no capture)
 **Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of the commit's code (cursor work stripped), with a log of rowSnap's answer for C12. Reach: Início with the feed grown by `scrollTo` bottom 4x over CDP; drags with `adb shell input -d 5 swipe` (45 ms for a fling), taps on the fifo, positions over CDP. Synthetic swipes make the host send `onFling` about half the time; runs without it do not snap, as the spec says. C12: from 2000/3000/900/2500/1500/2200, up and down: every run that flung (8 of 8) stopped with a row's top at 62 px (14 px under the chips), e.g. from 3000 down the free fling of -777 px became -941 to land at 1741; down from 2000 a strong fling ended at the top. Before the 2-frame wait, the down runs stopped 113-117 px off (rows at 175, 168). C13: on `/results?search_query=musica` swipes stop at 2072, 3018, no alignment. C14: a slow drag 300 ms after the fling stops it and the page follows the finger (2594 then down to 2450); a tap during the run to the row stops it and the URL stays `/` (2249, 2366, 2606), 3 of 3; with no fling the tap opens the video as before.
