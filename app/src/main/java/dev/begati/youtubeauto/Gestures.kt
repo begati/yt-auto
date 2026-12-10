@@ -75,18 +75,24 @@ internal fun recentDy(recent: Float, distanceY: Float) = recent / 2 + distanceY
 // How far the fling goes on YouTube's home (surface px, positive down the page) so it stops with a whole row where the
 // first row sits at the top of the page; null to fling freely (another page, rows unreadable, or no row that way).
 // [json] is JS_ROWS' answer, [freePx] where the free fling would stop. The stop is the row nearest [freePx] among those
-// past the current position, so a weak fling still shows the next row; never past the page's ends.
+// past the current position, so a weak fling still shows the next row; never past the page's ends, never backwards.
+// Rows with no height are skipped: the ad cells the app hides (FEED_ADS) read as top 0.
 internal fun rowSnap(json: String?, freePx: Int, density: Float): Int? {
     if (freePx == 0) return null
     val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
     if (o.optString("p") != "/") return null
     val r = o.optJSONArray("r") ?: return null
-    val tops = List(r.length()) { r.optDouble(it) }.filter { !it.isNaN() }.distinct().sorted()
+    val tops = List(r.length()) { r.optJSONArray(it) }
+        .filter { it != null && it.optDouble(1, 0.0) > 0 }.map { it!!.optDouble(0) }.filter { !it.isNaN() }.distinct().sorted()
     if (tops.isEmpty()) return null
     val y = o.optDouble("y", Double.NaN).takeIf { !it.isNaN() } ?: return null
     val max = o.optDouble("m", 0.0).coerceAtLeast(0.0)
     val end = y + freePx / density
     val stops = tops.map { it - tops[0] }.filter { if (freePx > 0) it > y + 1 else it < y - 1 }
     val stop = stops.minByOrNull { kotlin.math.abs(it - end) }?.coerceIn(0.0, max) ?: return null
-    return kotlin.math.round((stop - y) * density).toInt().takeIf { it != 0 }
+    return kotlin.math.round((stop - y) * density).toInt().takeIf { it != 0 && (it > 0) == (freePx > 0) }
 }
+
+// YouTube's home, where a fling stops at a row (rowSnap); elsewhere the fling starts at once, without reading rows.
+internal fun isHomeUrl(url: String) =
+    runCatching { java.net.URI(url).path.let { it.isNullOrEmpty() || it == "/" } }.getOrDefault(false)

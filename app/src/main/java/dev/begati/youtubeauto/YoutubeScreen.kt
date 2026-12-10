@@ -777,7 +777,14 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
         val wv = webView ?: return
         if (vy == 0) return
-        // No bound here: the WebView stops at the page's ends. Read where the free fling would stop and how long it takes.
+        // No bound here: the WebView stops at the page's ends. Off the home the fling starts at once (pageUrl follows
+        // YouTube's own navigation, see doUpdateVisitedHistory).
+        if (!isHomeUrl(pageUrl)) {
+            fling.fling(0, 0, 0, vy, 0, 0, -1_000_000, 1_000_000)
+            wv.postOnAnimation(flingStep)
+            return
+        }
+        // Where the free fling would stop and how long it takes.
         flingProbe.fling(0, 0, 0, vy, 0, 0, -1_000_000, 1_000_000)
         val freePx = flingProbe.finalY
         val ms = flingProbe.duration.coerceAtLeast(250)

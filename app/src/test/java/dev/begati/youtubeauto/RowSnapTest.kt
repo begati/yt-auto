@@ -6,8 +6,9 @@ import org.junit.Test
 
 /** Fling on the home stopping at a row (spec row-snap). Rows as measured on the DHU: 62, 412, 761, 1111, Shorts 1460, 1806. */
 class RowSnapTest {
-    private fun home(y: Int, max: Int = 5400, path: String = "/") =
-        """{"p":"$path","y":$y,"m":$max,"r":[62,62,412,412,761,761,1111,1111,1460,1806,1806]}"""
+    private val rows = listOf(62, 62, 412, 412, 761, 761, 1111, 1111, 1460, 1806, 1806)
+    private fun home(y: Int, max: Int = 5400, path: String = "/", extra: String = "") =
+        """{"p":"$path","y":$y,"m":$max,"r":[${rows.joinToString(",") { "[$it,350]" }}$extra]}"""
 
     @Test
     fun `SNAP-01 a fling down the page stops with a row where the first row sits at the top`() {
@@ -44,6 +45,31 @@ class RowSnapTest {
     fun `SNAP-04 a strong fling stops at the row nearest where it would stop`() {
         // From 0 a fling to 1500 passes three rows; the nearest stop is the Shorts shelf at 1398.
         assertEquals(1398, rowSnap(home(0), freePx = 1500, density = 1f))
+        // To 1300 the nearest is still 1398, past where the fling would end, not 1049 before it.
+        assertEquals(1398, rowSnap(home(0), freePx = 1300, density = 1f))
+    }
+
+    @Test
+    fun `SNAP-01 a hidden ad cell is not a row`() {
+        // FEED_ADS hides ad cells with display:none: they read as top = scrollY, height 0.
+        assertEquals(699, rowSnap(home(0, extra = ",[0,0]"), freePx = 760, density = 1f))
+        assertEquals(-350, rowSnap(home(1049, extra = ",[1049,0]"), freePx = -40, density = 1f))
+    }
+
+    @Test
+    fun `edge a fling down never moves the page up`() {
+        // The page's end (1490) is above where it is (1500): no row ahead fits, so the fling is free.
+        assertNull(rowSnap(home(1500, max = 1490), freePx = 300, density = 1f))
+    }
+
+    @Test
+    fun `SNAP-05 only the home reads rows`() {
+        assertEquals(true, isHomeUrl("https://m.youtube.com/"))
+        assertEquals(true, isHomeUrl("https://m.youtube.com"))
+        assertEquals(true, isHomeUrl("https://m.youtube.com/?app=m"))
+        assertEquals(false, isHomeUrl("https://m.youtube.com/results?search_query=musica"))
+        assertEquals(false, isHomeUrl("https://m.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertEquals(false, isHomeUrl("https://m.youtube.com/feed/subscriptions"))
     }
 
     @Test
@@ -57,7 +83,7 @@ class RowSnapTest {
         assertNull(rowSnap(null, freePx = 760, density = 1f))
         assertNull(rowSnap("null", freePx = 760, density = 1f))
         assertNull(rowSnap("""{"p":"/","y":0,"m":5400,"r":[]}""", freePx = 760, density = 1f))
-        assertNull(rowSnap("""{"p":"/","m":5400,"r":[62,412]}""", freePx = 760, density = 1f))
+        assertNull(rowSnap("""{"p":"/","m":5400,"r":[[62,350],[412,350]]}""", freePx = 760, density = 1f))
     }
 
     @Test

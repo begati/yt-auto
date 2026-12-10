@@ -32,6 +32,8 @@ fixa de 48 px no topo), então uma linha cortada esconde título e miniatura.
 | O que é uma "linha" | Topo de cada item da grade (`ytm-rich-item-renderer`) e de cada seção (`ytm-rich-section-renderer`, ex. a faixa de Shorts) | São os blocos que a home empilha | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 | Página que ainda carrega mais itens no fim | Para na última linha que existe; se a página termina antes, para no fim | A página não pode rolar além do fim | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 | Como chega à linha | Ao soltar, o app espera 2 frames (a página aplica os últimos `scrollBy` do arraste com atraso: no emulador o `scrollY` lido na hora estava 233 px atrás e a linha parava fora), lê as linhas pelo JS (`JS_ROWS`) e então rola até a linha com `OverScroller.startScroll` e desaceleração, na duração que a inércia livre teria (mínimo 250 ms); a regra fica em `rowSnap`, testável | A posição exata da página só existe no JS; esperar a resposta (1-2 frames) evita corrigir a rota no meio | y - decisão técnica |
+| Linhas que não aparecem | Item sem altura (anúncio que o app esconde com `display:none`) é ignorado; a altura vem no `JS_ROWS` e a regra fica em `rowSnap` | Achado do Verifier: o anúncio escondido lia topo = `scrollY` e virava uma parada falsa | y - achado do Verifier |
+| Fora da home | A inércia começa na hora, sem esperar as linhas (`isHomeUrl(pageUrl)`) | Achado do Verifier: a espera de 2 frames atrasava a inércia em toda página | y - achado do Verifier |
 | Leitura das linhas falha (página mudou de layout) | Inércia normal, sem alinhar | Melhor rolar como hoje que travar | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
@@ -148,6 +150,15 @@ Proof: run unit | edge a weak fling from a row never stays put PASSED
 **C11** - Sem linha adiante, a inércia é livre (SNAP-07, AC 7)
 Proof: run unit | edge no row further down frees the fling PASSED
 
+**C15** - Célula de anúncio escondida (`display:none`, altura 0) não conta como linha (SNAP-01, AC 1)
+Proof: run unit | SNAP-01 a hidden ad cell is not a row PASSED
+
+**C16** - Passada para baixo nunca move a página para cima (edge case)
+Proof: run unit | edge a fling down never moves the page up PASSED
+
+**C17** - Só a URL da home lê as linhas; fora dela a inércia começa na hora (SNAP-05, AC 5)
+Proof: run unit | SNAP-05 only the home reads rows PASSED
+
 **C12** - No DHU, passadas na home param com o topo de uma linha 14 px abaixo dos chips (SNAP-01, SNAP-02)
 Proof: walk - CDP depois de cada passada: algum `ytm-rich-item-renderer`/`ytm-rich-section-renderer` com `getBoundingClientRect().top` = 62
 
@@ -163,4 +174,4 @@ Proof: walk - passada e arraste lento 250 ms depois: `scrollY` para e segue o de
 
 **Settled mid-build:** none
 **Dispatched:** Verifier at HEAD a21be84 (diff c8de5d0..a21be84); no screens sub-agent (no capture)
-**Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of the commit's code (cursor work stripped), with a log of rowSnap's answer for C12. Reach: Início with the feed grown by `scrollTo` bottom 4x over CDP; drags with `adb shell input -d 5 swipe` (45 ms for a fling), taps on the fifo, positions over CDP. Synthetic swipes make the host send `onFling` about half the time; runs without it do not snap, as the spec says. C12: from 2000/3000/900/2500/1500/2200, up and down: every run that flung (8 of 8) stopped with a row's top at 62 px (14 px under the chips), e.g. from 3000 down the free fling of -777 px became -941 to land at 1741; down from 2000 a strong fling ended at the top. Before the 2-frame wait, the down runs stopped 113-117 px off (rows at 175, 168). C13: on `/results?search_query=musica` swipes stop at 2072, 3018, no alignment. C14: a slow drag 300 ms after the fling stops it and the page follows the finger (2594 then down to 2450); a tap during the run to the row stops it and the URL stays `/` (2249, 2366, 2606), 3 of 3; with no fling the tap opens the video as before.
+**Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of the commit's code (cursor work stripped), with a log of rowSnap's answer for C12. Reach: Início with the feed grown by `scrollTo` bottom 4x over CDP; drags with `adb shell input -d 5 swipe` (45 ms for a fling), taps on the fifo, positions over CDP. Synthetic swipes make the host send `onFling` about half the time; runs without it do not snap, as the spec says. C12: from 2000/3000/900/2500/1500/2200, up and down: every run that flung (8 of 8) stopped with a row's top at 62 px (14 px under the chips), e.g. from 3000 down the free fling of -777 px became -941 to land at 1741; down from 2000 a strong fling ended at the top. Before the 2-frame wait, the down runs stopped 113-117 px off (rows at 175, 168). C13: on `/results?search_query=musica` swipes stop at 2072, 3018, no alignment. C14: a slow drag 300 ms after the fling stops it and the page follows the finger (2594 then down to 2450); a tap during the run to the row stops it and the URL stays `/` (2249, 2366, 2606), 3 of 3; with no fling the tap opens the video as before. Round 2 (after the Verifier): 3 hidden `ytm-rich-item-renderer` (`display:none`) injected into the feed over CDP; from 0/1049/2000/3000/1500/2500 up and down, every run that flung (7 of 7) stopped with a visible row at 62 px. On `/results` the fling starts on the first frame and runs free (800 -> 1052 -> 1302 ... 5204).

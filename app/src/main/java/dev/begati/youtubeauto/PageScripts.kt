@@ -232,9 +232,9 @@ internal const val JS_GEOMETRY =
         "return{p:r(document.getElementById('${PLAYER_ID}')),b:b&&getComputedStyle(b).visibility==='visible'?r(b):null," +
         "d:v&&isFinite(v.duration)?v.duration:0,t:v?v.currentTime:0}})()"
 
-// Home's rows for the fling's snap (see rowSnap), page px: path, scroll position, its bottom, each row's top (grid items
-// and sections such as the Shorts shelf).
+// Home's rows for the fling's snap (see rowSnap), page px: path, scroll position, its bottom, each row's top and height
+// (grid items and sections such as the Shorts shelf; a hidden ad cell has height 0).
 internal const val JS_ROWS =
     "(()=>{const s=document.scrollingElement;return{p:location.pathname,y:scrollY,m:s.scrollHeight-innerHeight," +
         "r:[...document.querySelectorAll('ytm-rich-item-renderer,ytm-rich-section-renderer')]" +
-        ".map(e=>Math.round(e.getBoundingClientRect().top+scrollY))}})()"
+        ".map(e=>{const b=e.getBoundingClientRect();return[Math.round(b.top+scrollY),Math.round(b.height)]})}})()"
