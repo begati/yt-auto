@@ -282,6 +282,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PageScripts.kt:92-95 (webview)
 - last seen: 2026-12-08T02:18:46Z
 
+### L-046 - An animation that drives WebView.scrollBy must stop when canScrollVertically is false; the WebView's View scrollY is not clamped and keeps moving past the page ends
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: YoutubeScreen.kt flingStep (C15) (car-gestures)
+- last seen: 2026-12-10T19:11:40Z
+
+### L-047 - Take a gesture's direction from its recent motion, not from the sum of the whole drag or from one event
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: Gestures.kt pageFlingY (C13) (car-gestures)
+- last seen: 2026-12-10T19:11:40Z
+
+### L-048 - A rule that reacts to vertical movement must ignore a mostly sideways drag, not only a drag with zero vertical movement
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: Gestures.kt pageFlingY (C14) (car-gestures)
+- last seen: 2026-12-10T19:11:40Z
+
+### L-049 - Ending a gesture early must not drop an asynchronous page answer that the gesture's result still depends on
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: YoutubeScreen.kt onFling (finding 4) (car-gestures)
+- last seen: 2026-12-10T19:11:40Z
+
+### L-050 - A check about a page-specific case must exercise the rule that classifies that page, not feed the classified value in directly
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: SmoothScrollTest SS-02 (C3) (car-gestures)
+- last seen: 2026-12-10T19:11:41Z
+
+### L-051 - Test a sign rule in both directions so a rule keyed on an always-positive value cannot pass
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: smooth-scroll
+- evidence: SmoothScrollTest SS-01 turn (C13) (car-gestures)
+- last seen: 2026-12-10T19:11:41Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

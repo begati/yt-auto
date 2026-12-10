@@ -1,6 +1,6 @@
 # smooth-scroll proofs
 
-**HEAD**: dbd0f53
+**HEAD**: cf8ce1e
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 17 pass, 0 fail
