@@ -59,9 +59,11 @@ internal fun parseGeometry(json: String?, density: Float, left: Int, top: Int): 
 // Calibration knob for the page's fling after a drag: 1 is the host's own speed.
 internal const val FLING_GAIN = 1f
 
-// After a drag the host sends the finger's speed (onFling, px/s): the page's vertical fling speed for WebView.flingScroll
-// (positive goes down the page), 0 for none. [dragDy] is the drag's total onScroll distanceY, positive when the page went
-// down. Its sign picks the direction: on the emulator the host's sign flipped for the same upward swipe (+2222, -6562).
-// No fling after a drag that sought the video or scrolled the chips; sideways speed is dropped, the pages scroll vertically.
-internal fun pageFlingY(dragSeeking: Boolean?, dragChips: Boolean, dragDy: Float, velocityY: Float): Int =
-    if (dragSeeking == true || dragChips) 0 else (kotlin.math.abs(velocityY) * FLING_GAIN * kotlin.math.sign(dragDy)).toInt()
+// After a drag the host sends the finger's speed (onFling, px/s): the page's vertical fling speed (positive goes down the
+// page), 0 for none. [lastDy] is the drag's last non-zero onScroll distanceY, positive when the page went down; its sign
+// picks the direction, as on the emulator the host's sign flipped for the same upward swipe (+2222, -6562). [sumX] and
+// [sumY] are the drag's total sideways and vertical movement: a mostly sideways drag does not fling. No fling after a
+// drag that sought the video or scrolled the chips; sideways speed is dropped, the pages scroll vertically.
+internal fun pageFlingY(dragSeeking: Boolean?, dragChips: Boolean, sumX: Float, sumY: Float, lastDy: Float, velocityY: Float): Int =
+    if (dragSeeking == true || dragChips || sumY <= sumX) 0
+    else (kotlin.math.abs(velocityY) * FLING_GAIN * kotlin.math.sign(lastDy)).toInt()

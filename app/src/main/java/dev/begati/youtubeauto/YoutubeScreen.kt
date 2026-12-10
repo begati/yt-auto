@@ -104,14 +104,19 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var dragId: String? = null
     private var dragStartMs = 0L
     private var dragFingerX = 0f
-    // Total distanceY of the drag in progress, positive when the page went down: the fling's direction (see onFling).
-    private var dragDy = 0f
+    // The page drag in progress, for its fling (see pageFlingY): total sideways and vertical movement, and the last
+    // non-zero distanceY (positive when the page went down).
+    private var dragSumX = 0f
+    private var dragSumY = 0f
+    private var dragLastDy = 0f
     private var dragTargetMs = 0L
     // The host never says the finger lifted: 300 ms without a scroll ends the gesture.
     private val endDrag = Runnable {
         if (dragSeeking == true && dragId == videoIdFromUrl(pageUrl)) js(jsSeekTo(dragTargetMs / 1000.0))
         dragSeeking = null
-        dragDy = 0f
+        dragSumX = 0f
+        dragSumY = 0f
+        dragLastDy = 0f
         drag?.hide()
     }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
@@ -123,7 +128,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             val wv = webView ?: return
             val y = fling.currY
             if (!fling.computeScrollOffset()) return
-            wv.scrollBy(0, fling.currY - y)
+            val dy = fling.currY - y
+            // At the page's top or bottom the page stops: end the fling too, or taps keep stopping a fling nobody sees.
+            // (The WebView's own scrollY is no help: on the emulator it kept going below 0 at the top.)
+            if (dy != 0 && !wv.canScrollVertically(dy)) return fling.forceFinished(true)
+            wv.scrollBy(0, dy)
             wv.postOnAnimation(this)
         }
     }
@@ -743,7 +752,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
         if (dragChips) return js(jsScrollChips((distanceX / (webView?.resources?.displayMetrics?.density ?: 1f)).toInt()))
         if (dragSeeking != true) {
-            dragDy += distanceY
+            dragSumX += kotlin.math.abs(distanceX)
+            dragSumY += kotlin.math.abs(distanceY)
+            if (distanceY != 0f) dragLastDy = distanceY
             webView?.scrollBy(distanceX.toInt(), distanceY.toInt())
             return
         }
@@ -752,10 +763,13 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     override fun onFling(velocityX: Float, velocityY: Float) {
-        val vy = pageFlingY(dragSeeking, dragChips, dragDy, velocityY)
+        val vy = pageFlingY(dragSeeking, dragChips, dragSumX, dragSumY, dragLastDy, velocityY)
         // The fling is the finger lifting: end the drag now, so the next scroll starts a new one (and stops this fling).
-        ui.removeCallbacks(endDrag)
-        endDrag.run()
+        // A seek keeps its 300 ms: the page's own start time may still be on its way (see onScroll).
+        if (dragSeeking != true) {
+            ui.removeCallbacks(endDrag)
+            endDrag.run()
+        }
         val wv = webView ?: return
         if (vy == 0) return
         fling.fling(0, 0, 0, vy, 0, 0, -1_000_000, 1_000_000) // no bound here: the WebView stops at the page's ends
