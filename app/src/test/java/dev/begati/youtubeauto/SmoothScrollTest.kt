@@ -23,6 +23,17 @@ class SmoothScrollTest {
     fun `SS-01 a drag that turns back flings the way the finger went last`() {
         // Down 200 px, then a flick up 80 px: the page keeps going down (the flick), not up (the sum).
         assertEquals(4000, pageFlingY(false, false, sumX = 0f, sumY = 280f, lastDy = 40f, velocityY = 4000f))
+        // Up 200 px, then a flick down: the page keeps going up.
+        assertEquals(-4000, pageFlingY(false, false, sumX = 0f, sumY = 280f, lastDy = -40f, velocityY = 4000f))
+        // From onScroll events: down 50 px a step, then two flick steps up of 40 px.
+        val turned = listOf(50f, 50f, 50f, -40f, -40f).fold(0f, ::recentDy)
+        assertEquals(-4000, pageFlingY(false, false, sumX = 0f, sumY = 230f, lastDy = turned, velocityY = 4000f))
+    }
+
+    @Test
+    fun `SS-01 a small jitter as the finger lifts does not flip the fling`() {
+        val jittered = listOf(60f, 60f, 60f, -2f).fold(0f, ::recentDy)
+        assertEquals(5000, pageFlingY(false, false, sumX = 0f, sumY = 182f, lastDy = jittered, velocityY = 5000f))
     }
 
     @Test

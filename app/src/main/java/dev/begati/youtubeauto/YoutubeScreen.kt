@@ -104,8 +104,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var dragId: String? = null
     private var dragStartMs = 0L
     private var dragFingerX = 0f
-    // The page drag in progress, for its fling (see pageFlingY): total sideways and vertical movement, and the last
-    // non-zero distanceY (positive when the page went down).
+    // The page drag in progress, for its fling (see pageFlingY): total sideways and vertical movement, and the recent
+    // vertical motion (see recentDy, positive when the page went down).
     private var dragSumX = 0f
     private var dragSumY = 0f
     private var dragLastDy = 0f
@@ -754,7 +754,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (dragSeeking != true) {
             dragSumX += kotlin.math.abs(distanceX)
             dragSumY += kotlin.math.abs(distanceY)
-            if (distanceY != 0f) dragLastDy = distanceY
+            dragLastDy = recentDy(dragLastDy, distanceY)
             webView?.scrollBy(distanceX.toInt(), distanceY.toInt())
             return
         }
