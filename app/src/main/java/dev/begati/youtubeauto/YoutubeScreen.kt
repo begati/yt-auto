@@ -104,14 +104,29 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var dragId: String? = null
     private var dragStartMs = 0L
     private var dragFingerX = 0f
+    // Total distanceY of the drag in progress, positive when the page went down: the fling's direction (see onFling).
+    private var dragDy = 0f
     private var dragTargetMs = 0L
     // The host never says the finger lifted: 300 ms without a scroll ends the gesture.
     private val endDrag = Runnable {
         if (dragSeeking == true && dragId == videoIdFromUrl(pageUrl)) js(jsSeekTo(dragTargetMs / 1000.0))
         dragSeeking = null
+        dragDy = 0f
         drag?.hide()
     }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    // The page's fling after a drag (see onFling), one scrollBy per frame. WebView.flingScroll is not used: on the
+    // emulator neither a later scrollBy, a synthetic touch nor a JS scrollTo stopped it.
+    private val fling = android.widget.OverScroller(ctx)
+    private val flingStep = object : Runnable {
+        override fun run() {
+            val wv = webView ?: return
+            val y = fling.currY
+            if (!fling.computeScrollOffset()) return
+            wv.scrollBy(0, fling.currY - y)
+            wv.postOnAnimation(this)
+        }
+    }
     // Next turn of Waze / Maps (see NavListener and NavCard), top start corner over everything.
     private var nav: NavCard? = null
     private val navChanged = { showNav() }
@@ -627,6 +642,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (onNavChanged === navChanged) onNavChanged = null
         prefs(carContext).unregisterOnSharedPreferenceChangeListener(navPref)
         nav = null
+        fling.forceFinished(true)
         skip = null
         exitFullscreen = null
         presentation = null
@@ -721,16 +737,29 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             dragId = videoIdFromUrl(pageUrl)
             dragStartMs = positionMs.coerceAtLeast(0)
             dragFingerX = 0f
+            fling.forceFinished(true) // a new drag stops the fling, as a finger does on a phone
             // positionMs lags up to 500 ms: start from the page's own time as soon as it answers.
             if (dragSeeking == true) geometry { g -> if (dragSeeking == true && g.durationMs > 0) { dragStartMs = g.positionMs; showDrag() } }
         }
         if (dragChips) return js(jsScrollChips((distanceX / (webView?.resources?.displayMetrics?.density ?: 1f)).toInt()))
         if (dragSeeking != true) {
+            dragDy += distanceY
             webView?.scrollBy(distanceX.toInt(), distanceY.toInt())
             return
         }
         dragFingerX -= distanceX
         showDrag()
+    }
+
+    override fun onFling(velocityX: Float, velocityY: Float) {
+        val vy = pageFlingY(dragSeeking, dragChips, dragDy, velocityY)
+        // The fling is the finger lifting: end the drag now, so the next scroll starts a new one (and stops this fling).
+        ui.removeCallbacks(endDrag)
+        endDrag.run()
+        val wv = webView ?: return
+        if (vy == 0) return
+        fling.fling(0, 0, 0, vy, 0, 0, -1_000_000, 1_000_000) // no bound here: the WebView stops at the page's ends
+        wv.postOnAnimation(flingStep)
     }
 
     private fun showDrag() {
@@ -744,6 +773,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // (the player ignores a tap with no movement); any other tap goes to the page.
     override fun onClick(x: Float, y: Float) {
         touched()
+        if (!fling.isFinished) return fling.forceFinished(true) // a tap during the fling only stops it, as on a phone
         if (endCounting) return goHome.run() // the countdown's tap: go now
         if (!onWatch) return tap(x, y)
         geometry { g ->
