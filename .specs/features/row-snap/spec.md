@@ -31,7 +31,7 @@ fixa de 48 px no topo), então uma linha cortada esconde título e miniatura.
 | Quantas linhas uma passada anda | A linha mais perto de onde a inércia pararia, e pelo menos uma linha à frente | Passada forte ainda vai longe; passada fraca sempre mostra a próxima linha | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 | O que é uma "linha" | Topo de cada item da grade (`ytm-rich-item-renderer`) e de cada seção (`ytm-rich-section-renderer`, ex. a faixa de Shorts) | São os blocos que a home empilha | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 | Página que ainda carrega mais itens no fim | Para na última linha que existe; se a página termina antes, para no fim | A página não pode rolar além do fim | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
-| Como chega à linha | Ao soltar, o app lê as linhas pelo JS (`JS_ROWS`) e então rola até a linha com `OverScroller.startScroll` e desaceleração, na duração que a inércia livre teria (mínimo 250 ms); a regra fica em `rowSnap`, testável | A posição exata da página só existe no JS; esperar a resposta (1-2 frames) evita corrigir a rota no meio | y - decisão técnica |
+| Como chega à linha | Ao soltar, o app espera 2 frames (a página aplica os últimos `scrollBy` do arraste com atraso: no emulador o `scrollY` lido na hora estava 233 px atrás e a linha parava fora), lê as linhas pelo JS (`JS_ROWS`) e então rola até a linha com `OverScroller.startScroll` e desaceleração, na duração que a inércia livre teria (mínimo 250 ms); a regra fica em `rowSnap`, testável | A posição exata da página só existe no JS; esperar a resposta (1-2 frames) evita corrigir a rota no meio | y - decisão técnica |
 | Leitura das linhas falha (página mudou de layout) | Inércia normal, sem alinhar | Melhor rolar como hoje que travar | y - user: "aprovado, só na home e sem ajuste no arraste lento" |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
@@ -151,8 +151,8 @@ Proof: run unit | edge no row further down frees the fling PASSED
 **C12** - No DHU, passadas na home param com o topo de uma linha 14 px abaixo dos chips (SNAP-01, SNAP-02)
 Proof: walk - CDP depois de cada passada: algum `ytm-rich-item-renderer`/`ytm-rich-section-renderer` com `getBoundingClientRect().top` = 62
 
-**C13** - No DHU, fora da home (inscrições) a inércia não alinha (SNAP-05, AC 5)
-Proof: walk - passada em `/feed/subscriptions`: para onde a física manda
+**C13** - No DHU, fora da home (busca) a inércia não alinha (SNAP-05, AC 5)
+Proof: walk - passada em `/results`: para onde a física manda
 
 **C14** - No DHU, arraste ou toque durante a rolagem até a linha a para (SNAP-06, AC 6)
 Proof: walk - passada e arraste lento 250 ms depois: `scrollY` para e segue o dedo; passada e `tap`: para, URL igual
@@ -163,4 +163,4 @@ Proof: walk - passada e arraste lento 250 ms depois: `scrollY` para e segue o de
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** pending
+**Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of the commit's code (cursor work stripped), with a log of rowSnap's answer for C12. Reach: Início with the feed grown by `scrollTo` bottom 4x over CDP; drags with `adb shell input -d 5 swipe` (45 ms for a fling), taps on the fifo, positions over CDP. Synthetic swipes make the host send `onFling` about half the time; runs without it do not snap, as the spec says. C12: from 2000/3000/900/2500/1500/2200, up and down: every run that flung (8 of 8) stopped with a row's top at 62 px (14 px under the chips), e.g. from 3000 down the free fling of -777 px became -941 to land at 1741; down from 2000 a strong fling ended at the top. Before the 2-frame wait, the down runs stopped 113-117 px off (rows at 175, 168). C13: on `/results?search_query=musica` swipes stop at 2072, 3018, no alignment. C14: a slow drag 300 ms after the fling stops it and the page follows the finger (2594 then down to 2450); a tap during the run to the row stops it and the URL stays `/` (2249, 2366, 2606), 3 of 3; with no fling the tap opens the video as before.
