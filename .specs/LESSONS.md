@@ -318,6 +318,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SmoothScrollTest SS-01 turn (C13) (car-gestures)
 - last seen: 2026-12-10T19:11:41Z
 
+### L-052 - Page geometry read from JS must skip elements the app hides, whose rect reads as zero, and the rule that skips them belongs in Kotlin where tests reach
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: row-snap
+- evidence: PageScripts.kt JS_ROWS (C15) (webview)
+- last seen: 2026-12-10T19:31:49Z
+
+### L-053 - A clamp to the page's ends must not turn a movement against its own direction
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: row-snap
+- evidence: Gestures.kt rowSnap (C16) (car-gestures)
+- last seen: 2026-12-10T19:31:49Z
+
+### L-054 - Test a nearest-value rule with a case where the nearest lies past the reference, not only before it
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car-gestures` · harmful: 0
+- features: row-snap
+- evidence: RowSnapTest SNAP-04 (C6) (car-gestures)
+- last seen: 2026-12-10T19:31:49Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
