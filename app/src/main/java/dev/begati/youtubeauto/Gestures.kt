@@ -55,3 +55,13 @@ internal fun parseGeometry(json: String?, density: Float, left: Int, top: Int): 
     fun rect(k: String) = o.optJSONArray(k)?.let { a -> List(4) { (a.getDouble(it) * density).toFloat() + if (it % 2 == 0) left else top } }
     return Geometry(rect("p"), rect("b"), (o.optDouble("d", 0.0) * 1000).toLong(), (o.optDouble("t", 0.0) * 1000).toLong())
 }
+
+// Calibration knob for the page's fling after a drag: 1 is the host's own speed.
+internal const val FLING_GAIN = 1f
+
+// After a drag the host sends the finger's speed (onFling, px/s): the page's vertical fling speed for WebView.flingScroll
+// (positive goes down the page), 0 for none. [dragDy] is the drag's total onScroll distanceY, positive when the page went
+// down. Its sign picks the direction: on the emulator the host's sign flipped for the same upward swipe (+2222, -6562).
+// No fling after a drag that sought the video or scrolled the chips; sideways speed is dropped, the pages scroll vertically.
+internal fun pageFlingY(dragSeeking: Boolean?, dragChips: Boolean, dragDy: Float, velocityY: Float): Int =
+    if (dragSeeking == true || dragChips) 0 else (kotlin.math.abs(velocityY) * FLING_GAIN * kotlin.math.sign(dragDy)).toInt()

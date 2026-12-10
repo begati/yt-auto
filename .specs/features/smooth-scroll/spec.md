@@ -1,0 +1,165 @@
+# Smooth Scroll Specification
+
+**Approved**: 2026-12-10 - user: "aprovado, sem os chips"
+
+## Problem Statement
+
+Pedido do usuário: "faça a tela de rolagem da home, playlist e outras do youtube rolar de forma mais suave, é muito
+seco hoje, só rola enquanto meu dedo desliza na tela." Hoje a tela do carro só move a página em `onScroll`
+(`webView.scrollBy` a cada movimento do dedo). O app não implementa `SurfaceCallback.onFling`, que o host chama quando
+o dedo sai da tela ainda em movimento, então a página para no instante em que o dedo levanta.
+
+## Goals
+
+- [ ] Uma passada rápida na vertical, ao soltar, continua rolando a página e desacelera até parar, como num celular.
+- [ ] Arrastar devagar, tocar e o arrastar de busca no vídeo continuam como hoje.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Inércia na faixa de filtros (chips) ao passar de lado | user: "aprovado, sem os chips" |
+| Inércia no modo cursor (pan, issue #16) | Cursor ainda não commitado; outra feature |
+| Ajuste de física pelo usuário (velocidade, atrito) nas configurações | Pedido não pede; física é a do próprio WebView |
+| Rolagem por botão/rotary (dpad) | Pedido fala do dedo deslizando |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | -------------- | --------- | ---------- |
+| Física da inércia | `android.widget.OverScroller` (mesma física das listas do Android) com a velocidade do host, um `scrollBy` por frame | Mudou no build: `WebView.flingScroll` não para com novo arraste, toque sintético nem `scrollTo` em JS (medido no emulador em 2026-12-10), e AC 4 e 7 exigem parar | y - user: "aprovado, sem os chips" |
+| Ajuste da força | Um multiplicador de velocidade numa constante, começando em 1, calibrado no DHU | Velocidade do host pode vir fraca ou forte demais na tela de 800x480 | y - user: "aprovado, sem os chips" |
+| Host sem `onFling` (Car API < 2) | Rolagem fica como hoje, sem inércia | `minCarApiLevel` é 1; não vale simular velocidade a partir de `onScroll` sem host que precise | y - user: "aprovado, sem os chips" |
+| Toque durante a inércia | Para a rolagem; se o toque também abre o item é o que o WebView decidir (como o Chrome) | Toque já chega ao WebView como DOWN/UP | y - user: "aprovado, sem os chips" |
+| Sentido da inércia | Sinal da soma dos `onScroll` do arraste; força = módulo da velocidade do host | No emulador o host mandou sinal trocado para a mesma passada (+2222 e -6562 px/s para cima) | y - medido; força e sentido seguem o pedido |
+| Fim do arraste | `onFling` encerra o arraste na hora (antes esperava 300 ms sem `onScroll`) | Sem isso um arraste logo após a passada era lido como o mesmo gesto e não parava a inércia | y - medido |
+| Página do vídeo | Passada vertical também tem inércia (rola sugestões e comentários) | Mesma página rolável; busca só acontece na passada de lado | y - user: "aprovado, sem os chips" |
+
+**Open questions:** none - all resolved or logged above (required before the spec is confirmed).
+
+---
+
+## User Stories
+
+### P1: Passada rápida continua rolando ⭐ MVP
+
+**User Story**: Como motorista parado, quero dar uma passada rápida na home, numa playlist ou em qualquer lista do YouTube e ver a lista seguir rolando, para chegar longe sem arrastar várias vezes.
+
+**Why P1**: É o pedido.
+
+**Acceptance Criteria**:
+
+1. WHEN o host manda `onFling` depois de uma passada vertical fora do vídeo THEN the app SHALL rolar a página no mesmo sentido da passada além do ponto onde o dedo saiu, desacelerando até parar
+2. WHEN o host manda `onFling` depois de uma passada vertical na página do vídeo THEN the app SHALL rolar a página no mesmo sentido da passada além do ponto onde o dedo saiu
+3. WHEN o dedo levanta sem o host mandar `onFling` THEN the app SHALL deixar a página onde o dedo parou
+4. WHEN o driver arrasta de novo durante a inércia THEN the app SHALL parar a inércia e a página SHALL seguir o dedo
+
+**Independent Test**: no DHU, passada rápida para cima na home; após soltar, duas capturas com 300 ms de diferença mostram a página em posições diferentes e a rolagem final passa da distância do arraste.
+
+---
+
+### P1: O resto continua igual ⭐ MVP
+
+**User Story**: Como motorista, quero que tocar, buscar no vídeo e rolar os chips continuem exatamente como hoje.
+
+**Why P1**: Inércia no lugar errado faz pular o vídeo ou a página sem querer.
+
+**Acceptance Criteria**:
+
+5. IF o arraste que termina em `onFling` estava buscando no vídeo (passada de lado no player) THEN the app SHALL não rolar a página
+6. IF o arraste que termina em `onFling` estava rolando os chips THEN the app SHALL não rolar a página
+7. WHEN o driver toca a tela durante a inércia THEN the app SHALL parar a rolagem
+
+**Independent Test**: no DHU, passada de lado no vídeo busca e a página não se move depois de soltar.
+
+---
+
+## Edge Cases
+
+- WHEN a inércia chega ao fim ou ao topo da página THEN the app SHALL parar ali, sem passar do limite
+- IF a tela do carro fecha durante a inércia THEN the app SHALL não falhar
+- IF o host manda `onFling` sem arraste vertical antes THEN the app SHALL não rolar a página
+
+---
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| SS-01 | P1 passada (AC 1) | Execute | Implementing |
+| SS-02 | P1 passada (AC 2) | Execute | Implementing |
+| SS-03 | P1 passada (AC 3) | Execute | Implementing |
+| SS-04 | P1 passada (AC 4) | Execute | Implementing |
+| SS-05 | P1 resto (AC 5) | Execute | Implementing |
+| SS-06 | P1 resto (AC 6) | Execute | Implementing |
+| SS-07 | P1 resto (AC 7) | Execute | Implementing |
+
+**Coverage:** 7 total, 7 mapped to checks, 0 unmapped
+
+## Sources
+
+- Pedido do usuário (2026-12-10), citado no Problem Statement
+- `androidx.car.app.SurfaceCallback.onFling(velocityX, velocityY)` - chamado pelo host em Car API >= 2
+- `YoutubeScreen.onScroll` - rolagem atual, só durante o arraste
+
+---
+
+## Success Criteria
+
+- [ ] No DHU, passada rápida na home rola mais que o arraste e para sozinha.
+- [ ] No DHU, passada de lado no vídeo busca sem mover a página.
+
+---
+
+## Checks
+
+**Build**: `./gradlew assembleDebug`
+**Run unit**: `./gradlew testDebugUnitTest --rerun --tests dev.begati.youtubeauto.SmoothScrollTest`
+
+Execution plan (tasks implicit): 1. regra pura `pageFlingY` + `SmoothScrollTest` (`Gestures.kt`) - `feat(gestures): add the page fling rule`; 2. `onFling` com `OverScroller` na tela do carro, parada no arraste e no toque (`YoutubeScreen.kt`) - `feat(car): keep the page scrolling after a swipe`.
+
+**C1** - Passada vertical para cima fora do vídeo rola a página para baixo com a força do host, seja qual for o sinal dele (SS-01, AC 1)
+Proof: run unit | SS-01 a fast swipe up off a video keeps the page going down at the host's speed PASSED
+
+**C2** - Passada para baixo rola a página para cima (SS-01, AC 1)
+Proof: run unit | SS-01 a fast swipe down keeps the page going up PASSED
+
+**C3** - Passada vertical na página do vídeo também tem inércia (SS-02, AC 2)
+Proof: run unit | SS-02 a vertical swipe on the video page flings too PASSED
+
+**C4** - Arraste que buscava no vídeo não gera inércia (SS-05, AC 5)
+Proof: run unit | SS-05 no fling after a drag that sought the video PASSED
+
+**C5** - Arraste nos chips não gera inércia (SS-06, AC 6)
+Proof: run unit | SS-06 no fling after a drag that scrolled the chips PASSED
+
+**C6** - `onFling` sem arraste vertical não rola (edge case)
+Proof: run unit | edge no fling when the drag never moved the page vertically PASSED
+
+**C7** - No DHU, passada rápida na home segue rolando e desacelera depois de soltar (SS-01, AC 1)
+Proof: walk - `scrollY` a cada 50 ms via CDP depois de `input -d <display> swipe` rápido: continua mudando após o fim do arraste, em passos cada vez menores
+
+**C8** - No DHU, passada vertical na página do vídeo segue rolando (SS-02, AC 2)
+Proof: walk - mesma medição em `/watch`
+
+**C9** - No DHU, arraste lento para onde o dedo parou (SS-03, AC 3)
+Proof: walk - `swipe` de 600 ms: `scrollY` para no fim do arraste
+
+**C10** - No DHU, arraste novo durante a inércia a para e a página segue o dedo (SS-04, AC 4)
+Proof: walk - passada rápida para cima e, 250 ms depois, arraste lento para baixo: `scrollY` para de crescer e passa a diminuir
+
+**C11** - No DHU, passada de lado no player busca e a página não se move depois de soltar (SS-05, AC 5)
+Proof: walk - `/watch`, swipe rápido de lado no player: `scrollY` igual antes e depois, tempo do vídeo mudou
+
+**C12** - No DHU, toque durante a inércia para a rolagem sem abrir item (SS-07, AC 7)
+Proof: walk - `tap` no fifo durante a inércia: `scrollY` para e a URL continua a mesma
+
+---
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** pending
