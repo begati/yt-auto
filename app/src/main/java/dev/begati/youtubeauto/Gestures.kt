@@ -72,6 +72,20 @@ internal fun pageFlingY(dragSeeking: Boolean?, dragChips: Boolean, sumX: Float, 
 // and a 1-2 px jitter as the finger lifts does not flip the fling.
 internal fun recentDy(recent: Float, distanceY: Float) = recent / 2 + distanceY
 
+// The drag's vertical speed as the finger lifts (px/s, positive down the page), for a host that sends no onFling (a real
+// car's did not): [times] (ms) and [dys] are the drag's onScroll events, oldest first. Only the last 100 ms count, so a
+// finger that slows down before lifting gives a slow fling; fewer than two events give 0.
+// Calibration knob: a drag slower than this (px/s) as the finger lifts does not fling, as the host's own flings on the
+// emulator started at about 1700 px/s; a slow drag stays where the finger left it.
+internal const val LIFT_MIN_SPEED = 500f
+
+internal fun dragVelocity(times: List<Long>, dys: List<Float>): Float {
+    if (times.size < 2) return 0f
+    val first = times.indexOfFirst { it >= times.last() - 100 }.coerceAtMost(times.size - 2)
+    val ms = times.last() - times[first]
+    return if (ms <= 0) 0f else dys.subList(first + 1, dys.size).sum() * 1000 / ms
+}
+
 // How far the fling goes on YouTube's home (surface px, positive down the page) so it stops with a whole row where the
 // first row sits at the top of the page; null to fling freely (another page, rows unreadable, or no row that way).
 // [json] is JS_ROWS' answer, [freePx] where the free fling would stop. The stop is the row nearest [freePx] among those

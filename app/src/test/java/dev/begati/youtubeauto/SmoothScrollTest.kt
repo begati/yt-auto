@@ -62,4 +62,32 @@ class SmoothScrollTest {
     fun `edge no fling after a mostly sideways drag with a little vertical jitter`() {
         assertEquals(0, pageFlingY(false, false, sumX = 300f, sumY = 2f, lastDy = 2f, velocityY = 800f))
     }
+
+    // A host with no onFling (a real car): the speed comes from the drag's own events.
+    @Test
+    fun `no onFling the drag's last 100 ms give its speed`() {
+        // 16 ms frames, 30 px each, page going down: 30 px / 16 ms = 1875 px/s.
+        val t = List(10) { it * 16L }
+        assertEquals(1875f, dragVelocity(t, List(10) { 30f }), 1f)
+        assertEquals(-1875f, dragVelocity(t, List(10) { -30f }), 1f)
+    }
+
+    @Test
+    fun `no onFling a finger that slowed down before lifting gives a slow fling`() {
+        // Fast early, then 2 px frames over the last 100 ms+.
+        val t = List(20) { it * 16L }
+        val dy = List(20) { if (it < 12) 60f else 2f }
+        assertEquals(125f, dragVelocity(t, dy), 1f)
+    }
+
+    @Test
+    fun `no onFling one event or none gives no speed`() {
+        assertEquals(0f, dragVelocity(emptyList(), emptyList()), 0f)
+        assertEquals(0f, dragVelocity(listOf(5L), listOf(40f)), 0f)
+    }
+
+    @Test
+    fun `no onFling events far apart still give a speed from the last two`() {
+        assertEquals(500f, dragVelocity(listOf(0L, 400L), listOf(10f, 200f)), 1f)
+    }
 }
