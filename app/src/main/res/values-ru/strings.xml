@@ -66,6 +66,8 @@
     <string name="playlists">Плейлисты</string>
     <string name="share_no_video">В переданном нет видео YouTube</string>
     <string name="video_sent">Воспроизводится в машине</string>
+    <string name="voice_sent">Поиск в машине</string>
+    <string name="voice_saved">Поиск сохранён: он запустится, когда вы откроете YT Auto в машине</string>
     <string name="sponsor_skipped">Спонсор пропущен</string>
     <string name="update_title">Доступна YT Auto %1$s</string>
     <string name="update_message">Вышла новая версия. Скачайте APK и установите его через KingInstaller, как в первый раз.</string>

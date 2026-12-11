@@ -66,6 +66,8 @@
     <string name="playlists">Listas de reproducción</string>
     <string name="share_no_video">No hay ningún video de YouTube en lo compartido</string>
     <string name="video_sent">Reproduciendo en el coche</string>
+    <string name="voice_sent">Buscando en el coche</string>
+    <string name="voice_saved">Búsqueda guardada: se hace cuando abras YT Auto en el coche</string>
     <string name="sponsor_skipped">Patrocinio saltado</string>
     <string name="update_title">YT Auto %1$s disponible</string>
     <string name="update_message">Hay una versión nueva. Descarga el APK e instálalo con KingInstaller, como la primera vez.</string>

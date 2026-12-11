@@ -33,8 +33,9 @@ class ShareActivity : Activity() {
         if (intent.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
             val query = voiceQuery(intent.getStringExtra(android.app.SearchManager.QUERY))
             MediaController(this, mediaSession(this).sessionToken).transportControls.playFromSearch(query, intent.extras)
-            // A blank request only resumes a video already in the car: nothing is kept for later.
-            val msg = if (carPlaying()) R.string.video_sent else if (query.isNotEmpty()) R.string.video_saved else null
+            // A blank request only resumes a video already in the car: nothing is kept for later. The search runs after
+            // this (searchToPlay) and may end on the results page, so the toast says searching, not playing.
+            val msg = if (carPlaying()) R.string.voice_sent else if (query.isNotEmpty()) R.string.voice_saved else null
             msg?.let { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_LONG).show() }
             return finish()
         }

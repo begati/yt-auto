@@ -8,16 +8,21 @@ import org.junit.Test
 /** VOICE-01..02, LINT-02..03 (spec voice-lint). */
 class VoiceLintTest {
     // Each <activity>'s name and its body (self-closing ones have none), from the manifest the app ships.
-    private fun activities() = Regex("""<activity\s+android:name="([^"]+)"[^>]*?(?<!/)>(.*?)</activity>""", RegexOption.DOT_MATCHES_ALL)
-        .findAll(File("src/main/AndroidManifest.xml").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+    // Comments are dropped first, so a comment holding a name proves nothing. Group 2 is the tag's attributes.
+    private fun activities() = Regex("""<activity\s+android:name="([^"]+)"([^>]*?)(?<!/)>(.*?)</activity>""", RegexOption.DOT_MATCHES_ALL)
+        .findAll(File("src/main/AndroidManifest.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), ""))
+        .associate { it.groupValues[1] to (it.groupValues[2] to it.groupValues[3]) }
 
     @Test
     fun `VOICE-01 an activity takes the voice search intent`() {
         val filters = Regex("""<intent-filter>(.*?)</intent-filter>""", RegexOption.DOT_MATCHES_ALL)
-            .findAll(activities().getValue(".ShareActivity")).map { it.groupValues[1] }.toList()
+            .findAll(activities().getValue(".ShareActivity").second).map { it.groupValues[1] }.toList()
         assertTrue(filters.any {
-            "android.media.action.MEDIA_PLAY_FROM_SEARCH" in it && "android.intent.category.DEFAULT" in it
+            """<action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />""" in it &&
+                """<category android:name="android.intent.category.DEFAULT" />""" in it
         })
+        // Other apps (the assistant) can only reach an exported activity.
+        assertTrue("""android:exported="true"""" in activities().getValue(".ShareActivity").first)
     }
 
     @Test
@@ -30,14 +35,22 @@ class VoiceLintTest {
 
     @Test
     fun `LINT-02 CI runs lintDebug`() {
-        val run = File("../.github/workflows/ci.yml").readLines().map { it.trim() }.filter { it.startsWith("- run:") }
-        assertTrue(run.toString(), run.any { "lintDebug" in it.split(' ') })
+        val ci = File("../.github/workflows/ci.yml").readText()
+        val run = ci.lines().map { it.trim() }.filter { it.startsWith("- run:") }
+        assertTrue(run.toString(), run.any { "lintDebug" in it.split(' ') && "||" !in it })
+        assertTrue("continue-on-error" !in ci)
+        // On every push to master and every pull request.
+        assertTrue(Regex("""push:\s*\n\s*branches: \[master]""").containsMatchIn(ci))
+        assertTrue(Regex("""(?m)^\s*pull_request:""").containsMatchIn(ci))
     }
 
     @Test
     fun `LINT-03 the Android 15 theme keeps the edge-to-edge opt-out`() {
         val v35 = File("src/main/res/values-v35/themes.xml").readText()
-        assertTrue(Regex("""<style name="AppTheme" parent="@android:style/Theme.DeviceDefault">""").containsMatchIn(v35))
+        // Both AppThemes extend the one base, so the base's items reach Android 15+ too.
+        assertTrue(Regex("""<style name="AppTheme" parent="Base.AppTheme">""").containsMatchIn(v35))
+        assertTrue(Regex("""<style name="AppTheme" parent="Base.AppTheme"\s*/>""").containsMatchIn(File("src/main/res/values/themes.xml").readText()))
+        assertTrue("Base.AppTheme\"" !in v35.substringBefore("<style name=\"AppTheme\"")) // not redefined in v35
         assertTrue(Regex("""<item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>""").containsMatchIn(v35))
         // The base theme no longer carries it (API 35 attribute, minSdk 29).
         assertTrue("windowOptOutEdgeToEdgeEnforcement" !in File("src/main/res/values/themes.xml").readText())

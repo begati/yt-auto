@@ -66,6 +66,8 @@
     <string name="playlists">Playlist</string>
     <string name="share_no_video">Tidak ada video YouTube di yang dibagikan</string>
     <string name="video_sent">Diputar di mobil</string>
+    <string name="voice_sent">Mencari di mobil</string>
+    <string name="voice_saved">Pencarian disimpan: berjalan saat kamu membuka YT Auto di mobil</string>
     <string name="sponsor_skipped">Sponsor dilewati</string>
     <string name="update_title">YT Auto %1$s tersedia</string>
     <string name="update_message">Versi baru sudah keluar. Unduh APK dan instal dengan KingInstaller, seperti sebelumnya.</string>

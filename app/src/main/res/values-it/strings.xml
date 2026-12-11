@@ -66,6 +66,8 @@
     <string name="playlists">Playlist</string>
     <string name="share_no_video">Nessun video di YouTube nel contenuto condiviso</string>
     <string name="video_sent">In riproduzione in auto</string>
+    <string name="voice_sent">Ricerca in auto</string>
+    <string name="voice_saved">Ricerca salvata: parte quando apri YT Auto in auto</string>
     <string name="sponsor_skipped">Sponsor saltato</string>
     <string name="update_title">YT Auto %1$s disponibile</string>
     <string name="update_message">È uscita una nuova versione. Scarica l\'APK e installalo con KingInstaller, come la prima volta.</string>

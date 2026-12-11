@@ -66,6 +66,8 @@
     <string name="playlists">Playlists</string>
     <string name="share_no_video">No YouTube video in what was shared</string>
     <string name="video_sent">Playing in the car</string>
+    <string name="voice_sent">Searching in the car</string>
+    <string name="voice_saved">Search saved: it runs when you open YT Auto in the car</string>
     <string name="sponsor_skipped">Sponsor skipped</string>
     <string name="update_title">YT Auto %1$s is available</string>
     <string name="update_message">A new version is out. Download the APK and install it with KingInstaller, as before.</string>

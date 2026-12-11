@@ -66,6 +66,8 @@
     <string name="playlists">Oynatma listeleri</string>
     <string name="share_no_video">Paylaşılanda YouTube videosu yok</string>
     <string name="video_sent">Araçta oynatılıyor</string>
+    <string name="voice_sent">Araçta aranıyor</string>
+    <string name="voice_saved">Arama kaydedildi: YT Auto\'yu araçta açınca çalışır</string>
     <string name="sponsor_skipped">Sponsor atlandı</string>
     <string name="update_title">YT Auto %1$s kullanılabilir</string>
     <string name="update_message">Yeni bir sürüm çıktı. APK\'yı indir ve önceki gibi KingInstaller ile kur.</string>

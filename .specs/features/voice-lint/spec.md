@@ -33,9 +33,9 @@ dois erros, então o lint não pode ser um gate no CI:
 | --------------------- | -------------- | --------- | ---------- |
 | Busca por voz | Implementar a porta de entrada (intent `MEDIA_PLAY_FROM_SEARCH`), não suprimir a regra | Escolha do usuário | y - user: "Implementar busca por voz" |
 | Onde fica | Na `ShareActivity` (sem tela, só um aviso curto): o intent manda a busca para a sessão de mídia (`playFromSearch`), que já toca no carro ou guarda para quando a tela do carro abrir | Reusa o caminho do "Compartilhar" e o `searchToPlay` | y - segue "Implementar busca por voz" |
-| Aviso no celular | Mesmo aviso curto do Compartilhar: "enviado ao carro" com o carro tocando, "abre quando você abrir no carro" sem | Reusa strings que já existem | y - segue "Implementar busca por voz" |
+| Aviso no celular | Mudou depois do Verifier: textos próprios e neutros, "Buscando no carro" com o carro tocando e "Busca guardada: ela roda quando você abrir o YT Auto no carro" sem; pedido sem texto e sem carro, nenhum aviso | A busca roda depois do aviso e pode terminar na página de resultados, então "Tocando no carro" podia ser falso | y - achado do Verifier |
 | Pedido sem texto | Retoma o vídeo (`playFromSearch` vazio já faz isso na sessão) | Comportamento padrão do Android para busca vazia | y - documentação do Android |
-| Tema edge-to-edge | Mover o item para `values-v35/themes.xml`; sem mudança de comportamento (abaixo da API 35 ele já era ignorado) | Corrige o `NewApi` | y - sem efeito visível |
+| Tema edge-to-edge | `AppTheme` herda de `Base.AppTheme` em `values/` e em `values-v35/`; o v35 só acrescenta o opt-out. Sem mudança de comportamento (abaixo da API 35 ele já era ignorado) | Corrige o `NewApi`; a herança vem do Verifier, para um item novo no tema base chegar também ao Android 15+ | y - sem efeito visível; achado do Verifier |
 | Lint no CI | `./gradlew test lintDebug assembleDebug` no `ci.yml`; falha só com erro | Escolha do usuário | y - user: "Sim, falha só com erro (Recomendado)" |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
@@ -124,7 +124,7 @@ Proof: run unit | VOICE-01 an activity takes the voice search intent PASSED
 Proof: run unit | VOICE-02 the intent's query is what the session searches, blank when there is none PASSED
 
 **C3** - No emulador com o carro aberto, o intent com "lofi" abre um vídeo de lofi no carro (VOICE-01, AC 1)
-Proof: walk - `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH --es query lofi` e captura do DHU
+Proof: walk - `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto --es query lofi` e captura do DHU; sem `--es query`, com o vídeo pausado, ele volta a tocar
 
 **C4** - No emulador, o intent não abre tela no celular, só o aviso curto (VOICE-03, AC 3)
 Proof: walk - `dumpsys activity` sem a `ShareActivity` depois do intent, aviso visto na tela do celular
@@ -142,4 +142,4 @@ Proof: run unit | LINT-03 the Android 15 theme keeps the edge-to-edge opt-out PA
 
 **Settled mid-build:** none
 **Dispatched:** Verifier at HEAD 47e1498 (diff 0bc4bcb..47e1498) - sent; no screens sub-agent (no capture)
-**Walked:** 2026-12-11, orchestrator, AVD youtube_auto_test (Android 14) + DHU 800x480, debug build of the voice change, YT Auto open in the car on Início. C3: `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto --es query lofi`: the car opened "lofi hip hop radio 📚 beats to relax/study to" (Lofi Girl), session PLAYING with that title. Without `-p` the phone shows Android's app chooser (YouTube Music takes the intent too); the assistant names the package. C4: after the intent the resumed activity stays Android Auto's settings (no ShareActivity), and the toast "Tocando no carro" shows on the phone.
+**Walked:** 2026-12-11, orchestrator, AVD youtube_auto_test (Android 14) + DHU 800x480, debug build of the voice change, YT Auto open in the car on Início. C3: `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto --es query lofi`: the car opened "lofi hip hop radio 📚 beats to relax/study to" (Lofi Girl), session PLAYING with that title. Without `-p` the phone shows Android's app chooser (YouTube Music takes the intent too); the assistant names the package. C4: after the intent the resumed activity stays Android Auto's settings (no ShareActivity), and the toast "Tocando no carro" shows on the phone. Round 2 (after the Verifier, debug build of the fix): the "lofi" intent shows the toast "Buscando no carro" and the car plays "lofi hip hop radio" (session PLAYING with that title); blank intent (`am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto`, no query) after `cmd media_session dispatch pause`: PAUSED -> PLAYING within 3 s, 3 of 3 (a first try right after a pause still read PAUSED after a 10 s poll; not reproduced in 4 more runs); no ShareActivity left in `dumpsys activity`; the phone app on Android 14 looks as before (dark theme, strip, bar).

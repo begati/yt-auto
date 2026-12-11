@@ -66,6 +66,8 @@
     <string name="playlists">Playlisty</string>
     <string name="share_no_video">W udostępnionej treści nie ma filmu z YouTube</string>
     <string name="video_sent">Odtwarzanie w samochodzie</string>
+    <string name="voice_sent">Wyszukiwanie w samochodzie</string>
+    <string name="voice_saved">Wyszukiwanie zapisane: uruchomi się, gdy otworzysz YT Auto w samochodzie</string>
     <string name="sponsor_skipped">Pominięto sponsora</string>
     <string name="update_title">Dostępna jest wersja YT Auto %1$s</string>
     <string name="update_message">Wyszła nowa wersja. Pobierz APK i zainstaluj go przez KingInstaller, jak wcześniej.</string>
