@@ -1,6 +1,6 @@
 # smooth-scroll proofs
 
-**HEAD**: 7748534
+**HEAD**: 6403298
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 23 pass, 0 fail
