@@ -1,6 +1,6 @@
 # voice-lint proofs
 
-**HEAD**: eb7f32e
+**HEAD**: 277570e
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 8 pass, 0 fail
