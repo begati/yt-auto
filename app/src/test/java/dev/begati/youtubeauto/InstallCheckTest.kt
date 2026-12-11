@@ -81,6 +81,10 @@ class InstallCheckTest {
     fun `SHELL-03 the Play Store as installer requested by another app does not warn`() {
         assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.example.kinginstaller"))
         assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.android.vending"))
+        // KingInstaller's Shizuku method opens the system package installer as the shell, so the installer's session is
+        // the requester (its own check rejects only com.android.shell): the Xiaomi install that worked in #15 stays quiet.
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.google.android.packageinstaller"))
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.android.packageinstaller"))
     }
 
     @Test
