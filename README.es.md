@@ -96,7 +96,8 @@ navegador o el gestor de archivos).
 3. Toca **Instalar como king** (2) y confirma.
 
 En algunos teléfonos (por ejemplo Pixel o Xiaomi) esta instalación por defecto no basta y el coche muestra solo el
-reproductor. En ese caso, consulta la [Solución de problemas](docs/troubleshooting.es.md).
+reproductor. En ese caso, consulta la [Solución de problemas](docs/troubleshooting.es.md). En **Xiaomi, Redmi y POCO**,
+ve directo al [paso 3 (método Shizuku)](docs/troubleshooting.es.md#paso-3-reinstala-con-el-método-shizuku-de-kinginstaller).
 
 <br clear="right">
 

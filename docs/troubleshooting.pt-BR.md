@@ -9,7 +9,7 @@ Voltar ao [README](../README.pt-BR.md).
   - [Passo 1. Veja o aviso no app do celular](#passo-1-veja-o-aviso-no-app-do-celular)
   - [Passo 2. Reinstale pelo KingInstaller (método padrão)](#passo-2-reinstale-pelo-kinginstaller-método-padrão)
   - [Passo 3. Reinstale pelo método Shizuku do KingInstaller](#passo-3-reinstale-pelo-método-shizuku-do-kinginstaller)
-  - [Passo 4. Celulares em que o KingInstaller não consegue (Xiaomi/HyperOS e outros)](#passo-4-celulares-em-que-o-kinginstaller-não-consegue-xiaomihyperos-e-outros)
+  - [Passo 4. Se o Shizuku também não funcionar](#passo-4-se-o-shizuku-também-não-funcionar)
   - [Passo 5. Ative Fontes desconhecidas no Android Auto](#passo-5-ative-fontes-desconhecidas-no-android-auto)
   - [Passo 6. Confira o inicializador no carro](#passo-6-confira-o-inicializador-no-carro)
 - [Outros problemas](#outros-problemas)
@@ -69,9 +69,16 @@ O [Shizuku](https://shizuku.rikka.app/) deixa o KingInstaller instalar apps com 
 computador. Ele precisa de uma rede Wi-Fi (qualquer uma, não precisa de internet) para a **Depuração sem fio** do
 Android.
 
-Em **Xiaomi, Redmi e POCO** (HyperOS, MIUI), este passo só funciona com as duas opções extras do Xiaomi do 3.2
-ligadas (o autor do KingInstaller confirma num POCO F6 com Android 16). Mesmo assim o HyperOS pode impedir o Shizuku
-de iniciar; nesse caso, vá para o passo 4.
+Em **Xiaomi, Redmi e POCO** (HyperOS, MIUI), é este o passo que funciona: um usuário confirmou num Xiaomi
+([#15](https://github.com/begati/yt-auto/issues/15)), e o autor do KingInstaller num POCO F6 com Android 16. O que
+fez funcionar, tudo neste passo:
+
+1. Ligue as duas opções extras do Xiaomi do 3.2 (**Instalar via USB** e **Depuração USB (configurações de
+   segurança)**).
+2. Deixe a economia de bateria do Shizuku em **Sem restrições** (3.2), pareie e inicie o Shizuku (3.3).
+3. Desinstale o YT Auto e reinstale pelo método Shizuku (3.4).
+
+Se mesmo assim o HyperOS impedir o Shizuku de iniciar, vá para o passo 4.
 
 Se você ligou o Shizuku no KingInstaller e apareceu **"Shizuku não está em execução"**, é porque o app Shizuku precisa
 estar instalado e iniciado antes. É isso que este passo faz.
@@ -146,11 +153,9 @@ com o instalador de pacotes do Google, e na Samsung): vá para o passo 4.
 
 <br clear="right">
 
-### Passo 4. Celulares em que o KingInstaller não consegue (Xiaomi/HyperOS e outros)
+### Passo 4. Se o Shizuku também não funcionar
 
-Em alguns celulares, nenhum método do KingInstaller sem root grava o que o Android Auto confere. O autor do
-KingInstaller lista Xiaomi, Redmi e POCO com HyperOS ou MIUI entre os celulares em que normalmente é preciso root. As
-opções:
+Em alguns celulares, nenhum método do KingInstaller sem root grava o que o Android Auto confere. As opções:
 
 - **Celular com root:** no KingInstaller, ligue **Root** e toque em Instalar como king. Em ROMs HyperOS e MIUI que não
   trazem o instalador de pacotes do Google, o módulo root [AA-Installer](https://github.com/Forsigh/AA-Installer)
