@@ -1,9 +1,9 @@
 # smooth-scroll proofs
 
-**HEAD**: cf8ce1e
+**HEAD**: 164722a
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 17 pass, 0 fail
+**Result**: 21 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -16,6 +16,10 @@
 | C13 | `run unit / SS-01 a drag that turns back flings the way the finger went last PASSED` | pass |
 | C14 | `run unit / edge no fling after a mostly sideways drag with a little vertical jitter PASSED` | pass |
 | C16 | `run unit / SS-01 a small jitter as the finger lifts does not flip the fling PASSED` | pass |
+| C17 | `run unit / no onFling the drag's last 100 ms give its speed PASSED` | pass |
+| C18 | `run unit / no onFling a finger that slowed down before lifting gives a slow fling PASSED` | pass |
+| C19 | `run unit / no onFling one event or none gives no speed PASSED` | pass |
+| C20 | `walk - log de onFling e da velocidade própria: passadas de 45 ms rolam mesmo sem onFling; arrastes de 1500 ms ` | pass (Walked) |
 | C15 | `walk - scrollTo(0,400), passada rápida para baixo e tap 0,5 s depois: a inércia para no topo e a URL vira /wat` | pass (Walked) |
 | C7 | `walk - scrollY a cada 50 ms via CDP depois de input -d <display> swipe rápido: continua mudando após o fim do ` | pass (Walked) |
 | C8 | `walk - mesma medição em /watch` | pass (Walked) |
@@ -31,9 +35,7 @@
 
 ```
 
-SmoothScrollTest > SS-01 a fast swipe up off a video keeps the page going down at the host's speed PASSED
-
-SmoothScrollTest > SS-05 no fling after a drag that sought the video PASSED
+SmoothScrollTest > no onFling a finger that slowed down before lifting gives a slow fling PASSED
 
 SmoothScrollTest > edge no fling when the drag never moved the page vertically PASSED
 
@@ -43,6 +45,8 @@ SmoothScrollTest > SS-06 no fling after a drag that scrolled the chips PASSED
 
 SmoothScrollTest > SS-01 a fast swipe down keeps the page going up PASSED
 
-BUILD SUCCESSFUL in 1s
-24 actionable tasks: 1 executed, 23 up-to-date
+SmoothScrollTest > no onFling the drag's last 100 ms give its speed PASSED
+
+BUILD SUCCESSFUL in 2s
+24 actionable tasks: 4 executed, 20 up-to-date
 ```
