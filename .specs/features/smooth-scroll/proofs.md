@@ -1,9 +1,9 @@
 # smooth-scroll proofs
 
-**HEAD**: 6403298
+**HEAD**: cb4bf8b
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 23 pass, 0 fail
+**Result**: 26 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -20,6 +20,9 @@
 | C18 | `run unit / no onFling a finger that slowed down before lifting gives a slow fling PASSED` | pass |
 | C19 | `run unit / no onFling one event or none gives no speed PASSED` | pass |
 | C21 | `run unit / no onFling a burst of two events a few ms apart does not read as a huge speed PASSED` | pass |
+| C23 | `run unit / no onFling a steady drag lifts after a short wait, not 100 ms PASSED` | pass |
+| C24 | `run unit / no onFling a host that delivers in bursts waits past its gaps PASSED` | pass |
+| C25 | `run unit / no onFling a drag of fewer than three events waits the full 100 ms PASSED` | pass |
 | C22 | `walk - input motionevent DOWN, MOVEs rápidos, pausa de 150 ms, MOVEs: log mostra a inércia começar e parar no ` | pass (Walked) |
 | C20 | `walk - log de onFling e da velocidade própria: passadas de 45 ms rolam mesmo sem onFling; arrastes de 1500 ms ` | pass (Walked) |
 | C15 | `walk - scrollTo(0,400), passada rápida para baixo e tap 0,5 s depois: a inércia para no topo e a URL vira /wat` | pass (Walked) |

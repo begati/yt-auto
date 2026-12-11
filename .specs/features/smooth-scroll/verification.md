@@ -1,7 +1,7 @@
 # Smooth Scroll verification
 
-**Verdict**: PASS (after fixes ed8c38a, 9aebb45; round 3 for the no-onFling fallback after 8dca4c8)
-**Proofs**: `proofs.md` at 3b87438
+**Verdict**: PASS (after fixes ed8c38a, 9aebb45; round 3 for the no-onFling fallback after 8dca4c8; round 5 for the lift wait after cb4bf8b)
+**Proofs**: `proofs.md` at cb4bf8b
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
@@ -30,6 +30,9 @@
 | C20 | walk - Round 3: 45 ms swipes flung by the drag's own speed, 1500 ms drags did not | yes for what it claims; even-speed synthetic swipes never paused or burst (findings 8 and 9) |
 | C21 | `SmoothScrollTest` `no onFling a burst of two events a few ms apart does not read as a huge speed` | yes (at 8dca4c8, orchestrator row for the fix) - the Verifier's burst example now gives ~132 instead of 5000, and the 1 ms pair hits the 8000 cap in both signs |
 | C22 | walk - Round 4: pause mid-drag, the next MOVE stops the fling and the same drag goes on | yes (at 8dca4c8, orchestrator row for the fix) - `lift` no longer runs `endDrag`, `onScroll` stops the fling in the page branch |
+| C23 | `SmoothScrollTest` `no onFling a steady drag lifts after a short wait, not 100 ms` | yes - exact 40: a flat 100, an uncapped 24 or a missing floor fail it |
+| C24 | `SmoothScrollTest` `no onFling a host that delivers in bursts waits past its gaps` | yes (at cb4bf8b, orchestrator row for the fix) - exact 75 fails a min-gap or mean-gap rule; the first burst of three now asserts 100, and 80 ms gaps pin the ceiling |
+| C25 | `SmoothScrollTest` `no onFling a drag of fewer than three events waits the full 100 ms` | yes - sizes 2 and 0 give 100; a threshold of 2 would give 40 for `[0,16]` |
 
 ## Findings
 
@@ -45,5 +48,6 @@
 | A pause mid-drag counts as the finger lifting: the page flings under the held finger and `endDrag` ends the gesture, so the finger moving on starts a new one that may seek on `/watch` (Verifier round 3) | `YoutubeScreen.kt` `lift` called `onFling`, which runs `endDrag` | `lift` flings via `startFling` without ending the drag; `onScroll` stops the fling and keeps dragging; a hold after a fast drag still flings until the finger moves (ponytail comment) | 8dca4c8 |
 | No floor on the speed window: two events 1-2 ms apart (projection delivers in bursts) read as thousands of px/s (Verifier round 3) | `Gestures.kt` `dragVelocity`: `dragVelocity(listOf(0L,200L,201L), listOf(5f,5f,30f))` gave 30000 | window of at least 30 ms when the drag has it, speed capped at `LIFT_MAX_SPEED` 8000; test C21 | 8dca4c8 |
 | The spec contradicted the fallback: AC 3 and the "Host sem onFling" decision said no inertia without `onFling` (Verifier round 3) | `spec.md` AC 3, decision row, C9 | AC 3 now covers slow drags only, the decision row records the real-car finding, C9 reworded | 8dca4c8 |
+| A host delivering bursts of three or more flings mid-drag: after the first burst only ~1 ms gaps are in the window, `liftDelay` gives 40 ms, `lift` fires before the next burst at ~8000 px/s and clears `dragTimes`, so it repeats every burst (Verifier round 5) | `Gestures.kt` `liftDelay(listOf(0L,1L,2L))` gave 40 at f82c7c5 | gaps under 5 ms count as one burst: wait `LIFT_MAX_DELAY` until a real gap shows up; C24 asserts the burst of three | cb4bf8b |
 
 Probed and fine: fling after the car screen closes (`teardown` calls `forceFinished`, `flingStep` returns on null `webView`); `onFling` with no preceding `onScroll` (`dragDy == 0`, `sign` gives 0); stale `dragChips` (reset by the next drag's first `onScroll`, and `dragDy` is 0 meanwhile); velocity truncation (`toInt()` on px/s, magnitude kept, 25000 checked); sign mapping (positive `dragDy` = page down = positive `OverScroller` velocity = positive `scrollBy`).
