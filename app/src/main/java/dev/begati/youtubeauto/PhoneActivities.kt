@@ -17,13 +17,27 @@ internal fun Activity.requestLocation() {
         requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), 1)
 }
 
+// Voice search from the phone's assistant ("Ok Google, play X on YT Auto", spec voice-lint): the text the media session
+// searches, "" for a request with none (the session then resumes the video).
+internal fun voiceQuery(query: String?) = query?.trim().orEmpty()
+
 /**
  * Share target: a YouTube link shared from any app (the YouTube app's Share > YT Auto) plays in the car, or waits
- * for the car screen like a video tapped in the phone remote. No UI of its own: a toast, then gone.
+ * for the car screen like a video tapped in the phone remote. Also the voice search entry (MEDIA_PLAY_FROM_SEARCH):
+ * the query goes to the media session, which plays the first result in the car or keeps it for the car screen
+ * (searchToPlay). No UI of its own: a toast, then gone.
  */
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            val query = voiceQuery(intent.getStringExtra(android.app.SearchManager.QUERY))
+            MediaController(this, mediaSession(this).sessionToken).transportControls.playFromSearch(query, intent.extras)
+            // A blank request only resumes a video already in the car: nothing is kept for later.
+            val msg = if (carPlaying()) R.string.video_sent else if (query.isNotEmpty()) R.string.video_saved else null
+            msg?.let { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_LONG).show() }
+            return finish()
+        }
         val id = sharedVideoId(intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.dataString)
         val msg = when {
             id == null -> R.string.share_no_video

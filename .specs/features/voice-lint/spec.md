@@ -142,3 +142,4 @@ Proof: run unit | LINT-03 the Android 15 theme keeps the edge-to-edge opt-out PA
 
 **Settled mid-build:** none
 **Dispatched:** none
+**Walked:** 2026-12-11, orchestrator, AVD youtube_auto_test (Android 14) + DHU 800x480, debug build of the voice change, YT Auto open in the car on Início. C3: `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto --es query lofi`: the car opened "lofi hip hop radio 📚 beats to relax/study to" (Lofi Girl), session PLAYING with that title. Without `-p` the phone shows Android's app chooser (YouTube Music takes the intent too); the assistant names the package. C4: after the intent the resumed activity stays Android Auto's settings (no ShareActivity), and the toast "Tocando no carro" shows on the phone.
