@@ -1,6 +1,6 @@
 # voice-lint proofs
 
-**HEAD**: 47e1498
+**HEAD**: 5acf6b6
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 8 pass, 0 fail
@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | C1 | `run unit / VOICE-01 an activity takes the voice search intent PASSED` | pass |
 | C2 | `run unit / VOICE-02 the intent's query is what the session searches, blank when there is none PASSED` | pass |
-| C3 | `walk - adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH --es query lofi e captura do DHU` | pass (Walked) |
+| C3 | `walk - adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p dev.begati.youtubeauto --es query ` | pass (Walked) |
 | C4 | `walk - dumpsys activity sem a ShareActivity depois do intent, aviso visto na tela do celular` | pass (Walked) |
 | C5 | `run lint / 0 errors` | pass |
 | C6 | `run unit / LINT-02 CI runs lintDebug PASSED` | pass |

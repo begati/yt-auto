@@ -1,6 +1,6 @@
 # install-shell proofs
 
-**HEAD**: 47e1498
+**HEAD**: 5acf6b6
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 8 pass, 0 fail
@@ -34,6 +34,6 @@ InstallCheckTest > INST-09 on a Xiaomi with KingInstaller the warning names the 
 
 InstallCheckTest > SHELL-04 ignoring this install hides the shell warning too PASSED
 
-BUILD SUCCESSFUL in 1s
+BUILD SUCCESSFUL in 2s
 24 actionable tasks: 1 executed, 23 up-to-date
 ```
