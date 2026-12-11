@@ -9,9 +9,14 @@ import android.os.SystemClock
 internal const val KING_PACKAGE = "com.example.kinginstaller"
 internal const val KING_RELEASES = "https://github.com/fcaronte/KingInstaller/releases"
 
-/** Whether to warn: installer not the Play Store, unless ignored for this very install ([updatedAt] = lastUpdateTime). */
-internal fun installWarning(installer: String?, updatedAt: Long, ignoredAt: Long) =
-    installer != "com.android.vending" && ignoredAt != updatedAt
+/**
+ * Whether to warn: installer not the Play Store, or the install requested by the shell ([requester], adb: Android Auto 14+
+ * refuses it, spec install-shell; null when unknown), unless ignored for this very install ([updatedAt] = lastUpdateTime).
+ */
+internal fun installWarning(installer: String?, updatedAt: Long, ignoredAt: Long, requester: String? = null) =
+    (installer != "com.android.vending" || requester == SHELL_PACKAGE) && ignoredAt != updatedAt
+
+internal const val SHELL_PACKAGE = "com.android.shell"
 
 internal enum class KingAction { OPEN, DOWNLOAD }
 
@@ -21,7 +26,9 @@ internal fun kingAction(kingInstalled: Boolean) = if (kingInstalled) KingAction.
  * Title and text of the warning: with KingInstaller on the phone it was most likely used and its method did not
  * record the Play Store (the install origin is hidden from apps), so ask for another method (spec install-check, INST-08).
  */
-internal fun installTexts(kingInstalled: Boolean, xiaomi: Boolean = false) = when {
+internal fun installTexts(kingInstalled: Boolean, xiaomi: Boolean = false, shell: Boolean = false) = when {
+    // Installed from a computer: the cause is the same on any phone (spec install-shell).
+    shell -> R.string.install_title_shell to R.string.install_text_shell
     // Xiaomi, Redmi and POCO (HyperOS, MIUI): Shizuku works once two Xiaomi-only developer options are on (issue #15).
     kingInstalled && xiaomi -> R.string.install_title_king to R.string.install_text_king_xiaomi
     kingInstalled -> R.string.install_title_king to R.string.install_text_king
@@ -31,7 +38,13 @@ internal fun installTexts(kingInstalled: Boolean, xiaomi: Boolean = false) = whe
 // Redmi and POCO phones report Xiaomi as their manufacturer.
 internal fun isXiaomi(manufacturer: String?) = manufacturer.equals("xiaomi", ignoreCase = true)
 
-internal fun Context.installTextsNow() = installTexts(kingInstalled(), isXiaomi(android.os.Build.MANUFACTURER))
+internal fun Context.installTextsNow() =
+    installTexts(kingInstalled(), isXiaomi(android.os.Build.MANUFACTURER), installRequester() == SHELL_PACKAGE)
+
+// Who asked for this install ("Requested by"), Android 11+; null before or when it can't be read.
+internal fun Context.installRequester() =
+    if (android.os.Build.VERSION.SDK_INT < 30) null
+    else runCatching { packageManager.getInstallSourceInfo(packageName).initiatingPackageName }.getOrNull()
 
 internal fun Context.kingInstalled() = packageManager.getLaunchIntentForPackage(KING_PACKAGE) != null
 
@@ -47,7 +60,7 @@ internal fun Context.installWarningNow(): Boolean {
         if (android.os.Build.VERSION.SDK_INT >= 30) packageManager.getInstallSourceInfo(packageName).installingPackageName
         else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
     }.getOrNull()
-    return installWarning(installer, installedAt(), prefs(this).getLong("installIgnoredAt", 0L))
+    return installWarning(installer, installedAt(), prefs(this).getLong("installIgnoredAt", 0L), installRequester())
 }
 
 internal fun Context.installedAt() = packageManager.getPackageInfo(packageName, 0).lastUpdateTime

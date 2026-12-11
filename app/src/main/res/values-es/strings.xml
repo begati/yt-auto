@@ -78,6 +78,8 @@
     <string name="install_title_king">YT Auto no quedó registrado como de Play Store</string>
     <string name="install_text_king">Reinstala con KingInstaller. Si ya lo hiciste, elige otro método (Shizuku o Root).</string>
     <string name="install_text_king_xiaomi">Reinstala con el método Shizuku de KingInstaller. En Xiaomi, Redmi y POCO, activa antes Instalar vía USB y Depuración USB (ajustes de seguridad) en Opciones de desarrollador.</string>
+    <string name="install_title_shell">Instalado desde un ordenador</string>
+    <string name="install_text_shell">Android Auto rechaza las apps instaladas con adb. Desinstala YT Auto y reinstálalo con KingInstaller.</string>
     <string name="install_open_king">Abrir KingInstaller</string>
     <string name="install_get_king">Descargar KingInstaller</string>
     <string name="install_ignore">Ignorar</string>

@@ -70,11 +70,11 @@ recusar essa instalação, para reinstalar do jeito certo antes de ir para o car
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SHELL-01 | P1 (AC 1) | Execute | Implementing |
-| SHELL-02 | P1 (AC 2) | Execute | Implementing |
-| SHELL-03 | P1 (AC 3) | Execute | Implementing |
-| SHELL-04 | P1 (AC 4) | Execute | Implementing |
-| SHELL-05 | P1 (AC 5) | Execute | Implementing |
+| SHELL-01 | P1 (AC 1) | Execute | Done |
+| SHELL-02 | P1 (AC 2) | Execute | Done |
+| SHELL-03 | P1 (AC 3) | Execute | Done |
+| SHELL-04 | P1 (AC 4) | Execute | Done |
+| SHELL-05 | P1 (AC 5) | Execute | Done |
 
 **Coverage:** 5 total, 5 mapped to checks, 0 unmapped
 
@@ -124,3 +124,4 @@ Proof: walk - instalar pelo adb com `-i com.android.vending`, abrir o app no cel
 
 **Settled mid-build:** none
 **Dispatched:** none
+**Walked:** 2026-12-11, orchestrator, AVD youtube_auto_test (Android 14), debug build of the install-shell change. C7: `adb install -r -i com.android.vending app-debug.apk`; `dumpsys package` shows `installerPackageName=com.android.vending`, `initiatingPackageName=com.android.shell`; the phone app's strip reads "Instalado pelo computador" / "O Android Auto recusa apps instalados pelo adb. Desinstale o YT Auto e reinstale pelo KingInstaller." with "Abrir KingInstaller".

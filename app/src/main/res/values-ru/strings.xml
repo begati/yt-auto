@@ -78,6 +78,8 @@
     <string name="install_title_king">YT Auto не записан как приложение из Play Маркета</string>
     <string name="install_text_king">Переустановите через KingInstaller. Если уже сделали, выберите другой способ (Shizuku или Root).</string>
     <string name="install_text_king_xiaomi">Переустановите через KingInstaller способом Shizuku. На Xiaomi, Redmi и POCO сначала включите в разделе «Для разработчиков» Установка через USB и Отладка по USB (настройки безопасности).</string>
+    <string name="install_title_shell">Установлено с компьютера</string>
+    <string name="install_text_shell">Android Auto не принимает приложения, установленные через adb. Удалите YT Auto и установите его заново через KingInstaller.</string>
     <string name="install_open_king">Открыть KingInstaller</string>
     <string name="install_get_king">Скачать KingInstaller</string>
     <string name="install_ignore">Игнорировать</string>

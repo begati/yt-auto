@@ -78,6 +78,8 @@
     <string name="install_title_king">لم يُسجَّل YT Auto كتطبيق من Play Store</string>
     <string name="install_text_king">أعد التثبيت عبر KingInstaller. إذا فعلت ذلك، فاختر طريقة أخرى (Shizuku أو Root).</string>
     <string name="install_text_king_xiaomi">أعد التثبيت عبر طريقة Shizuku في KingInstaller. في Xiaomi وRedmi وPOCO، فعّل أولًا التثبيت عبر USB وتصحيح أخطاء USB (إعدادات الأمان) في خيارات المطور.</string>
+    <string name="install_title_shell">مثبّت من الكمبيوتر</string>
+    <string name="install_text_shell">يرفض Android Auto التطبيقات المثبتة عبر adb. أزل YT Auto ثم أعد تثبيته عبر KingInstaller.</string>
     <string name="install_open_king">فتح KingInstaller</string>
     <string name="install_get_king">تنزيل KingInstaller</string>
     <string name="install_ignore">تجاهل</string>

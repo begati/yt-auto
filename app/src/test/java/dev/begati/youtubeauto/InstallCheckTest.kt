@@ -62,4 +62,36 @@ class InstallCheckTest {
         assertFalse(isXiaomi("samsung"))
         assertFalse(isXiaomi(null))
     }
+
+    // Spec install-shell: adb install -i com.android.vending records the Play Store as installer and the shell as requester.
+    @Test
+    fun `SHELL-01 an install requested by the shell warns even with the Play Store as installer`() {
+        assertTrue(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.android.shell"))
+        assertTrue(installWarning(null, updatedAt = 100, ignoredAt = 0, requester = "com.android.shell"))
+    }
+
+    @Test
+    fun `SHELL-02 the shell warning has its own title and text over the KingInstaller and Xiaomi ones`() {
+        val shell = R.string.install_title_shell to R.string.install_text_shell
+        for (king in listOf(true, false)) for (xiaomi in listOf(true, false))
+            assertEquals("king=$king xiaomi=$xiaomi", shell, installTexts(kingInstalled = king, xiaomi = xiaomi, shell = true))
+    }
+
+    @Test
+    fun `SHELL-03 the Play Store as installer requested by another app does not warn`() {
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.example.kinginstaller"))
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = "com.android.vending"))
+    }
+
+    @Test
+    fun `SHELL-04 ignoring this install hides the shell warning too`() {
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 100, requester = "com.android.shell"))
+        assertTrue(installWarning("com.android.vending", updatedAt = 200, ignoredAt = 100, requester = "com.android.shell"))
+    }
+
+    @Test
+    fun `SHELL-05 with no requester known only the installer counts`() {
+        assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = null))
+        assertTrue(installWarning("com.google.android.packageinstaller", updatedAt = 100, ignoredAt = 0, requester = null))
+    }
 }
