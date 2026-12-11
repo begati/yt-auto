@@ -14,7 +14,7 @@
 | C4 | walk - no ShareActivity left in `dumpsys activity`, toast seen | yes - `Theme.NoDisplay` and `finish()` in `onCreate` |
 | C5 | run lint - `0 errors, 29 warnings` | yes - reproduced by the Verifier on a fresh `git clone`; no baseline or lint.xml a clean CI checkout would miss |
 | C6 | `VoiceLintTest` `LINT-02 CI runs lintDebug` | yes (at 8cc5015) - it also checks the push-to-master and pull_request triggers, and that no `|| true` or `continue-on-error` hides a failure |
-| C7 | `VoiceLintTest` `LINT-03 the Android 15 theme keeps the edge-to-edge opt-out` | yes (at 8cc5015) - both `AppTheme`s extend `Base.AppTheme`, v35 adds only the opt-out, the base no longer has it; no runtime proof on API 35 (the emulator is Android 14) |
+| C7 | `VoiceLintTest` `LINT-03 the Android 15 theme keeps the edge-to-edge opt-out` | yes (at 8cc5015) - both `AppTheme`s extend `Base.AppTheme`, v35 adds only the opt-out, the base no longer has it; walked on an Android 15 AVD after the Verifier (Round 3): with the item the content sits below the action bar, without it (control build) it slides under |
 
 ## Findings
 
