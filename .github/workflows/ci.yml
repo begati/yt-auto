@@ -15,5 +15,5 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      # Unit tests and a debug build only: releases are built and signed locally.
-      - run: ./gradlew test assembleDebug
+      # Unit tests, lint (fails on errors only) and a debug build: releases are built and signed locally.
+      - run: ./gradlew test lintDebug assembleDebug

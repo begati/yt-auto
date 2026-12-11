@@ -86,12 +86,12 @@ dois erros, então o lint não pode ser um gate no CI:
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| VOICE-01 | P1 (AC 1) | Execute | Implementing |
-| VOICE-02 | P1 (AC 2) | Execute | Implementing |
-| VOICE-03 | P1 (AC 3) | Execute | Implementing |
-| LINT-01 | P2 (AC 4) | Execute | Implementing |
-| LINT-02 | P2 (AC 5) | Execute | Implementing |
-| LINT-03 | P2 (AC 6) | Execute | Implementing |
+| VOICE-01 | P1 (AC 1) | Execute | Done |
+| VOICE-02 | P1 (AC 2) | Execute | Done |
+| VOICE-03 | P1 (AC 3) | Execute | Done |
+| LINT-01 | P2 (AC 4) | Execute | Done |
+| LINT-02 | P2 (AC 5) | Execute | Done |
+| LINT-03 | P2 (AC 6) | Execute | Done |
 
 **Coverage:** 6 total, 6 mapped to checks, 0 unmapped
 
