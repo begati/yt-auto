@@ -112,6 +112,9 @@ class SmoothScrollTest {
     fun `no onFling a host that delivers in bursts waits past its gaps`() {
         // Pairs of events with 50 ms between bursts: a wait shorter than 50 would fling mid-drag.
         assertEquals(75L, liftDelay(listOf(0L, 1L, 51L, 52L, 102L, 103L)))
+        // The first burst of three, 1 ms apart, is not a 1 ms cadence: the full wait until a real gap shows up.
+        assertEquals(100L, liftDelay(listOf(0L, 1L, 2L)))
+        assertEquals(75L, liftDelay(listOf(0L, 1L, 2L, 52L, 53L, 54L)))
         // Gaps over 66 ms keep the 100 ms ceiling.
         assertEquals(100L, liftDelay(listOf(0L, 80L, 160L)))
     }
