@@ -123,5 +123,5 @@ Proof: walk - instalar pelo adb com `-i com.android.vending`, abrir o app no cel
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD 47e1498 (diff 0bc4bcb..47e1498) - sent; no screens sub-agent (no capture)
 **Walked:** 2026-12-11, orchestrator, AVD youtube_auto_test (Android 14), debug build of the install-shell change. C7: `adb install -r -i com.android.vending app-debug.apk`; `dumpsys package` shows `installerPackageName=com.android.vending`, `initiatingPackageName=com.android.shell`; the phone app's strip reads "Instalado pelo computador" / "O Android Auto recusa apps instalados pelo adb. Desinstale o YT Auto e reinstale pelo KingInstaller." with "Abrir KingInstaller".
