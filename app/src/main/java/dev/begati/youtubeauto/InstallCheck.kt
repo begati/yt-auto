@@ -21,8 +21,17 @@ internal fun kingAction(kingInstalled: Boolean) = if (kingInstalled) KingAction.
  * Title and text of the warning: with KingInstaller on the phone it was most likely used and its method did not
  * record the Play Store (the install origin is hidden from apps), so ask for another method (spec install-check, INST-08).
  */
-internal fun installTexts(kingInstalled: Boolean) =
-    if (kingInstalled) R.string.install_title_king to R.string.install_text_king else R.string.install_title to R.string.install_text
+internal fun installTexts(kingInstalled: Boolean, xiaomi: Boolean = false) = when {
+    // Xiaomi, Redmi and POCO (HyperOS, MIUI): Shizuku works once two Xiaomi-only developer options are on (issue #15).
+    kingInstalled && xiaomi -> R.string.install_title_king to R.string.install_text_king_xiaomi
+    kingInstalled -> R.string.install_title_king to R.string.install_text_king
+    else -> R.string.install_title to R.string.install_text
+}
+
+// Redmi and POCO phones report Xiaomi as their manufacturer.
+internal fun isXiaomi(manufacturer: String?) = manufacturer.equals("xiaomi", ignoreCase = true)
+
+internal fun Context.installTextsNow() = installTexts(kingInstalled(), isXiaomi(android.os.Build.MANUFACTURER))
 
 internal fun Context.kingInstalled() = packageManager.getLaunchIntentForPackage(KING_PACKAGE) != null
 
@@ -54,7 +63,7 @@ internal fun Context.notifyWrongInstall() {
     val now = SystemClock.uptimeMillis()
     if (!notifyDue(now, installNotifiedAt)) return
     installNotifiedAt = now
-    val (title, text) = installTexts(kingInstalled())
+    val (title, text) = installTextsNow()
     val nm = getSystemService(android.app.NotificationManager::class.java)
     nm.createNotificationChannel(android.app.NotificationChannel(
         "install", getString(R.string.install_channel), android.app.NotificationManager.IMPORTANCE_HIGH))

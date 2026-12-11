@@ -49,4 +49,17 @@ class InstallCheckTest {
         assertEquals(R.string.install_title_king to R.string.install_text_king, installTexts(kingInstalled = true))
         assertEquals(R.string.install_title to R.string.install_text, installTexts(kingInstalled = false))
     }
+
+    @Test
+    fun `INST-09 on a Xiaomi with KingInstaller the warning names the Shizuku method and the Xiaomi options`() {
+        assertEquals(R.string.install_title_king to R.string.install_text_king_xiaomi, installTexts(kingInstalled = true, xiaomi = true))
+        // Without KingInstaller the first step is still to install with it.
+        assertEquals(R.string.install_title to R.string.install_text, installTexts(kingInstalled = false, xiaomi = true))
+        assertEquals(R.string.install_title_king to R.string.install_text_king, installTexts(kingInstalled = true, xiaomi = false))
+        // Redmi and POCO report Xiaomi; the case varies.
+        assertTrue(isXiaomi("Xiaomi"))
+        assertTrue(isXiaomi("XIAOMI"))
+        assertFalse(isXiaomi("samsung"))
+        assertFalse(isXiaomi(null))
+    }
 }

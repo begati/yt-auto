@@ -173,7 +173,7 @@ class LoginActivity : Activity() {
         setBackgroundColor(0xFF1F1F1F.toInt())
         setPadding((12 * dp).toInt(), (8 * dp).toInt(), 0, (8 * dp).toInt())
         val white = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
-        val (title, text) = installTexts(kingInstalled())
+        val (title, text) = installTextsNow()
         addView(android.widget.ImageView(context).apply {
             setImageResource(R.drawable.ic_flag)
             imageTintList = white

@@ -77,6 +77,7 @@
     <string name="install_text">Başka yolla kurulunca YT Auto araçta videosuz, yalnızca oynatıcı olarak görünür.</string>
     <string name="install_title_king">YT Auto Play Store\'dan yüklenmiş olarak kaydedilmedi</string>
     <string name="install_text_king">KingInstaller ile yeniden kur. Zaten yaptıysan başka bir yöntem seç (Shizuku veya Root).</string>
+    <string name="install_text_king_xiaomi">KingInstaller\'ın Shizuku yöntemiyle yeniden kur. Xiaomi, Redmi ve POCO\'da önce Geliştirici seçeneklerinde USB üzerinden yükle ve USB hata ayıklama (Güvenlik ayarları) seçeneklerini aç.</string>
     <string name="install_open_king">KingInstaller\'ı aç</string>
     <string name="install_get_king">KingInstaller\'ı indir</string>
     <string name="install_ignore">Yok say</string>

@@ -77,6 +77,7 @@
     <string name="install_text">Installé autrement, YT Auto apparaît dans la voiture comme simple lecteur, sans la vidéo.</string>
     <string name="install_title_king">YT Auto n\'est pas enregistré comme venant du Play Store</string>
     <string name="install_text_king">Réinstallez avec KingInstaller. Si c\'est déjà fait, choisissez une autre méthode (Shizuku ou Root).</string>
+    <string name="install_text_king_xiaomi">Réinstallez avec la méthode Shizuku de KingInstaller. Sur Xiaomi, Redmi et POCO, activez d\'abord Installer via USB et Débogage USB (paramètres de sécurité) dans les Options pour les développeurs.</string>
     <string name="install_open_king">Ouvrir KingInstaller</string>
     <string name="install_get_king">Télécharger KingInstaller</string>
     <string name="install_ignore">Ignorer</string>
