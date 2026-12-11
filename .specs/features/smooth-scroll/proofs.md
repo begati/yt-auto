@@ -1,9 +1,9 @@
 # smooth-scroll proofs
 
-**HEAD**: 164722a
+**HEAD**: 7748534
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 21 pass, 0 fail
+**Result**: 23 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -19,6 +19,8 @@
 | C17 | `run unit / no onFling the drag's last 100 ms give its speed PASSED` | pass |
 | C18 | `run unit / no onFling a finger that slowed down before lifting gives a slow fling PASSED` | pass |
 | C19 | `run unit / no onFling one event or none gives no speed PASSED` | pass |
+| C21 | `run unit / no onFling a burst of two events a few ms apart does not read as a huge speed PASSED` | pass |
+| C22 | `walk - input motionevent DOWN, MOVEs rápidos, pausa de 150 ms, MOVEs: log mostra a inércia começar e parar no ` | pass (Walked) |
 | C20 | `walk - log de onFling e da velocidade própria: passadas de 45 ms rolam mesmo sem onFling; arrastes de 1500 ms ` | pass (Walked) |
 | C15 | `walk - scrollTo(0,400), passada rápida para baixo e tap 0,5 s depois: a inércia para no topo e a URL vira /wat` | pass (Walked) |
 | C7 | `walk - scrollY a cada 50 ms via CDP depois de input -d <display> swipe rápido: continua mudando após o fim do ` | pass (Walked) |
@@ -47,6 +49,6 @@ SmoothScrollTest > SS-01 a fast swipe down keeps the page going up PASSED
 
 SmoothScrollTest > no onFling the drag's last 100 ms give its speed PASSED
 
-BUILD SUCCESSFUL in 2s
-24 actionable tasks: 4 executed, 20 up-to-date
+BUILD SUCCESSFUL in 1s
+24 actionable tasks: 1 executed, 23 up-to-date
 ```
