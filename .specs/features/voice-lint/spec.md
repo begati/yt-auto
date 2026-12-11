@@ -1,0 +1,143 @@
+# Voice Lint Specification
+  **Approved**: 2026-12-11 - user: "aprovado, pode implementar os dois"
+
+## Problem Statement
+
+Sugestão aceita pelo usuário (2026-12-11, "pode fazer o 1 e o 2 com tlc"). O `./gradlew lintDebug` falha no master com
+dois erros, então o lint não pode ser um gate no CI:
+
+1. `MissingIntentFilterForMediaSearch`: o Android Auto pede uma activity com o intent
+   `android.media.action.MEDIA_PLAY_FROM_SEARCH`. O app já trata a voz pela sessão de mídia (`onPlayFromSearch` em
+   `YoutubeScreen` e `idleCallback`), mas não tem essa porta de entrada pelo celular ("Ok Google, toca X no YT Auto"
+   quando o YT Auto não é a mídia ativa).
+2. `NewApi`: `android:windowOptOutEdgeToEdgeEnforcement` (API 35) está no tema base, com minSdk 29.
+
+## Goals
+
+- [ ] Pedido de voz pelo intent de busca toca o primeiro resultado no carro, como a voz pela sessão de mídia.
+- [ ] `lintDebug` sem erros, e o CI roda o lint a cada push.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Zerar os 29 avisos do lint | user: "Sim, falha só com erro (Recomendado)" |
+| Mudar a busca em si (`searchToPlay`) | Já existe e funciona pela sessão de mídia |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | -------------- | --------- | ---------- |
+| Busca por voz | Implementar a porta de entrada (intent `MEDIA_PLAY_FROM_SEARCH`), não suprimir a regra | Escolha do usuário | y - user: "Implementar busca por voz" |
+| Onde fica | Na `ShareActivity` (sem tela, só um aviso curto): o intent manda a busca para a sessão de mídia (`playFromSearch`), que já toca no carro ou guarda para quando a tela do carro abrir | Reusa o caminho do "Compartilhar" e o `searchToPlay` | y - segue "Implementar busca por voz" |
+| Aviso no celular | Mesmo aviso curto do Compartilhar: "enviado ao carro" com o carro tocando, "abre quando você abrir no carro" sem | Reusa strings que já existem | y - segue "Implementar busca por voz" |
+| Pedido sem texto | Retoma o vídeo (`playFromSearch` vazio já faz isso na sessão) | Comportamento padrão do Android para busca vazia | y - documentação do Android |
+| Tema edge-to-edge | Mover o item para `values-v35/themes.xml`; sem mudança de comportamento (abaixo da API 35 ele já era ignorado) | Corrige o `NewApi` | y - sem efeito visível |
+| Lint no CI | `./gradlew test lintDebug assembleDebug` no `ci.yml`; falha só com erro | Escolha do usuário | y - user: "Sim, falha só com erro (Recomendado)" |
+
+**Open questions:** none - all resolved or logged above (required before the spec is confirmed).
+
+---
+
+## User Stories
+
+### P1: Voz pelo celular toca no carro ⭐ MVP
+
+**User Story**: Como motorista, quero pedir "Ok Google, toca X no YT Auto" e ver o vídeo tocar no carro, mesmo que o YT Auto não seja a mídia ativa.
+
+**Why P1**: É a busca por voz que o usuário escolheu.
+
+**Acceptance Criteria**:
+
+1. WHEN o app recebe `MEDIA_PLAY_FROM_SEARCH` com um texto THEN the app SHALL mandar o texto para a sessão de mídia (`playFromSearch`), que toca o primeiro resultado no carro ou o guarda até a tela do carro abrir
+2. WHEN o app recebe `MEDIA_PLAY_FROM_SEARCH` sem texto THEN the app SHALL mandar a busca vazia para a sessão, que retoma o vídeo
+3. WHEN o app recebe `MEDIA_PLAY_FROM_SEARCH` THEN the app SHALL não abrir tela no celular, só o aviso curto
+
+**Independent Test**: no emulador com o carro aberto, `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH --es query "lofi"`: o carro abre um vídeo de lofi.
+
+---
+
+### P2: Lint como gate
+
+**User Story**: Como mantenedor, quero o lint sem erros e rodando no CI, para que um erro novo quebre o build.
+
+**Why P2**: Pedido junto, menor risco.
+
+**Acceptance Criteria**:
+
+4. WHEN `./gradlew lintDebug` roda THEN the build SHALL terminar com 0 erros
+5. WHEN há push no master ou pull request THEN the CI SHALL rodar o `lintDebug`
+6. WHILE o celular tem Android 15 ou mais the app SHALL manter o conteúdo abaixo da barra de ações, como hoje
+
+**Independent Test**: `./gradlew lintDebug` passa; o tema `values-v35` tem o opt-out (o emulador é Android 14, então a prova é o teste do recurso).
+
+---
+
+## Edge Cases
+
+- WHEN outro app manda o intent com um texto longo ou com símbolos THEN the app SHALL buscar o texto como está (o `searchToPlay` codifica a URL)
+
+---
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| VOICE-01 | P1 (AC 1) | Execute | Implementing |
+| VOICE-02 | P1 (AC 2) | Execute | Implementing |
+| VOICE-03 | P1 (AC 3) | Execute | Implementing |
+| LINT-01 | P2 (AC 4) | Execute | Implementing |
+| LINT-02 | P2 (AC 5) | Execute | Implementing |
+| LINT-03 | P2 (AC 6) | Execute | Implementing |
+
+**Coverage:** 6 total, 6 mapped to checks, 0 unmapped
+
+## Sources
+
+- Relatório do lint no master (2026-12-11): `MissingIntentFilterForMediaSearch` em `AndroidManifest.xml:23`, `NewApi` em `values/themes.xml:8`; 2 erros, 29 avisos
+- `YoutubeCarAppService.kt` `searchToPlay`, `idleCallback`; `YoutubeScreen.kt` `onPlayFromSearch`; `PhoneActivities.kt` `ShareActivity`
+- https://developer.android.com/training/auto/audio/index.html#support_voice
+
+---
+
+## Success Criteria
+
+- [ ] CI verde com `lintDebug`; pedido de voz pelo intent toca no carro.
+
+---
+
+## Checks
+
+**Build**: `./gradlew assembleDebug`
+**Run unit**: `./gradlew testDebugUnitTest --rerun --tests dev.begati.youtubeauto.VoiceLintTest`
+**Run lint**: `./gradlew -q lintDebug && tail -1 app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt`
+
+Execution plan (tasks implicit): 1. intent-filter na `ShareActivity` e o ramo de busca, `VoiceLintTest` (`AndroidManifest.xml`, `PhoneActivities.kt`) - `feat(phone): take voice searches from the phone's assistant`; 2. tema em `values-v35`, `lintDebug` no `ci.yml`, teste do CI - `build: make lint pass and run it in CI`.
+
+**C1** - O manifesto tem uma activity com `MEDIA_PLAY_FROM_SEARCH` e categoria DEFAULT (VOICE-01, AC 1)
+Proof: run unit | VOICE-01 an activity takes the voice search intent PASSED
+
+**C2** - O texto do intent vira a busca da sessão; sem texto, busca vazia (VOICE-01, VOICE-02, AC 1-2)
+Proof: run unit | VOICE-02 the intent's query is what the session searches, blank when there is none PASSED
+
+**C3** - No emulador com o carro aberto, o intent com "lofi" abre um vídeo de lofi no carro (VOICE-01, AC 1)
+Proof: walk - `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH --es query lofi` e captura do DHU
+
+**C4** - No emulador, o intent não abre tela no celular, só o aviso curto (VOICE-03, AC 3)
+Proof: walk - `dumpsys activity` sem a `ShareActivity` depois do intent, aviso visto na tela do celular
+
+**C5** - `lintDebug` termina com 0 erros (LINT-01, AC 4)
+Proof: run lint | 0 errors
+
+**C6** - O CI roda `lintDebug` (LINT-02, AC 5)
+Proof: run unit | LINT-02 CI runs lintDebug PASSED
+
+**C7** - O tema do Android 15+ (`values-v35`) mantém o opt-out do edge-to-edge sobre o mesmo tema base (LINT-03, AC 6)
+Proof: run unit | LINT-03 the Android 15 theme keeps the edge-to-edge opt-out PASSED
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
