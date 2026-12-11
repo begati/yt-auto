@@ -83,6 +83,7 @@ o dedo sai da tela ainda em movimento, então a página para no instante em que 
 - IF o host manda `onFling` sem arraste vertical antes THEN the app SHALL não rolar a página
 - IF o arraste foi mais de lado que vertical THEN the app SHALL não rolar a página no `onFling`
 - WHEN a inércia chega ao topo ou ao fim THEN the app SHALL encerrá-la ali, e um toque logo depois SHALL abrir o item
+- IF o host não manda `onFling` (num carro real não mandou) THEN the app SHALL tratar 100 ms sem `onScroll` como o dedo saindo e rolar com a velocidade dos últimos 100 ms do arraste; abaixo de 500 px/s, sem inércia
 
 ---
 
@@ -149,6 +150,18 @@ Proof: run unit | edge no fling after a mostly sideways drag with a little verti
 **C16** - Tremida de 2 px ao soltar não inverte a inércia (SS-01, AC 1)
 Proof: run unit | SS-01 a small jitter as the finger lifts does not flip the fling PASSED
 
+**C17** - Sem `onFling`, a velocidade vem dos últimos 100 ms do arraste, nos dois sentidos (edge case)
+Proof: run unit | no onFling the drag's last 100 ms give its speed PASSED
+
+**C18** - Sem `onFling`, dedo que desacelera antes de soltar dá inércia fraca (edge case)
+Proof: run unit | no onFling a finger that slowed down before lifting gives a slow fling PASSED
+
+**C19** - Sem `onFling`, arraste com menos de dois eventos não tem velocidade (edge case)
+Proof: run unit | no onFling one event or none gives no speed PASSED
+
+**C20** - No DHU, sem `onFling` passada rápida rola e arraste lento não (edge case)
+Proof: walk - log de `onFling` e da velocidade própria: passadas de 45 ms rolam mesmo sem `onFling`; arrastes de 1500 ms não rolam
+
 **C15** - No DHU, inércia que chega ao topo termina ali e um toque logo depois abre o item (edge case)
 Proof: walk - `scrollTo(0,400)`, passada rápida para baixo e `tap` 0,5 s depois: a inércia para no topo e a URL vira `/watch`
 
@@ -176,4 +189,4 @@ Proof: walk - `tap` no fifo durante a inércia: `scrollY` para e a URL continua 
 
 **Settled mid-build:** none
 **Dispatched:** Verifier at HEAD 3b87438 (diff c7cab2f..3b87438) - returned; no screens sub-agent (no capture)
-**Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of HEAD 04c9097 (no uncommitted cursor code). Reach: Início with the feed grown to ~5800 px (`scrollTo` bottom 5x over CDP), drags with `adb shell input -d 5 swipe` (display 5 = gearhead/ktb 800x400), taps on the fifo, `scrollY` sampled every 50 ms over CDP. Synthetic swipes of 40-60 ms make the host send `onFling` about half the time; runs without it are discarded. C7: swipe 360->60 in 45 ms, `scrollY` 1500 -> drag ends ~1800 -> keeps going to 3718 in shrinking steps; swipe down goes back to 0 and stops at the top. C9: 600 ms drag, `scrollY` stops at 1681 when the drag ends. C10: fling then a slow drag down 250 ms later: `scrollY` stops growing (3671, 1799, 3180) and decreases with the finger, 3 of 3. C12: fling then `tap 200 200`: `scrollY` stops early (2470, 3108, 3579, 3570 against ~3700 untouched) and the URL stays `/`, 4 of 4; with no fling the same tap opens the video, as before. C8: on `/watch` (video fills the screen, page 2192 px) swipe up 300->60 in 45 ms: `scrollY` 0 -> 260 drag -> 1326. C11: on `/watch` swipe 200->600 sideways in 60 ms: video time 24 s -> 3092 s, `scrollY` stays 0. Round 2 (after the Verifier, build of the fix without the cursor code, plus a log): C15: `scrollTo(0,400)`, swipe 60->360 in 45 ms, `tap 200 150` 0.5 s later: the fling ends after 2-4 frames at the top (`canScrollVertically` false) and the URL becomes `/watch`, 3 of 3 runs that flung; before the fix the same tap did nothing 3 of 3 (the WebView's View `scrollY` went to -1777 while the page sat at 0). C7 again: 1500 -> 5379 and 6013; C10 again: stops and follows the finger 3 of 3; C12 again: stops, URL `/`, 3 of 3. After `recentDy`: swipe up from 2500 goes on to 4378 and 5476 (page end), swipe down to 948.
+**Walked:** 2026-12-10, orchestrator, AVD youtube_auto_test + DHU 800x480, debug build of HEAD 04c9097 (no uncommitted cursor code). Reach: Início with the feed grown to ~5800 px (`scrollTo` bottom 5x over CDP), drags with `adb shell input -d 5 swipe` (display 5 = gearhead/ktb 800x400), taps on the fifo, `scrollY` sampled every 50 ms over CDP. Synthetic swipes of 40-60 ms make the host send `onFling` about half the time; runs without it are discarded. C7: swipe 360->60 in 45 ms, `scrollY` 1500 -> drag ends ~1800 -> keeps going to 3718 in shrinking steps; swipe down goes back to 0 and stops at the top. C9: 600 ms drag, `scrollY` stops at 1681 when the drag ends. C10: fling then a slow drag down 250 ms later: `scrollY` stops growing (3671, 1799, 3180) and decreases with the finger, 3 of 3. C12: fling then `tap 200 200`: `scrollY` stops early (2470, 3108, 3579, 3570 against ~3700 untouched) and the URL stays `/`, 4 of 4; with no fling the same tap opens the video, as before. C8: on `/watch` (video fills the screen, page 2192 px) swipe up 300->60 in 45 ms: `scrollY` 0 -> 260 drag -> 1326. C11: on `/watch` swipe 200->600 sideways in 60 ms: video time 24 s -> 3092 s, `scrollY` stays 0. Round 2 (after the Verifier, build of the fix without the cursor code, plus a log): C15: `scrollTo(0,400)`, swipe 60->360 in 45 ms, `tap 200 150` 0.5 s later: the fling ends after 2-4 frames at the top (`canScrollVertically` false) and the URL becomes `/watch`, 3 of 3 runs that flung; before the fix the same tap did nothing 3 of 3 (the WebView's View `scrollY` went to -1777 while the page sat at 0). C7 again: 1500 -> 5379 and 6013; C10 again: stops and follows the finger 3 of 3; C12 again: stops, URL `/`, 3 of 3. After `recentDy`: swipe up from 2500 goes on to 4378 and 5476 (page end), swipe down to 948. Round 3 (real car showed no inertia; its host sent no onFling): debug build of 3191191 with a log, home: 4 swipes of 45 ms all flung, 1 by onFling and 3 by the drag's own speed (4197-4444 px/s); 2 drags of 1500 ms (~65 px/s) did not fling (C20).
