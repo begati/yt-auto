@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 55,
+  "next_id": 57,
   "lessons": [
     {
       "id": "L-001",
@@ -978,6 +978,42 @@
       ],
       "created": "2026-12-10T19:31:49Z",
       "last_seen": "2026-12-10T19:31:49Z"
+    },
+    {
+      "id": "L-055",
+      "key": "spec_deviation::do not assume a car host sends optional surfacecallback events onfling a real car sent none so derive gestures from onscroll timing as a fallback and walk it with input motionevent pauses not only even speed swipes",
+      "text": "Do not assume a car host sends optional SurfaceCallback events (onFling): a real car sent none, so derive gestures from onScroll timing as a fallback and walk it with input motionevent pauses, not only even-speed swipes.",
+      "signal": "spec_deviation",
+      "scope": "car",
+      "status": "candidate",
+      "features": [
+        "smooth-scroll"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md decision Host sem onFling (car)"
+      ],
+      "created": "2026-12-11T02:21:20Z",
+      "last_seen": "2026-12-11T02:21:20Z"
+    },
+    {
+      "id": "L-056",
+      "key": "weak_test::a speed from event timestamps needs a minimum time window and a cap projected touch arrives in bursts 1 2 ms apart",
+      "text": "A speed from event timestamps needs a minimum time window and a cap: projected touch arrives in bursts 1-2 ms apart.",
+      "signal": "weak_test",
+      "scope": "car",
+      "status": "candidate",
+      "features": [
+        "smooth-scroll"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Gestures.kt dragVelocity (car)"
+      ],
+      "created": "2026-12-11T02:21:20Z",
+      "last_seen": "2026-12-11T02:21:20Z"
     }
   ]
 }

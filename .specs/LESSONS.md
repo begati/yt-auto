@@ -336,6 +336,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: RowSnapTest SNAP-04 (C6) (car-gestures)
 - last seen: 2026-12-10T19:31:49Z
 
+### L-055 - Do not assume a car host sends optional SurfaceCallback events (onFling): a real car sent none, so derive gestures from onScroll timing as a fallback and walk it with input motionevent pauses, not only even-speed swipes.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `car` · harmful: 0
+- features: smooth-scroll
+- evidence: spec.md decision Host sem onFling (car)
+- last seen: 2026-12-11T02:21:20Z
+
+### L-056 - A speed from event timestamps needs a minimum time window and a cap: projected touch arrives in bursts 1-2 ms apart.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car` · harmful: 0
+- features: smooth-scroll
+- evidence: Gestures.kt dragVelocity (car)
+- last seen: 2026-12-11T02:21:20Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
