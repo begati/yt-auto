@@ -1,6 +1,6 @@
 # Smooth Scroll verification
 
-**Verdict**: PASS (after fixes ed8c38a, 9aebb45)
+**Verdict**: PASS (after fixes ed8c38a, 9aebb45; round 3 for the no-onFling fallback after 8dca4c8)
 **Proofs**: `proofs.md` at 3b87438
 **Verifier**: independent sub-agent (author != verifier)
 
@@ -24,6 +24,12 @@
 | C14 | `SmoothScrollTest` `edge no fling after a mostly sideways drag with a little vertical jitter` | yes - exact 0 for `sumX = 300`, `sumY = 2`; `onScroll` sums both only on page drags, so the `/watch` with no duration case is covered |
 | C15 | walk - `scrollTo(0,400)`, fast swipe down, `tap` 0.5 s later: the fling stops at the top, URL becomes `/watch` | yes - `flingStep` calls `forceFinished` when `!canScrollVertically(dy)`, so `onClick`'s `!fling.isFinished` guard no longer swallows the tap |
 | C16 | `SmoothScrollTest` `SS-01 a small jitter as the finger lifts does not flip the fling` | yes - 60,60,60,-2 through `recentDy` gives +50.5, so +5000; a last-event-only rule (-2) would fail it; `onScroll` feeds every page-drag event to `recentDy`, and `endDrag` resets it |
+| C17 | `SmoothScrollTest` `no onFling the drag's last 100 ms give its speed` | partly - catches a flipped sign or wrong units; uniform frames cannot tell the 100 ms window from a whole-drag average, which C18 catches |
+| C18 | `SmoothScrollTest` `no onFling a finger that slowed down before lifting gives a slow fling` | yes - a 200 ms window gives ~1333 and a whole-drag average more, both fail 125; the 500 px/s floor in `lift` is covered only by the C20 walk |
+| C19 | `SmoothScrollTest` `no onFling one event or none gives no speed` | yes |
+| C20 | walk - Round 3: 45 ms swipes flung by the drag's own speed, 1500 ms drags did not | yes for what it claims; even-speed synthetic swipes never paused or burst (findings 8 and 9) |
+| C21 | `SmoothScrollTest` `no onFling a burst of two events a few ms apart does not read as a huge speed` | yes (at 8dca4c8, orchestrator row for the fix) - the Verifier's burst example now gives ~132 instead of 5000, and the 1 ms pair hits the 8000 cap in both signs |
+| C22 | walk - Round 4: pause mid-drag, the next MOVE stops the fling and the same drag goes on | yes (at 8dca4c8, orchestrator row for the fix) - `lift` no longer runs `endDrag`, `onScroll` stops the fling in the page branch |
 
 ## Findings
 
@@ -36,5 +42,8 @@
 | C3's test is C1 with other numbers: it would pass if a vertical drag on the video page were classified as seeking | `SmoothScrollTest.kt` `SS-02 ...` calls `pageFlingY(dragSeeking = false, ...)` directly | in the same test assert `dragSeeks(onWatch = true, durationMs > 0, dx small, dy large) == false` feeding `pageFlingY` | ed8c38a - C3 |
 | C13's test only turned a downward drag up, so a rule taking the sign of the drag's total would also pass (reported on the C13 row) | `SmoothScrollTest` `SS-01 a drag that turns back ...` had one positive `lastDy` | add the mirror case and a turn built from onScroll events | 9aebb45 - C13 |
 | The direction came from one onScroll: a 1-2 px backward jitter as the finger lifts would flip a fast fling (risk raised with the C13-C15 rows) | `YoutubeScreen.kt` `if (distanceY != 0f) dragLastDy = distanceY` at ed8c38a | take the sign from the drag's recent motion | 9aebb45 - C16 |
+| A pause mid-drag counts as the finger lifting: the page flings under the held finger and `endDrag` ends the gesture, so the finger moving on starts a new one that may seek on `/watch` (Verifier round 3) | `YoutubeScreen.kt` `lift` called `onFling`, which runs `endDrag` | `lift` flings via `startFling` without ending the drag; `onScroll` stops the fling and keeps dragging; a hold after a fast drag still flings until the finger moves (ponytail comment) | 8dca4c8 |
+| No floor on the speed window: two events 1-2 ms apart (projection delivers in bursts) read as thousands of px/s (Verifier round 3) | `Gestures.kt` `dragVelocity`: `dragVelocity(listOf(0L,200L,201L), listOf(5f,5f,30f))` gave 30000 | window of at least 30 ms when the drag has it, speed capped at `LIFT_MAX_SPEED` 8000; test C21 | 8dca4c8 |
+| The spec contradicted the fallback: AC 3 and the "Host sem onFling" decision said no inertia without `onFling` (Verifier round 3) | `spec.md` AC 3, decision row, C9 | AC 3 now covers slow drags only, the decision row records the real-car finding, C9 reworded | 8dca4c8 |
 
 Probed and fine: fling after the car screen closes (`teardown` calls `forceFinished`, `flingStep` returns on null `webView`); `onFling` with no preceding `onScroll` (`dragDy == 0`, `sign` gives 0); stale `dragChips` (reset by the next drag's first `onScroll`, and `dragDy` is 0 meanwhile); velocity truncation (`toInt()` on px/s, magnitude kept, 25000 checked); sign mapping (positive `dragDy` = page down = positive `OverScroller` velocity = positive `scrollBy`).
