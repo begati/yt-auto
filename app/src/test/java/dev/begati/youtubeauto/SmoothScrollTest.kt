@@ -90,4 +90,15 @@ class SmoothScrollTest {
     fun `no onFling events far apart still give a speed from the last two`() {
         assertEquals(500f, dragVelocity(listOf(0L, 400L), listOf(10f, 200f)), 1f)
     }
+
+    @Test
+    fun `no onFling a burst of two events a few ms apart does not read as a huge speed`() {
+        // Frames to 160 ms, a 150 ms gap, then two events 2 ms apart: the window reaches back to 160 ms, 20 px in 152 ms.
+        val t = List(11) { it * 16L } + listOf(310L, 312L)
+        val dy = List(11) { 5f } + listOf(10f, 10f)
+        assertEquals(131.6f, dragVelocity(t, dy), 1f)
+        // Two events only, 1 ms apart: capped.
+        assertEquals(LIFT_MAX_SPEED, dragVelocity(listOf(0L, 1L), listOf(5f, 30f)), 0f)
+        assertEquals(-LIFT_MAX_SPEED, dragVelocity(listOf(0L, 1L), listOf(-5f, -30f)), 0f)
+    }
 }

@@ -74,16 +74,21 @@ internal fun recentDy(recent: Float, distanceY: Float) = recent / 2 + distanceY
 
 // The drag's vertical speed as the finger lifts (px/s, positive down the page), for a host that sends no onFling (a real
 // car's did not): [times] (ms) and [dys] are the drag's onScroll events, oldest first. Only the last 100 ms count, so a
-// finger that slows down before lifting gives a slow fling; fewer than two events give 0.
+// finger that slows down before lifting gives a slow fling; fewer than two events give 0. The window spans at least 30 ms
+// when the drag has it, so a burst of two events 1-2 ms apart does not read as a huge speed; capped at LIFT_MAX_SPEED.
 // Calibration knob: a drag slower than this (px/s) as the finger lifts does not fling, as the host's own flings on the
 // emulator started at about 1700 px/s; a slow drag stays where the finger left it.
 internal const val LIFT_MIN_SPEED = 500f
+// ...and none faster than this: event times are when the phone got them, and projection delivers in bursts.
+internal const val LIFT_MAX_SPEED = 8000f
 
 internal fun dragVelocity(times: List<Long>, dys: List<Float>): Float {
     if (times.size < 2) return 0f
-    val first = times.indexOfFirst { it >= times.last() - 100 }.coerceAtMost(times.size - 2)
+    var first = times.indexOfFirst { it >= times.last() - 100 }.coerceAtMost(times.size - 2)
+    while (first > 0 && times.last() - times[first] < 30) first--
     val ms = times.last() - times[first]
-    return if (ms <= 0) 0f else dys.subList(first + 1, dys.size).sum() * 1000 / ms
+    return if (ms <= 0) 0f
+    else (dys.subList(first + 1, dys.size).sum() * 1000 / ms).coerceIn(-LIFT_MAX_SPEED, LIFT_MAX_SPEED)
 }
 
 // How far the fling goes on YouTube's home (surface px, positive down the page) so it stops with a whole row where the

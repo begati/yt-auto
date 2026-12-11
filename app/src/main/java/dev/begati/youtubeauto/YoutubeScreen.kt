@@ -125,11 +125,17 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         drag?.hide()
     }
     // A real car's host sent no onFling: 100 ms without a scroll is the finger lifting, and the page flings at the drag's
-    // own speed (dragVelocity). An onFling, which comes with the lift, cancels this.
+    // own speed (dragVelocity). An onFling, which comes with the lift, cancels this. The gesture stays open until endDrag:
+    // a finger that only paused and moves on stops this fling and keeps dragging the page (see onScroll), not a new
+    // gesture that could seek the video.
+    // ponytail: a finger held still after a fast drag still sees the page fling until it moves again; the host gives no
+    // way to tell a pause from a lift
     private val lift = Runnable {
         val v = dragVelocity(dragTimes, dragDys)
+        dragTimes.clear()
+        dragDys.clear()
         if (kotlin.math.abs(v) < LIFT_MIN_SPEED) return@Runnable
-        onFling(0f, v)
+        startFling(pageFlingY(dragSeeking, dragChips, dragSumX, dragSumY, dragLastDy, v))
     }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     // The page's fling after a drag (see onFling), one scrollBy per frame. WebView.flingScroll is not used: on the
@@ -778,6 +784,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             if (dragTimes.size > 20) { dragTimes.removeAt(0); dragDys.removeAt(0) }
             ui.removeCallbacks(lift)
             ui.postDelayed(lift, 100)
+            if (flinging) stopFling() // the finger paused, the fling began (lift), and it moves on
             webView?.scrollBy(distanceX.toInt(), distanceY.toInt())
             return
         }
@@ -794,6 +801,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             ui.removeCallbacks(endDrag)
             endDrag.run()
         }
+        startFling(vy)
+    }
+
+    // The page's fling at [vy] px/s (positive down the page), 0 for none.
+    private fun startFling(vy: Int) {
         val wv = webView ?: return
         if (vy == 0) return
         // No bound here: the WebView stops at the page's ends. Off the home the fling starts at once (pageUrl follows
