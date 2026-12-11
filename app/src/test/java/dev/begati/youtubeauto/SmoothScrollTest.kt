@@ -101,4 +101,24 @@ class SmoothScrollTest {
         assertEquals(LIFT_MAX_SPEED, dragVelocity(listOf(0L, 1L), listOf(5f, 30f)), 0f)
         assertEquals(-LIFT_MAX_SPEED, dragVelocity(listOf(0L, 1L), listOf(-5f, -30f)), 0f)
     }
+
+    @Test
+    fun `no onFling a steady drag lifts after a short wait, not 100 ms`() {
+        // 60 Hz events, 16 ms apart: 1.5 x 16 = 24, raised to the 40 ms floor.
+        assertEquals(40L, liftDelay(List(10) { it * 16L }))
+    }
+
+    @Test
+    fun `no onFling a host that delivers in bursts waits past its gaps`() {
+        // Pairs of events with 50 ms between bursts: a wait shorter than 50 would fling mid-drag.
+        assertEquals(75L, liftDelay(listOf(0L, 1L, 51L, 52L, 102L, 103L)))
+        // Gaps over 66 ms keep the 100 ms ceiling.
+        assertEquals(100L, liftDelay(listOf(0L, 80L, 160L)))
+    }
+
+    @Test
+    fun `no onFling a drag of fewer than three events waits the full 100 ms`() {
+        assertEquals(100L, liftDelay(listOf(0L, 16L)))
+        assertEquals(100L, liftDelay(emptyList()))
+    }
 }

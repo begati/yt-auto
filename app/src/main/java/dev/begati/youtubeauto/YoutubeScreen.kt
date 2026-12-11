@@ -124,7 +124,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         dragDys.clear()
         drag?.hide()
     }
-    // A real car's host sent no onFling: 100 ms without a scroll is the finger lifting, and the page flings at the drag's
+    // A real car's host sent no onFling: a pause in the scrolls (liftDelay, 40-100 ms) is the finger lifting, and the page flings at the drag's
     // own speed (dragVelocity). An onFling, which comes with the lift, cancels this. The gesture stays open until endDrag:
     // a finger that only paused and moves on stops this fling and keeps dragging the page (see onScroll), not a new
     // gesture that could seek the video.
@@ -783,7 +783,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             dragDys += distanceY
             if (dragTimes.size > 20) { dragTimes.removeAt(0); dragDys.removeAt(0) }
             ui.removeCallbacks(lift)
-            ui.postDelayed(lift, 100)
+            ui.postDelayed(lift, liftDelay(dragTimes))
             if (flinging) stopFling() // the finger paused, the fling began (lift), and it moves on
             webView?.scrollBy(distanceX.toInt(), distanceY.toInt())
             return

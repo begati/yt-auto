@@ -82,6 +82,19 @@ internal const val LIFT_MIN_SPEED = 500f
 // ...and none faster than this: event times are when the phone got them, and projection delivers in bursts.
 internal const val LIFT_MAX_SPEED = 8000f
 
+// How long without an onScroll counts as the finger lifting (ms): 1.5 times the longest of the drag's last gaps, so a
+// steady 60 Hz drag lifts after LIFT_MIN_DELAY and a host that delivers in bursts waits past its own gaps. Waiting is
+// the freeze the driver sees between the finger and the fling (a flat 100 ms was felt in the car, 2026-12-11).
+// Calibration knobs: shorter waits risk a fling starting mid-drag (the next onScroll stops it).
+internal const val LIFT_MIN_DELAY = 40L
+internal const val LIFT_MAX_DELAY = 100L
+
+internal fun liftDelay(times: List<Long>): Long {
+    if (times.size < 3) return LIFT_MAX_DELAY
+    val gap = times.takeLast(10).zipWithNext { a, b -> b - a }.max()
+    return (gap * 3 / 2).coerceIn(LIFT_MIN_DELAY, LIFT_MAX_DELAY)
+}
+
 internal fun dragVelocity(times: List<Long>, dys: List<Float>): Float {
     if (times.size < 2) return 0f
     var first = times.indexOfFirst { it >= times.last() - 100 }.coerceAtMost(times.size - 2)
