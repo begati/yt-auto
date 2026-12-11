@@ -1,5 +1,6 @@
 # Voice Lint Specification
-  **Approved**: 2026-12-11 - user: "aprovado, pode implementar os dois"
+
+**Approved**: 2026-12-11 - user: "aprovado, pode implementar os dois"
 
 ## Problem Statement
 
