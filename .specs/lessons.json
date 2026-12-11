@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 57,
+  "next_id": 59,
   "lessons": [
     {
       "id": "L-001",
@@ -1014,6 +1014,42 @@
       ],
       "created": "2026-12-11T02:21:20Z",
       "last_seen": "2026-12-11T02:21:20Z"
+    },
+    {
+      "id": "L-057",
+      "key": "spec_precision_gap::before flagging an install source as wrong read how each supported installer kinginstaller methods records it so a correct path is not warned",
+      "text": "Before flagging an install source as wrong, read how each supported installer (KingInstaller methods) records it, so a correct path is not warned.",
+      "signal": "spec_precision_gap",
+      "scope": "install",
+      "status": "candidate",
+      "features": [
+        "install-shell"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 (install)"
+      ],
+      "created": "2026-12-11T14:08:02Z",
+      "last_seen": "2026-12-11T14:08:02Z"
+    },
+    {
+      "id": "L-058",
+      "key": "weak_test::a manifest test must strip xml comments match whole tags and assert android exported for components other apps start",
+      "text": "A manifest test must strip XML comments, match whole tags and assert android:exported for components other apps start.",
+      "signal": "weak_test",
+      "scope": "manifest",
+      "status": "candidate",
+      "features": [
+        "voice-lint"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C1 (manifest)"
+      ],
+      "created": "2026-12-11T14:08:02Z",
+      "last_seen": "2026-12-11T14:08:02Z"
     }
   ]
 }

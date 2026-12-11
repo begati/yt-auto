@@ -348,6 +348,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: Gestures.kt dragVelocity (car)
 - last seen: 2026-12-11T02:21:20Z
 
+### L-057 - Before flagging an install source as wrong, read how each supported installer (KingInstaller methods) records it, so a correct path is not warned.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `install` · harmful: 0
+- features: install-shell
+- evidence: verification.md finding 1 (install)
+- last seen: 2026-12-11T14:08:02Z
+
+### L-058 - A manifest test must strip XML comments, match whole tags and assert android:exported for components other apps start.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `manifest` · harmful: 0
+- features: voice-lint
+- evidence: verification.md C1 (manifest)
+- last seen: 2026-12-11T14:08:02Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
