@@ -7,8 +7,8 @@ internal fun playToggleShown(url: String, playing: Boolean) = playing || videoId
  * The car's side strip (spec prev-next): on a video, previous, next (only when YouTube has one), aspect and settings;
  * elsewhere settings only, as the aspect changes nothing off a video (spec critique-fixes). The host allows four.
  */
-internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
-    if (!onWatch) listOf("goto", "settings") else listOfNotNull("previous", "next".takeIf { hasNext }, "settings")
+internal fun mapStrip(onWatch: Boolean, hasNext: Boolean, hasPlaylist: Boolean = false) =
+    if (!onWatch) listOf("goto", "settings") else listOfNotNull("playlist".takeIf { hasPlaylist }, "previous", "next".takeIf { hasNext }, "settings")
 
 // The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
