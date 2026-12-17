@@ -478,6 +478,10 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
         "goto" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library))
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, ::goTo)) }.build()
+        "playlist" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library)).setOnClickListener {
+            stopEnd()
+            openPlaylist()
+        }.build()
         else -> Action.Builder()
             .setIcon(icon(R.drawable.ic_settings))
             .setOnClickListener {
@@ -565,39 +569,40 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 .build()
         }
         return NavigationTemplate.Builder()
-        .setActionStrip(
-            ActionStrip.Builder()
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
-                    stopEnd() // leaving the video: no countdown landing over the page gone back to
-                    exitFullscreen?.onCustomViewHidden() ?: webView?.goBack()
-                }.build())
-                // The configured start page, the same place the end-of-video countdown goes (spec critique-fixes).
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
-                    stopEnd()
-                    pageUrl = choice(carContext, HOME_PAGE)
-                    webView?.loadUrl(pageUrl)
-                }.build())
-                .apply {
-                    toggleShown = playToggleShown(pageUrl, playing)
-                    if (toggleShown)
-                        add(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
-                }
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
-                    stopEnd()
-                    screenManager.push(SearchScreen(carContext) { query ->
-                        pageUrl = searchUrl(query)
+            .setActionStrip(
+                ActionStrip.Builder()
+                    .add(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
+                        stopEnd() // leaving the video: no countdown landing over the page gone back to
+                        exitFullscreen?.onCustomViewHidden() ?: webView?.goBack()
+                    }.build())
+                    // The configured start page, the same place the end-of-video countdown goes (spec critique-fixes).
+                    .add(Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
+                        stopEnd()
+                        pageUrl = choice(carContext, HOME_PAGE)
                         webView?.loadUrl(pageUrl)
-                    })
-                }.build())
-                .build()
-        )
-        .setMapActionStrip(
-            ActionStrip.Builder().apply {
-                stripWatch = onWatch
-                for (key in mapStrip(onWatch, hasNext)) add(mapAction(key))
-            }.build()
-        )
-        .build()
+                    }.build())
+                    .apply {
+                        toggleShown = playToggleShown(pageUrl, playing)
+                        if (toggleShown)
+                            add(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
+                    }
+                    .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
+                        stopEnd()
+                        screenManager.push(SearchScreen(carContext) { query ->
+                            pageUrl = searchUrl(query)
+                            webView?.loadUrl(pageUrl)
+                        })
+                    }.build())
+                    .build()
+            )
+            .setMapActionStrip(
+                ActionStrip.Builder().apply {
+                    stripWatch = onWatch
+                    val showPlaylistBtn = playlistRowShown(pageUrl) && flag(carContext, "playlistButton")
+                    for (key in mapStrip(onWatch, hasNext, showPlaylistBtn)) add(mapAction(key))
+                }.build()
+            )
+            .build()
     }
 
     override fun onSurfaceAvailable(container: SurfaceContainer) {
