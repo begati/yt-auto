@@ -43,11 +43,11 @@ internal fun playlistTitle(p: PlaylistPanel, fallback: String) = p.title?.takeIf
 
 /** The rows the car can hold: the whole list, or from the playing video on when it is longer than [limit] (PLV-10). */
 internal fun playlistWindow(videos: List<PlaylistVideo>, playing: String?, limit: Int): List<PlaylistVideo> {
-    if (videos.size <= limit) return videos
-    val from = videos.indexOfFirst { it.id == playing }.coerceAtLeast(0)
-    return videos.drop(from).take(limit)
+    if (videos.isEmpty()) return videos
+    val from = videos.indexOfFirst { it.id == playing }
+    val ordered = if (from > 0) videos.subList(from, videos.size) + videos.subList(0, from) else videos
+    return if (ordered.size <= limit) ordered else ordered.take(limit)
 }
-
 /** A pick: the video's page in the same list, or null for the video playing now, which only closes (PLV-06, PLV-07). */
 internal fun playlistPick(videoId: String, playingId: String?, listId: String) =
     if (videoId == playingId) null else watchUrl("$videoId@$listId")
