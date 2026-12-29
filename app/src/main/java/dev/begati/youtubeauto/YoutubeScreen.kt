@@ -50,6 +50,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var displaySize: List<Int>? = null
     private var presentation: Presentation? = null
     private var webView: WebView? = null
+    private var mapsWebView: WebView? = null
+    private var splitContainer: android.widget.LinearLayout? = null
     private var root: FrameLayout? = null
     // Host's visible area as left, top, right, bottom (see webViewBounds).
     private var area: List<Int>? = null
@@ -741,7 +743,66 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             }
             webView = wv
             root = frame
-            frame.addView(wv)
+
+            // Wadah split-screen horizontal: 65% YouTube (kiri), 35% Live Maps (kanan)
+            val split = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                weightSum = 100f
+                setBackgroundColor(android.graphics.Color.BLACK)
+            }
+            splitContainer = split
+
+            // Panel Kiri: YouTube WebView (65%)
+            split.addView(
+                wv,
+                android.widget.LinearLayout.LayoutParams(
+                    0,
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    65f
+                )
+            )
+
+            // Garis pemisah tipis di antara YouTube & Maps (opsional, 2px)
+            val divider = View(context).apply {
+                setBackgroundColor(0xFF2A2A2A.toInt())
+            }
+            split.addView(
+                divider,
+                android.widget.LinearLayout.LayoutParams(
+                    2,
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+
+            // Panel Kanan: Live Google Maps WebView (35%)
+            val mv = WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.setGeolocationEnabled(true)
+                settings.userAgentString = settings.userAgentString.replace("; wv", "")
+                webViewClient = android.webkit.WebViewClient()
+                webChromeClient = object : WebChromeClient() {
+                    override fun onGeolocationPermissionsShowPrompt(
+                        origin: String,
+                        callback: android.webkit.GeolocationPermissions.Callback
+                    ) {
+                        callback.invoke(origin, true, false)
+                    }
+                }
+                loadUrl("https://www.google.com/maps")
+            }
+            mapsWebView = mv
+            split.addView(
+                mv,
+                android.widget.LinearLayout.LayoutParams(
+                    0,
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    35f
+                )
+            )
+
+            frame.addView(split)
+
             // Gesture feedback: over the page, under the offline screen and the audio cover.
             frame.addView(SkipBubble(context, ui).also { skip = it }.view)
             frame.addView(DragPanel(context).also { drag = it }.view)
@@ -772,6 +833,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         client?.release()
         client = null
         webView?.destroy()
+        mapsWebView?.destroy()
+        mapsWebView = null
+        splitContainer = null
         presentation?.dismiss()
         display?.release()
         webView = null
@@ -1003,7 +1067,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun showDrag() {
         val (w, h) = displaySize ?: return
         val (l, _, r) = pageBounds(w, h)
-        dragTargetMs = dragTargetMs(dragStartMs, dragFingerX, (r - l).toFloat(), durationMs)
+        dragTargetMs = dragTargetMs(dragStartMs, dragFingerX, ((r - l) * 0.65f), durationMs)
         drag?.show(dragTargetMs, durationMs, dragStartMs)
     }
 
@@ -1023,6 +1087,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (hidden && !expanded) invalidate()
         val now = SystemClock.uptimeMillis()
         if (!tapActs(hidden, expanded, onWatch, now - tapSpentAt)) { tapSpentAt = now; return }
+        val (w, h) = displaySize ?: return tap(x, y)
+        val (l, _, r) = pageBounds(w, h)
+        if (x >= l + (r - l) * 0.65f) return tap(x, y) // Tap di area Maps (kanan)
         if (!onWatch) return tap(x, y)
         geometry { g ->
             val ms = barTapMs(x, y, g.bar, g.durationMs)
