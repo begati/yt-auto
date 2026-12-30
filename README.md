@@ -48,6 +48,7 @@ YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 - Android Auto now-playing card (with 10 s back/forward) and steering wheel buttons (play/pause, next, previous).
 - History, Subscriptions, Watch later, Liked videos and your playlists in Android Auto's media browser.
 - Video fills the car screen by default; the aspect (fit / fill / stretch) is in the car settings.
+- Lip sync: if the sound arrives after the picture in your car, delay the picture by 100 to 500 ms (off by default).
 - When a video ends and nothing plays next, a 5 s countdown goes back to your home page.
 - Skips sponsor segments with [SponsorBlock](https://sponsor.ajay.app) (only a 4-character hash prefix of the
   video id is sent).

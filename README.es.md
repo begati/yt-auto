@@ -50,6 +50,8 @@ YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](htt
 - Historial, Suscripciones, Ver más tarde, Videos que me gustan y tus listas en el explorador de medios de Android Auto.
 - El video llena la pantalla del coche por defecto; la proporción (ajustar / rellenar / estirar) está en los ajustes del
   coche.
+- Sincronía labial: si en tu coche el sonido llega después de la imagen, retrasa la imagen de 100 a 500 ms (desactivada
+  por defecto).
 - Cuando un video termina y no sigue otro, una cuenta de 5 s vuelve a tu página principal.
 - Salta los patrocinios con [SponsorBlock](https://sponsor.ajay.app) (solo se envía un prefijo de 4 caracteres del
   hash del id del video).
