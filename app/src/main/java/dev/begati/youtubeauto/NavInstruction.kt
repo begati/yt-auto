@@ -44,6 +44,12 @@ internal fun navToShow(prefs: SharedPreferences, feed: NavFeed) = if (flag(prefs
 // Filled by NavListener, read by the car screen; both run on the main thread.
 internal val navFeed = NavFeed()
 internal var onNavChanged: (() -> Unit)? = null
+// The instrument cluster's screen (ClusterScreen), told apart from the main car screen's.
+internal var onClusterNavChanged: (() -> Unit)? = null
+private fun notifyNav() {
+    onNavChanged?.invoke()
+    onClusterNavChanged?.invoke()
+}
 
 /** Reads the navigation notifications of NAV_APPS into [navFeed]; Android runs it once notification access is granted. */
 class NavListener : android.service.notification.NotificationListenerService() {
@@ -59,17 +65,17 @@ class NavListener : android.service.notification.NotificationListenerService() {
         )
         // An update that is no longer an instruction ends it, like a removal.
         if (i == null) navFeed.remove(sbn.key) ?: return else navFeed.post(sbn.key, i.copy(icon = n.getLargeIcon(), app = sbn.packageName))
-        onNavChanged?.invoke()
+        notifyNav()
     }
 
     override fun onNotificationRemoved(sbn: android.service.notification.StatusBarNotification) {
-        if (navFeed.remove(sbn.key) != null) onNavChanged?.invoke()
+        if (navFeed.remove(sbn.key) != null) notifyNav()
     }
 
     // Access revoked (or the listener unbound): no more updates, so nothing stale stays on screen.
     override fun onListenerDisconnected() {
         navFeed.clear()
-        onNavChanged?.invoke()
+        notifyNav()
     }
 }
 
