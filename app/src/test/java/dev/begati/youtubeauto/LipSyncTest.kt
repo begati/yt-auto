@@ -22,5 +22,8 @@ class LipSyncTest {
         assertTrue("requestVideoFrameCallback" in LIP_SYNC_JS)
         // Off restores the video as it was.
         assertTrue("removeProperty('opacity')" in LIP_SYNC_JS)
+        // PR #35 review: stop() cancels the pending frame callback, and a paused video gets its current frame at once.
+        assertTrue("cancelVideoFrameCallback(h)" in LIP_SYNC_JS)
+        assertTrue("v.paused||v.ended||!q.length" in LIP_SYNC_JS)
     }
 }
