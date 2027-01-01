@@ -28,3 +28,20 @@ class ClusterTest {
         assertTrue("androidx.car.app.category.FEATURE_CLUSTER" in manifest)
     }
 }
+
+/** GWM Ora 5 (issue #36): the first cluster screen drew the icon and text far too big. */
+class ClusterSizeTest {
+    @Test
+    fun `icon and lines take about a third of the height`() {
+        val (icon, big, small) = clusterSizes(1920, 720)
+        assertEquals(144, icon)
+        assertEquals(57, big)
+        assertEquals(43, small)
+        assertTrue(icon + big + small < 720 * 0.36)
+    }
+
+    @Test
+    fun `past 16 by 10 the width caps the sizes`() {
+        assertEquals(clusterSizes(1600, 1000), clusterSizes(1600, 2000))
+    }
+}

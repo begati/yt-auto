@@ -37,6 +37,20 @@ internal sealed class ClusterContent {
     object Idle : ClusterContent()
 }
 
+/** Where the cluster content goes: the host's visible area when it reports a usable one, else the whole surface. */
+internal fun clusterBox(w: Int, h: Int, area: android.graphics.Rect?): android.graphics.Rect =
+    area?.takeIf { it.width() > 0 && it.height() > 0 && it.right <= w && it.bottom <= h } ?: android.graphics.Rect(0, 0, w, h)
+
+/**
+ * Icon side and the two text sizes, px, for a [w] x [h] box: the three stacked take about a third of the height (the
+ * first try, 38% + 14% + 9% of the whole surface, was far too big on the GWM Ora 5), and a wide, short strip is sized
+ * as if it were 16:10, so the lines stay small there too.
+ */
+internal fun clusterSizes(w: Int, h: Int): Triple<Int, Int, Int> {
+    val unit = minOf(h / 100f, w / 160f)
+    return Triple((unit * 20).toInt(), (unit * 8).toInt(), (unit * 6).toInt())
+}
+
 internal fun clusterContent(turn: NavInstruction?, title: String?, channel: String?): ClusterContent = when {
     turn != null -> ClusterContent.Turn(turn)
     !title.isNullOrBlank() -> ClusterContent.NowPlaying(title, channel.orEmpty())
@@ -59,6 +73,9 @@ internal class ClusterScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var big: TextView? = null
     private var small: TextView? = null
     private var shown: ClusterContent? = null
+    private var size: SurfaceContainer? = null
+    // Part of the cluster the driver sees, in surface px: on the Ora 5 the car's gauges cover the sides and the top.
+    private var area: android.graphics.Rect? = null
     private val controller: MediaController = mediaSession(ctx).controller
     private val navHook = { render() }
     private val media = object : MediaController.Callback() {
@@ -92,49 +109,64 @@ internal class ClusterScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val vd = carContext.getSystemService(DisplayManager::class.java)
             .createVirtualDisplay("yt-auto-cluster", container.width, container.height, container.dpi, surface, 0)
         display = vd
-        presentation = Presentation(carContext, vd.display, android.R.style.Theme_DeviceDefault_NoActionBar).apply {
-            setContentView(layout(context, container.width, container.height))
-            show()
-        }
-        shown = null
-        render()
+        size = container
+        presentation = Presentation(carContext, vd.display, android.R.style.Theme_DeviceDefault_NoActionBar).apply { show() }
+        relayout()
+    }
+
+    override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
+        area = android.graphics.Rect(visibleArea)
+        relayout()
     }
 
     override fun onSurfaceDestroyed(container: SurfaceContainer) = teardown()
+
+    // Lays the content out in the visible area (the whole surface until the host reports one), then redraws it.
+    private fun relayout() {
+        val p = presentation ?: return
+        val c = size ?: return
+        val r = clusterBox(c.width, c.height, area)
+        p.setContentView(layout(p.context, r))
+        shown = null
+        render()
+    }
 
     private fun teardown() {
         presentation?.dismiss()
         display?.release()
         presentation = null
         display = null
+        size = null
         icon = null
         big = null
         small = null
     }
 
-    // Centered icon over two lines, sized from the cluster's own height (clusters range from a strip to a whole dial).
-    private fun layout(ctx: android.content.Context, w: Int, h: Int): View {
+    // Icon over two lines, centred in [box] and sized from its height: a cluster shows it small, beside the gauges.
+    private fun layout(ctx: android.content.Context, box: android.graphics.Rect): View {
         val dark = carContext.isDarkMode
         val fg = if (dark) Color.WHITE else 0xFF202124.toInt()
-        val side = (minOf(w, h) * 0.38f).toInt()
+        val (side, bigPx, smallPx) = clusterSizes(box.width(), box.height())
         return FrameLayout(ctx).apply {
             setBackgroundColor(if (dark) Color.BLACK else 0xFFF1F3F4.toInt())
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
+                gravity = Gravity.CENTER
                 addView(ImageView(ctx).also { icon = it }, LinearLayout.LayoutParams(side, side))
-                fun line(size: Float, bold: Boolean) = TextView(ctx).apply {
+                fun line(px: Int, bold: Boolean) = TextView(ctx).apply {
                     setTextColor(fg)
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, px.toFloat())
                     if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 1
                     ellipsize = android.text.TextUtils.TruncateAt.END
-                    maxWidth = (w * 0.9f).toInt()
                 }
-                addView(line(h * 0.14f, true).also { big = it })
-                addView(line(h * 0.09f, false).also { small = it })
-            }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                addView(line(bigPx, true).also { big = it }, LinearLayout.LayoutParams(-1, -2))
+                addView(line(smallPx, false).also { small = it }, LinearLayout.LayoutParams(-1, -2))
+            }, FrameLayout.LayoutParams(box.width(), box.height()).apply {
+                leftMargin = box.left
+                topMargin = box.top
+            })
         }
     }
 
