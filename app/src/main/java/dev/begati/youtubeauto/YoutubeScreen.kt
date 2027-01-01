@@ -662,6 +662,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     fun aspect() = choice(carContext, ASPECT)
 
                     @JavascriptInterface
+                    fun lipSync() = choice(carContext, LIP_SYNC).toInt()
+
+                    @JavascriptInterface
                     fun neighbors(prev: Boolean, next: Boolean) = carContext.mainExecutor.execute { setNeighbors(prev, next) }
 
                     @JavascriptInterface
@@ -674,6 +677,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 webViewClient = object : OfflineRetry(carContext, offline) {
                     override fun onLoaded(view: WebView) {
                         view.evaluateJavascript(PAGE_JS, null)
+                        view.evaluateJavascript(LIP_SYNC_JS, null)
                         fitToArea() // tells the new page where the strips are
                     }
 

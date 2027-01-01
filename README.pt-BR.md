@@ -49,6 +49,8 @@ O YT Auto é grátis. Se ele te ajuda, você pode [me pagar um café no Ko-fi](h
   anterior).
 - Histórico, Inscrições, Assistir mais tarde, Vídeos curtidos e suas playlists no navegador de mídia do Android Auto.
 - O vídeo preenche a tela do carro por padrão; a proporção (ajustar / preencher / esticar) fica nas configurações do carro.
+- Sincronia labial: se o som chega depois da imagem no seu carro, atrase a imagem de 100 a 500 ms
+  (desligada por padrão).
 - Quando um vídeo termina e nada toca em seguida, uma contagem de 5 s volta para a sua página inicial.
 - Pula patrocínios com o [SponsorBlock](https://sponsor.ajay.app) (só um prefixo de 4 caracteres do hash do id do
   vídeo é enviado).

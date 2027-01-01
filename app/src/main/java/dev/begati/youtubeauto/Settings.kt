@@ -47,7 +47,24 @@ internal val ASPECT = Choice(
     linkedMapOf("contain" to R.string.aspect_fit, "cover" to R.string.aspect_fill, "fill" to R.string.aspect_stretch),
     "cover", // fills the car screen; the button switches it (and the switch is kept, see nextAspect)
 )
-internal val CHOICES = listOf(QUALITY, SPEED, ASPECT, HOME_PAGE, TEXT_ZOOM)
+// Lip sync (issue #34): ms the picture is shown late, for cars whose audio arrives after the projected video.
+internal val LIP_SYNC = Choice(
+    "lipSync", R.string.lip_sync_title,
+    linkedMapOf(
+        "0" to R.string.lip_sync_off,
+        "100" to R.string.lip_sync_100,
+        "150" to R.string.lip_sync_150,
+        "200" to R.string.lip_sync_200,
+        "250" to R.string.lip_sync_250,
+        "300" to R.string.lip_sync_300,
+        "350" to R.string.lip_sync_350,
+        "400" to R.string.lip_sync_400,
+        "450" to R.string.lip_sync_450,
+        "500" to R.string.lip_sync_500,
+    ),
+    "0",
+)
+internal val CHOICES = listOf(QUALITY, SPEED, ASPECT, LIP_SYNC, HOME_PAGE, TEXT_ZOOM)
 // Flags default to on (the behavior before they were settings), except captions and audio-only while moving.
 internal val FLAGS = listOf(
     Flag("skipAds", R.string.flag_skip_ads),
@@ -70,11 +87,12 @@ internal val CAR_SETTINGS = listOf(
     "captions" to R.drawable.ic_closed_caption,
     "navOverlay" to R.drawable.ic_navigation,
     "resumeOnReconnect" to R.drawable.ic_history,
+    LIP_SYNC.key to R.drawable.ic_tune, // last: tuned while watching, parked (the host may cut the list while driving)
 )
 
 // Phone settings layout: group title -> setting keys, in order. Keys are those of CHOICES and FLAGS, unchanged.
 internal val PHONE_GROUPS = listOf(
-    R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen", "autoplay"),
+    R.string.group_playback to listOf("quality", "speed", "aspect", "lipSync", "captions", "fullscreen", "autoplay"),
     R.string.group_ads to listOf("skipAds", "sponsorBlock"),
     R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "resumeOnReconnect", "textZoom"),
     R.string.group_downloads to listOf("wifiOnly"),
@@ -82,6 +100,7 @@ internal val PHONE_GROUPS = listOf(
 // Phone settings row icon per setting key.
 internal val SETTING_ICONS = mapOf(
     "quality" to R.drawable.ic_high_quality, "speed" to R.drawable.ic_speed, "aspect" to R.drawable.ic_aspect_ratio,
+    "lipSync" to R.drawable.ic_tune,
     "captions" to R.drawable.ic_closed_caption, "fullscreen" to R.drawable.ic_fullscreen, "autoplay" to R.drawable.ic_skip_next, "skipAds" to R.drawable.ic_block,
     "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
     "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home, "textZoom" to R.drawable.ic_format_size,

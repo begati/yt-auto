@@ -158,4 +158,6 @@
     <string name="dl_searching">Ricerca…</string>
     <string name="dl_search_failed">Impossibile cercare. Riprova.</string>
     <string name="dl_search_empty">Nessun video trovato</string>
+    <string name="lip_sync_title">Sincronizzazione labiale (ritardo video)</string>
+    <string name="lip_sync_off">Disattivata</string>
 </resources>

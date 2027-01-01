@@ -170,4 +170,15 @@
     <string name="dl_searching">Searching…</string>
     <string name="dl_search_failed">Could not search. Try again.</string>
     <string name="dl_search_empty">No videos found</string>
+    <string name="lip_sync_title">Lip sync (video delay)</string>
+    <string name="lip_sync_off">Off</string>
+    <string name="lip_sync_100" translatable="false">100 ms</string>
+    <string name="lip_sync_150" translatable="false">150 ms</string>
+    <string name="lip_sync_200" translatable="false">200 ms</string>
+    <string name="lip_sync_250" translatable="false">250 ms</string>
+    <string name="lip_sync_300" translatable="false">300 ms</string>
+    <string name="lip_sync_350" translatable="false">350 ms</string>
+    <string name="lip_sync_400" translatable="false">400 ms</string>
+    <string name="lip_sync_450" translatable="false">450 ms</string>
+    <string name="lip_sync_500" translatable="false">500 ms</string>
 </resources>

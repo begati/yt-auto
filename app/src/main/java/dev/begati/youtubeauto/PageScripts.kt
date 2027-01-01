@@ -211,6 +211,41 @@ internal const val PAGE_JS =
         "if(id&&p&&p.isMuted&&p.getPlayerState()===1&&p.getVideoData().video_id===id){if(id!==umId){umId=id;umN=0}if(umN++<10&&p.isMuted())p.unMute()}" +
         "if(id&&p&&p.getVideoData&&p.getVideoData().video_id===id)yta.time(id,Math.floor(p.getCurrentTime()),Math.floor(p.getDuration()||0),p.getPlaybackRate?p.getPlaybackRate():1)},500)})()"
 
+// Lip sync (issue #34): in cars whose audio arrives after the projected picture, shows the main video's frames
+// yta.lipSync() ms late. The <video> keeps playing (its sound is untouched) but is made transparent; each new frame is
+// copied, at the video's on-screen size and object-fit, into a canvas laid over it (under YouTube's controls, which come
+// later in the player), and the newest copy at least that old is drawn. Paused or seeking, the last frames still come
+// out after the same delay. Off (0), or without requestVideoFrameCallback, the video is shown as is.
+internal const val LIP_SYNC_JS =
+    "(()=>{if(window.__ytaLs)return;window.__ytaLs=1;let d=0,v=null,c=null,x=null,h=0,key='',q=[],pool=[],shown=null;" +
+        "const read=()=>{d=+yta.lipSync()||0};read();setInterval(read,500);" +
+        // The pending frame callback is cancelled, so an off/on while paused never leaves a second capture loop.
+        "const stop=()=>{if(v&&h)v.cancelVideoFrameCallback(h);h=0;key='';if(c)c.remove();if(v)v.style.removeProperty('opacity');" +
+        "v=c=x=shown=null;pool.push(...q.map(e=>e.f));q=[]};" +
+        // Copies the video's current frame, at the canvas size and object-fit, as shown at [t].
+        "const grab=t=>{const W=c.width,H=c.height,vw=v.videoWidth,vh=v.videoHeight;if(!W||!H||!vw||!vh)return;" +
+        "const f=pool.pop()||document.createElement('canvas');if(f.width!==W||f.height!==H){f.width=W;f.height=H}" +
+        "const fit=getComputedStyle(v).objectFit,k=fit==='cover'?Math.max(W/vw,H/vh):Math.min(W/vw,H/vh)," +
+        "dw=fit==='fill'?W:vw*k,dh=fit==='fill'?H:vh*k,g=f.getContext('2d');g.clearRect(0,0,W,H);" +
+        "g.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);q.push({t,f});while(q.length>120)pool.push(q.shift().f)};" +
+        "const cap=()=>{if(!v||!c)return;h=v.requestVideoFrameCallback(cap);grab(performance.now())};" +
+        "const tick=()=>{requestAnimationFrame(tick);const m=document.querySelector('${MAIN_VIDEO}');" +
+        "if(!d||!m||!m.requestVideoFrameCallback||!m.parentNode){if(v)stop();return}" +
+        "if(m!==v){stop();v=m;c=document.createElement('canvas');c.className='yta-lipsync';" +
+        "c.style.cssText='position:absolute;pointer-events:none;margin:0;padding:0;border:0';" +
+        "v.after(c);x=c.getContext('2d');v.style.setProperty('opacity','0','important');h=v.requestVideoFrameCallback(cap)}" +
+        "const r=v.getBoundingClientRect(),o=v.parentNode.getBoundingClientRect(),z=Math.min(devicePixelRatio||1,2)," +
+        "W=Math.round(r.width*z),H=Math.round(r.height*z);" +
+        "Object.assign(c.style,{left:r.left-o.left+'px',top:r.top-o.top+'px',width:r.width+'px',height:r.height+'px'});" +
+        "if(c.width!==W||c.height!==H){c.width=W;c.height=H;shown=null}" +
+        // A new canvas, size or object-fit: frame callbacks don't come while paused, so the current frame is drawn
+        // now (also right after turning the setting on); playing, the next captures follow the change by themselves.
+        "const k=W+'|'+H+'|'+getComputedStyle(v).objectFit;if(k!==key){key=k;if(v.paused||v.ended||!q.length){" +
+        "pool.push(...q.map(e=>e.f));q=[];shown=null;grab(performance.now()-d)}}" +
+        "const due=performance.now()-d;let i=-1;while(i+1<q.length&&q[i+1].t<=due)i++;if(i<0)return;" +
+        "const e=q[i];pool.push(...q.splice(0,i).map(e=>e.f));if(e===shown)return;shown=e;" +
+        "x.clearRect(0,0,W,H);x.drawImage(e.f,0,0,W,H)};requestAnimationFrame(tick)})()"
+
 // Phone page (once per document): the phone is a remote, so it never plays.
 // - a tap on a video link (capture phase, before YouTube's own handlers) goes to remote.cast and is cancelled
 //   when the link has a video id; links without one are left alone

@@ -51,6 +51,7 @@ class UiPolishTest {
                 "captions" to R.drawable.ic_closed_caption, // Legendas
                 "navOverlay" to R.drawable.ic_navigation, // Navegação na tela
                 "resumeOnReconnect" to R.drawable.ic_history, // Continuar vídeo ao reconectar
+                "lipSync" to R.drawable.ic_tune, // Sincronia labial (issue #34)
             ),
             CAR_SETTINGS,
         )
@@ -61,7 +62,7 @@ class UiPolishTest {
         assertEquals(
             listOf(
                 // Reprodução: Qualidade, Velocidade, Proporção, Legendas, Tela cheia ao abrir vídeo, Reproduzir o próximo vídeo
-                R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen", "autoplay"),
+                R.string.group_playback to listOf("quality", "speed", "aspect", "lipSync", "captions", "fullscreen", "autoplay"),
                 // Anúncios: Bloquear anúncios, Pular patrocínios
                 R.string.group_ads to listOf("skipAds", "sponsorBlock"),
                 // No carro: Só áudio, Tocar com outro app na tela, Página inicial, Continuar vídeo ao reconectar, Tamanho do texto
@@ -77,6 +78,7 @@ class UiPolishTest {
     fun `PSET-02 every phone setting has its icon`() {
         val expected = mapOf(
             "quality" to R.drawable.ic_high_quality, "speed" to R.drawable.ic_speed, "aspect" to R.drawable.ic_aspect_ratio,
+            "lipSync" to R.drawable.ic_tune,
             "captions" to R.drawable.ic_closed_caption, "fullscreen" to R.drawable.ic_fullscreen, "skipAds" to R.drawable.ic_block,
             "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
             "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home,
@@ -114,6 +116,7 @@ class UiPolishTest {
                 "quality" to ("medium" to listOf("auto", "small", "medium", "large", "hd720", "hd1080", "hd1440", "hd2160")), // 1440p and 4K appended (spec quality-4k)
                 "speed" to ("1" to listOf("0.75", "1", "1.25", "1.5", "1.75", "2")),
                 "aspect" to ("cover" to listOf("contain", "cover", "fill")),
+                "lipSync" to ("0" to listOf("0", "100", "150", "200", "250", "300", "350", "400", "450", "500")), // off by default (issue #34)
                 "home" to ("https://m.youtube.com" to listOf(
                     "https://m.youtube.com", "https://m.youtube.com/feed/subscriptions", "https://m.youtube.com/feed/history",
                     "https://m.youtube.com/feed/playlists",

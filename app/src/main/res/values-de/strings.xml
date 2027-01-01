@@ -158,4 +158,6 @@
     <string name="dl_searching">Suche…</string>
     <string name="dl_search_failed">Suche fehlgeschlagen. Versuch es noch einmal.</string>
     <string name="dl_search_empty">Keine Videos gefunden</string>
+    <string name="lip_sync_title">Lippensynchronität (Bildverzögerung)</string>
+    <string name="lip_sync_off">Aus</string>
 </resources>
