@@ -51,8 +51,16 @@ internal val ASPECT = Choice(
 internal val LIP_SYNC = Choice(
     "lipSync", R.string.lip_sync_title,
     linkedMapOf(
-        "0" to R.string.lip_sync_off, "100" to R.string.lip_sync_100, "200" to R.string.lip_sync_200,
-        "300" to R.string.lip_sync_300, "400" to R.string.lip_sync_400, "500" to R.string.lip_sync_500,
+        "0" to R.string.lip_sync_off,
+        "100" to R.string.lip_sync_100,
+        "150" to R.string.lip_sync_150,
+        "200" to R.string.lip_sync_200,
+        "250" to R.string.lip_sync_250,
+        "300" to R.string.lip_sync_300,
+        "350" to R.string.lip_sync_350,
+        "400" to R.string.lip_sync_400,
+        "450" to R.string.lip_sync_450,
+        "500" to R.string.lip_sync_500,
     ),
     "0",
 )

@@ -116,7 +116,7 @@ class UiPolishTest {
                 "quality" to ("medium" to listOf("auto", "small", "medium", "large", "hd720", "hd1080", "hd1440", "hd2160")), // 1440p and 4K appended (spec quality-4k)
                 "speed" to ("1" to listOf("0.75", "1", "1.25", "1.5", "1.75", "2")),
                 "aspect" to ("cover" to listOf("contain", "cover", "fill")),
-                "lipSync" to ("0" to listOf("0", "100", "200", "300", "400", "500")), // off by default (issue #34)
+                "lipSync" to ("0" to listOf("0", "100", "150", "200", "250", "300", "350", "400", "450", "500")), // off by default (issue #34)
                 "home" to ("https://m.youtube.com" to listOf(
                     "https://m.youtube.com", "https://m.youtube.com/feed/subscriptions", "https://m.youtube.com/feed/history",
                     "https://m.youtube.com/feed/playlists",

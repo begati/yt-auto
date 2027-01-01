@@ -7,12 +7,12 @@ import org.junit.Test
 /** Lip sync (issue #34): the picture is shown late by the chosen ms, off by default. */
 class LipSyncTest {
     @Test
-    fun `off by default, then 100 to 500 ms`() {
+    fun `off by default, then 100 to 500 ms in 50 ms steps`() {
         assertEquals("0", LIP_SYNC.default)
-        assertEquals(listOf(0, 100, 200, 300, 400, 500), LIP_SYNC.options.keys.map { it.toInt() })
+        assertEquals(listOf(0) + (100..500 step 50), LIP_SYNC.options.keys.map { it.toInt() })
         assertEquals("0", choice(MemoryPrefs(), LIP_SYNC))
         assertEquals("300", choice(MemoryPrefs().apply { map["lipSync"] = "300" }, LIP_SYNC))
-        assertEquals("0", choice(MemoryPrefs().apply { map["lipSync"] = "250" }, LIP_SYNC)) // unknown values fall back
+        assertEquals("0", choice(MemoryPrefs().apply { map["lipSync"] = "275" }, LIP_SYNC)) // unknown values fall back
     }
 
     @Test
