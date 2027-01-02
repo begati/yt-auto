@@ -9,6 +9,7 @@ import android.webkit.WebView
 import androidx.car.app.CarAppService
 import androidx.car.app.Screen
 import androidx.car.app.Session
+import androidx.car.app.SessionInfo
 import androidx.car.app.connection.CarConnection
 import androidx.car.app.validation.HostValidator
 import kotlin.concurrent.thread
@@ -29,6 +30,10 @@ class YoutubeCarAppService : CarAppService() {
 
         override fun onCreateScreen(intent: Intent): Screen = YoutubeScreen(carContext)
     }
+
+    // The instrument cluster (issue #36) gets its own session: the next turn or what is playing, never the video.
+    override fun onCreateSession(sessionInfo: SessionInfo): Session =
+        if (sessionInfo.displayType == SessionInfo.DISPLAY_TYPE_CLUSTER) ClusterSession() else onCreateSession()
 }
 
 // One MediaSession per process: the car screen drives it, MediaService exposes it to Android Auto's
